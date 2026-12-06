@@ -1,0 +1,103 @@
+/* The No-Spend Heist — Blueprint Noir */
+@font-face{font-family:"Anton";src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
+@font-face{font-family:"Anonymous Pro";src:url(fonts/AnonymousPro-Regular.woff) format("woff");font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/DMSans.woff) format("woff");font-weight:100 900;font-display:swap}
+
+:root,:root[data-theme=dark]{
+  --navy:#10192e; --navy-2:#0d1528; --grid:#1b2a4a; --line:#4b6194; --gold:#E0B04B; --ink:#e7ecf7; --soft:#b9c6e0; --lbl:#8fa3c9; --rose:#ff8fa3;
+  --bg:var(--navy); --fg:var(--ink); --muted:var(--soft); --card:#16223d; --wash:#16223d;
+  --font:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+body{background-color:var(--navy);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-size:17px}
+main{max-width:520px;padding:14px 18px 60px}
+.brand{display:flex;justify-content:space-between;margin-bottom:10px}
+.lbl{font-family:"Anonymous Pro",ui-monospace,monospace;font-size:14px;letter-spacing:.06em;color:var(--lbl);text-transform:uppercase;margin:0}
+label.lbl{display:block;margin:16px 0 6px;font-weight:400}
+.title{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:40px;line-height:1.02;letter-spacing:.01em;margin:6px 0 10px;text-transform:uppercase}
+.title.gold,.gold{color:var(--gold)}
+.lead{font-size:17px;line-height:1.5;color:var(--soft);margin:0 0 14px}
+.hint{color:var(--lbl);font-size:16px}
+.err{color:var(--rose)}
+.view{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.center{text-align:center}
+
+#stake{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px;background:rgba(13,21,40,.85)}
+.row-b{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.loot{font-family:"Anton",Impact,sans-serif;font-size:30px;line-height:1.1;color:var(--gold);margin:4px 0 8px;overflow-wrap:anywhere;text-transform:uppercase}
+.hbar{height:12px;border:1.5px solid var(--gold);border-radius:7px;overflow:hidden;margin:6px 0}
+.hbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .6s ease}
+.gearrow{font-size:18px;letter-spacing:2px;white-space:nowrap}
+
+input{background:var(--navy-2);color:var(--ink);border:1.5px solid var(--line);border-radius:6px;font-size:18px;min-height:48px}
+input::placeholder{color:#5d6f95}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+button,.btn{border-radius:6px;min-height:48px;font-size:17px}
+button.gold{background:var(--gold)!important;color:var(--navy)!important;border-color:var(--gold)!important;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:21px;letter-spacing:.03em;text-transform:uppercase;margin-top:16px}
+button.rose{background:var(--rose)!important;color:#2a0f18!important;border-color:var(--rose)!important;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:21px;text-transform:uppercase;margin-top:16px}
+button.ghost{background:transparent!important;color:var(--gold)!important;border:1.5px solid var(--gold)!important;margin-top:12px}
+button.link{background:none!important;border:none!important;color:var(--soft)!important;text-decoration:underline;text-underline-offset:3px;font-weight:500;padding:8px 6px;min-height:44px;display:block;margin:6px auto 0}
+.foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:22px}
+.foot button.link{margin:0}
+
+.routes{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px}
+.routes button{display:block;width:100%;text-align:left;background:var(--card)!important;color:var(--ink)!important;border:1.5px dashed var(--line)!important;border-radius:8px;padding:14px 16px;min-height:64px}
+.routes button b{display:block;font-size:18px}
+.routes button span{color:var(--soft);font-size:16px}
+.routes button em{font-style:normal;color:var(--gold);font-weight:700}
+.routes button:hover,.routes button:focus-visible{border:2px solid var(--gold)!important}
+.drill{display:flex;gap:10px;align-items:center;min-height:44px;margin:12px 0 0;font-size:16px;color:var(--soft)}
+.drill input{width:24px;min-height:24px;height:24px;accent-color:var(--gold)}
+
+.icon{font-size:72px;line-height:1;margin:18px 0 6px}
+.icon.big{font-size:96px}
+.amount{font-family:"Anton",Impact,sans-serif;font-size:72px;line-height:1.05;color:var(--gold);overflow-wrap:anywhere}
+.msg{min-height:26px;text-align:center;color:var(--gold);font-weight:600;margin:12px 0 0}
+.alarm{background:rgba(60,14,26,.55);border-radius:12px;padding:14px}
+
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:8px}
+.tonight{border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;background:rgba(13,21,40,.85);margin:10px 0}
+.tonight b{color:var(--gold)}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:14px 0 4px}
+.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line)}
+.dots i.q{background:var(--gold);border-color:var(--gold)}
+.dots i.a{background:var(--rose);border-color:var(--rose)}
+.dots i.now{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(224,176,75,.25)}
+
+/* locks */
+.stage{position:relative;margin:6px auto 0;max-width:340px}
+.dial{width:100%;max-width:300px;display:block;margin:0 auto;touch-action:manipulation}
+.pins{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.pins i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}
+.pins i.on{background:var(--gold)}
+.corridor{position:relative;height:330px;border:1.5px solid #2a3a5e;border-radius:10px;background:#0b1120;overflow:hidden}
+.beam{position:absolute;left:0;right:0;height:4px;background:#ff3b5c;box-shadow:0 0 10px #ff3b5c;transition:opacity .12s}
+.beam.off{opacity:.08;box-shadow:none}
+.thief{position:absolute;left:50%;transform:translateX(-50%);font-size:36px;transition:bottom .3s ease}
+.gem{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:32px}
+.note{background:#f4e7b8;color:#10192e;font-family:"Anonymous Pro",monospace;font-size:34px;letter-spacing:.3em;text-align:center;padding:12px;border-radius:4px;transform:rotate(-2deg);margin:4px auto 14px;max-width:220px;min-height:66px}
+.note.hidden{color:transparent;background:#3a4360}
+.screen{font-family:"Anonymous Pro",monospace;font-size:34px;letter-spacing:.35em;text-align:center;border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:62px;margin-bottom:12px;color:var(--gold);background:var(--navy-2)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keys button{font-family:"Anonymous Pro",monospace;font-size:26px;min-height:60px;background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important}
+.bolts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:250px;margin:0 auto}
+.bolts button{aspect-ratio:1;border-radius:50%!important;background:#1d2845!important;border:3px solid var(--line)!important;color:var(--ink)!important;font-family:"Anton",Impact,sans-serif;font-size:30px;min-height:0}
+.bolts button.lit{background:var(--gold)!important;border-color:var(--gold)!important;color:var(--navy)!important}
+
+dialog{background:var(--navy);color:var(--ink);border:1.5px solid var(--line);border-radius:10px}
+dialog::backdrop{background:rgba(5,9,18,.7)}
+.loglist{list-style:none;padding:0;margin:0}
+.loglist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--grid);font-size:16px}
+.loglist li span:last-child{color:var(--gold);font-weight:700;white-space:nowrap}
+
+@media (max-width:380px){.loot{font-size:24px}.title{font-size:34px}main{padding:10px 14px 48px}}
+@media (max-height:760px){.dial{max-width:min(300px,36vh)}.corridor{height:min(330px,42vh)}.icon{font-size:52px;margin:8px 0 4px}.icon.big{font-size:72px}.amount{font-size:56px}.keys button{min-height:50px}.note{font-size:28px;min-height:56px;margin-bottom:10px}}
+
+#bagLbl{white-space:nowrap}
+.row-b.wrap{flex-wrap:wrap}
+#stake.compact{padding:8px 12px;margin-bottom:10px}
+#stake.compact .row-b:first-child,#stake.compact .gearrow{display:none}
+#stake.compact .loot{font-size:20px;margin:0 0 4px}
+@media (max-height:760px){.bolts{max-width:200px}}

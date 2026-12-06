@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10192e">
+<meta name="robots" content="noindex">
+<title>The No-Spend Heist · SurpriseGames</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../core/app.css">
+<link rel="stylesheet" href="heist.css">
+</head>
+<body>
+<main>
+  <header class="brand"><span class="lbl">SURPRISEGAMES</span><span class="lbl" id="nightLbl"></span></header>
+
+  <!-- stake: always visible once the heist has started -->
+  <section id="stake" hidden>
+    <div class="row-b"><span class="lbl">THE LOOT</span><span class="lbl" id="streakLbl"></span></div>
+    <div class="loot" id="lootName"></div>
+    <div class="hbar" aria-hidden="true"><i id="barFill"></i></div>
+    <div class="row-b wrap"><span class="lbl" id="bagLbl"></span><span class="gearrow" id="gearRow"></span></div>
+  </section>
+
+  <!-- 1. setup -->
+  <section id="setup" class="view" hidden>
+    <p class="lbl">THE NO-SPEND HEIST</p>
+    <h1 class="title">Plan the job</h1>
+    <p class="lead">30 nights. Every night you don't spend, you crack a lock and stash a little of your loot. On night 30 the vault opens and every bit of it is yours.</p>
+    <label for="lootIn" class="lbl">THE LOOT: WHAT ARE YOU SAVING FOR?</label>
+    <input id="lootIn" maxlength="40" placeholder="Vacation" autocomplete="off">
+    <label for="goalIn" class="lbl">HOW MUCH</label>
+    <input id="goalIn" inputmode="decimal" placeholder="300" autocomplete="off">
+    <p class="hint">Any currency. Just the number. Smallest loot is 15.</p>
+    <p class="err" id="setupErr" hidden></p>
+    <button class="gold wide" id="startBtn">Start the heist</button>
+    <button class="link" id="howBtn1">How to play</button>
+  </section>
+
+  <!-- 2. home: tonight -->
+  <section id="home" class="view" hidden>
+    <p class="lbl" id="lockWeek"></p>
+    <h1 class="title" id="homeTitle"></h1>
+    <div id="homeBody"></div>
+    <div class="foot">
+      <button class="link" id="logBtn">The heist so far</button>
+      <button class="link" id="setBtn">Settings</button>
+      <button class="link" id="howBtn2">How to play</button>
+    </div>
+  </section>
+
+  <!-- 3. lock mini-game -->
+  <section id="lock" class="view" hidden>
+    <p class="lbl" id="lockLbl"></p>
+    <h1 class="title" id="lockTitle"></h1>
+    <p class="lead" id="lockHelp"></p>
+    <div id="lockStage"></div>
+    <p class="msg" id="lockMsg" role="status" aria-live="polite"></p>
+    <button class="ghost wide" id="lockSkip" hidden>Open it for me</button>
+  </section>
+
+  <!-- 4. event + route -->
+  <section id="event" class="view" hidden>
+    <p class="lbl" id="evLbl"></p>
+    <h1 class="title gold" id="evTitle"></h1>
+    <p class="lead" id="evLine"></p>
+    <div id="routes" class="routes"></div>
+    <label class="drill" id="drillRow" hidden><input type="checkbox" id="drillChk"> <span>🔧 Use the drill: stash half tonight</span></label>
+    <button class="ghost wide" id="spentBtn">I spent something today</button>
+  </section>
+
+  <!-- 5. stash -->
+  <section id="stash" class="view center" hidden>
+    <p class="lbl" id="stashLbl"></p>
+    <div class="icon">🎒</div>
+    <div class="amount" id="stashAmt"></div>
+    <p class="lead" id="stashText"></p>
+    <button class="gold wide" id="stashBtn">Stashed it</button>
+    <button class="link" id="stashBack">Go back</button>
+  </section>
+
+  <!-- 6. alarm -->
+  <section id="alarm" class="view center alarm" hidden>
+    <div class="icon">🚨</div>
+    <h1 class="title" style="color:var(--rose)">Alarm!</h1>
+    <p class="lead" id="alarmText"></p>
+    <button class="rose wide" id="alarmBtn"></button>
+    <button class="link" id="alarmBack">Go back, I didn't spend</button>
+  </section>
+
+  <!-- 7. gear unlocked -->
+  <section id="gear" class="view center" hidden>
+    <p class="lbl" id="gearLbl"></p>
+    <div class="icon" id="gearIcon"></div>
+    <h1 class="title gold" id="gearTitle"></h1>
+    <p class="lead" id="gearText"></p>
+    <button class="gold wide" id="gearBtn">Nice</button>
+  </section>
+
+  <!-- 8. finale -->
+  <section id="final" class="view center" hidden>
+    <p class="lbl">NIGHT 30 / 30</p>
+    <div class="icon big">🔓</div>
+    <h1 class="title gold">The vault is open</h1>
+    <div class="hbar"><i style="width:100%"></i></div>
+    <p class="lead" id="finalText"></p>
+    <button class="gold wide" id="againBtn">Plan the next job</button>
+    <button class="link" id="logBtn2">The heist so far</button>
+  </section>
+</main>
+
+<dialog id="settings"><div class="in">
+  <h2 style="margin-top:0">Settings</h2>
+  <label for="setLoot" class="lbl">THE LOOT</label>
+  <input id="setLoot" maxlength="40">
+  <label for="setGoal" class="lbl">HOW MUCH</label>
+  <input id="setGoal" inputmode="decimal">
+  <p class="hint" id="setHint"></p>
+  <p class="err" id="setErr" hidden></p>
+  <button class="gold wide" id="setSave">Save changes</button>
+  <h2>Start over</h2>
+  <button class="ghost wide" id="reset">Delete and plan a new heist</button>
+  <button class="ghost wide" id="setClose" style="margin-top:14px">Close</button>
+</div></dialog>
+
+<script src="../core/engine.js"></script>
+<script src="../core/app.js"></script>
+<script src="../core/fun.js"></script>
+<script src="heist-engine.js"></script>
+<script src="locks.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
