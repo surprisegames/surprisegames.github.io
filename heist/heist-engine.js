@@ -44,7 +44,9 @@
     ["Silent alarm test", "It's only a test, probably.", "Pause and check", "Ignore it"],
     ["Snow on the skylight", "Nobody will look up tonight.", "Use the window", "Drop in from above"],
     ["Lost and found", "A security badge in the box.", "Leave it", "Borrow it"],
-    ["A party upstairs", "Music covers every sound.", "Stay in the shadows", "Blend in with the guests"]
+    ["A party upstairs", "Music covers every sound.", "Stay in the shadows", "Blend in with the guests"],
+    ["Camera blind spot", "One corner the cameras can't see.", "Wait in the corner", "Sprint across"],
+    ["The last train", "The station is empty tonight.", "Walk the tracks", "Ride the last carriage"]
   ];
   const BONUS_EVENTS = [
     ["Safe inside a safe", "The real loot is behind a second door.", "Open the small one", "Crack both"],
