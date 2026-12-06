@@ -5,6 +5,6 @@
 // requested images in this folder to the window that opened this page, then closes.
 (async()=>{const q=new URLSearchParams(location.search).get('f')||'';const files=q.split(',').filter(f=>/^[\w.-]+\.(png|jpg)$/.test(f));
 const out=[];for(const f of files){const r=await fetch(f,{cache:'no-store'});out.push({name:f,blob:await r.blob()});}
-if(window.opener){window.opener.postMessage({sgImages:out},'https://www.instagram.com');document.getElementById('s').textContent='Sent '+out.length;setTimeout(()=>window.close(),800);}
+const tgt=window.opener||(window.parent!==window?window.parent:null);if(tgt){tgt.postMessage({sgImages:out},'https://www.instagram.com');document.getElementById('s').textContent='Sent '+out.length;setTimeout(()=>window.close(),800);}
 else document.getElementById('s').textContent='No opener';})();
 </script>
