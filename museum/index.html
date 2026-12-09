@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d2254">
+<meta name="robots" content="noindex">
+<title>Shh! Museum at Night · SurpriseGames</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../core/app.css">
+<link rel="stylesheet" href="museum.css">
+</head>
+<body>
+<main>
+  <header class="brand"><span class="lbl">SURPRISEGAMES</span><span class="lbl" id="topLbl"></span></header>
+
+  <!-- 0. welcome -->
+  <section id="welcome" class="view" hidden>
+    <h1 class="title">Shh! Museum at Night</h1>
+    <p class="lead">Sneak through the dark museum to your own treasure. The guard can't see in the dark, but hears everything. The quieter your room, the safer you are.</p>
+    <div id="resumeBox"></div>
+    <button class="main wide" id="newBtn">New game</button>
+    <button class="ghost wide" id="vidBtn1">▶ Watch how to play (1:45)</button>
+    <div class="foot"><button class="link" id="howBtn1">Rules</button><button class="link" id="setBtn1">Settings</button></div>
+  </section>
+
+  <!-- 1. setup -->
+  <section id="setup" class="view" hidden>
+    <h1 class="title">Who is playing?</h1>
+    <p class="hint" id="pickHint">Tap 2 to 6 players. Each player's plan shows their animal at the top.</p>
+    <div class="chips" id="chips"></div>
+    <p class="lbl" style="margin-top:18px">How do you play?</p>
+    <div class="seg" id="modeSeg">
+      <button data-mode="race" class="on">🏁 Race<small>first to their treasure wins</small></button>
+      <button data-mode="team">🤝 Team<small>everyone home before dawn</small></button>
+    </div>
+    <label class="lbl" for="musIn">Museum number (on your printed plan)</label>
+    <div class="stepper"><button class="ghost" id="musMinus" aria-label="Previous museum">−</button><input id="musIn" inputmode="numeric" value="1" aria-describedby="musHint"><button class="ghost" id="musPlus" aria-label="Next museum">+</button><button class="ghost" id="musRand">Surprise me</button></div>
+    <p class="hint" id="musHint"></p>
+    <label class="lbl" for="stakeIn">What are you playing for? (say it out loud too)</label>
+    <input id="stakeIn" maxlength="60" placeholder="Winner picks the bedtime story" autocomplete="off">
+    <p class="err" id="setupErr" role="alert" hidden></p>
+    <button class="main wide" id="goBtn">Next</button>
+    <button class="link" id="backBtn1">Back</button>
+  </section>
+
+  <!-- 2. microphone -->
+  <section id="mic" class="view center" hidden>
+    <div class="icon">🎙️</div>
+    <h1 class="title">The guard listens through the microphone</h1>
+    <p class="lead">The phone only measures how loud the room is, a few times a second. Nothing is recorded, kept or sent anywhere.</p>
+    <button class="main wide" id="micBtn">Turn on the microphone</button>
+    <p class="err" id="micErr" role="alert" hidden></p>
+    <button class="link" id="noMicBtn">Play without the microphone</button>
+  </section>
+
+  <!-- 3. calibration -->
+  <section id="calib" class="view center" hidden>
+    <p class="lbl">BEFORE THE FIRST ROUND</p>
+    <h1 class="title">Shh…</h1>
+    <p class="lead">Put the phone in the middle of the table. Everyone stays silent for 5 seconds while it learns how quiet your room is.</p>
+    <div class="timer" id="calNum">5</div>
+    <p class="hint" id="awakeNote"></p>
+  </section>
+
+  <!-- 4. ready for a round -->
+  <section id="ready" class="view center" hidden>
+    <p class="lbl" id="rdLbl"></p>
+    <h1 class="title" id="rdTitle"></h1>
+    <div id="rdNotes"></div>
+    <ol class="steps">
+      <li><b>Put one card</b> face up next to your plan.</li>
+      <li><b>Do its task</b> without a sound.</li>
+      <li><b>Move</b> up to the number on the card. Then freeze.</li>
+    </ol>
+    <button class="main wide" id="sneakBtn">Start sneaking</button>
+    <div class="foot"><button class="link" id="howBtn2">Rules</button><button class="link" id="vidBtn2">Video</button><button class="link" id="setBtn2">Settings</button></div>
+  </section>
+
+  <!-- 5. sneak -->
+  <section id="sneak" class="view center" hidden>
+    <h1 class="title">Sneak!</h1>
+    <p class="lead small">Card face up. Task. Move. Freeze.</p>
+    <div class="timer big" id="sneakNum" aria-live="off">12</div>
+    <div class="guard" id="guardFace" aria-hidden="true">😴</div>
+    <p class="lbl left">Noise this round</p>
+    <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+    <div class="moods" id="moods"></div>
+    <div id="noMicAsk" hidden></div>
+  </section>
+
+  <!-- 6. stop -->
+  <section id="stop" class="view center" hidden>
+    <div class="stopword">STOP!</div>
+    <p class="lead">Hands off your pieces.</p>
+  </section>
+
+  <!-- 7. torch -->
+  <section id="torch" class="view center" hidden>
+    <h1 class="title">🔦 Torch!</h1>
+    <p class="lead" id="torchSay"></p>
+    <div class="lines" id="lines"></div>
+    <div class="map" id="map" aria-hidden="true"></div>
+    <p class="hint">Look at your plan and your card. Statues are always safe.</p>
+    <button class="main wide" id="checkBtn">Who was seen?</button>
+  </section>
+
+  <!-- 8. who was seen -->
+  <section id="check" class="view" hidden>
+    <h1 class="title">Who was seen?</h1>
+    <p class="hint">Tap anyone who was caught. Reached your treasure? Tap 🏁.</p>
+    <div class="plist" id="plist"></div>
+    <details class="rule"><summary>When are you seen?</summary>
+      <p><b>On a statue:</b> never. <b>Shadow, Bat Hop, shadow cloak:</b> never.<br><b>1-square cards</b> (Mouse, Owl): only if your square is lit and the guard is alert or awake.<br><b>Cat Walk, Hare Dash:</b> if any square you crossed is lit.</p>
+      <p><b>Caught?</b> 1-square card: step back 1. Cat or Hare: back to your last statue or your door.</p></details>
+    <p class="hint">Played card goes on the pile. Draw a new one.</p>
+    <button class="main wide" id="nextBtn">Next round</button>
+  </section>
+
+  <!-- 9. dawn -->
+  <section id="dawn" class="view center" hidden>
+    <div class="icon">🌅</div>
+    <h1 class="title">Dawn! The museum opens</h1>
+    <p class="lead" id="dawnText"></p>
+    <div class="plist" id="dawnList"></div>
+    <button class="main wide" id="dawnBtn">Done</button>
+  </section>
+
+  <!-- 10. result -->
+  <section id="won" class="view center" hidden>
+    <div class="icon big" id="wonArt"></div>
+    <h1 class="title" id="wonTitle"></h1>
+    <div class="paper stake" id="wonStake"></div>
+    <p class="lead" id="wonStats"></p>
+    <button class="main wide" id="againBtn">Play again</button>
+    <button class="ghost wide" id="nextMusBtn"></button>
+    <button class="link" id="homeBtn">Home</button>
+  </section>
+</main>
+
+<dialog id="settings"><div class="in">
+  <h2 style="margin-top:0">Settings</h2>
+  <p class="lbl">Sneaking time</p>
+  <div class="seg small" id="secSeg"><button data-v="10">10 s</button><button data-v="12">12 s</button><button data-v="15">15 s</button></div>
+  <p class="lbl">How strict is the guard?</p>
+  <div class="seg small" id="sensSeg"><button data-v="gentle">Gentle</button><button data-v="normal">Normal</button><button data-v="strict">Strict</button></div>
+  <p class="hint">Gentle for little ones or a noisy house. Strict for a real challenge.</p>
+  <p class="lbl">Sounds</p>
+  <div class="seg small" id="sndSeg"><button data-v="1">STOP chime on</button><button data-v="0">Off</button></div>
+  <button class="ghost wide" id="recal">Listen to the room again (5 s)</button>
+  <h2>Game</h2>
+  <button class="ghost wide" id="endGame">End this game</button>
+  <button class="ghost wide" id="setClose" style="margin-top:14px">Close</button>
+</div></dialog>
+
+<dialog id="video"><div class="in">
+  <video id="vid" controls playsinline preload="none" poster="how-to-play.jpg"><source src="how-to-play.mp4" type="video/mp4"></video>
+  <p class="hint" id="vidOff" hidden>The video needs the internet the first time you watch it.</p>
+  <button class="ghost wide" id="vidClose" style="margin-top:10px">Close</button>
+</div></dialog>
+
+<script src="../core/engine.js"></script>
+<script src="../core/app.js"></script>
+<script src="../core/fun.js"></script>
+<script src="museums.js"></script>
+<script src="museum-engine.js"></script>
+<script src="listen.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
