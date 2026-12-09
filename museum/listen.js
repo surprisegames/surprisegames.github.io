@@ -1,4 +1,4 @@
-/* Shh! Museum at Night — the phone's ears and the screen that stays on.
+/* Tiptoe Treasure — the phone's ears and the screen that stays on.
    Only loudness is measured, a few times a second. No sound is recorded, kept or sent anywhere. */
 (function () {
   "use strict";

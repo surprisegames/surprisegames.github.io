@@ -1,4 +1,4 @@
-/* Shh! Museum at Night — screens and flow. Rules: museum-engine.js. Microphone and screen: listen.js. */
+/* Tiptoe Treasure — screens and flow. Rules: museum-engine.js. Microphone and screen: listen.js. */
 (function () {
   "use strict";
   const A = window.SSApp, F = window.SSFun, M = window.MuseumEngine, Ears = window.MuseumEars;

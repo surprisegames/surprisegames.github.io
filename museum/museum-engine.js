@@ -1,4 +1,4 @@
-/* Shh! Museum at Night — rules that don't depend on the screen.
+/* Tiptoe Treasure — rules that don't depend on the screen.
    Works in the browser (window.MuseumEngine) and in Node (module.exports) for tests. */
 (function (root) {
   "use strict";
