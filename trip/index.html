@@ -61,6 +61,7 @@
   <section id="road" class="view" hidden>
     <div class="hdr"><h2 id="roadTitle"></h2><p id="roadSub"></p></div>
     <button class="main wide" id="noteBtn">🔍 Detective notebook</button>
+    <div id="missionCard"></div>
     <div class="route" id="route"></div>
     <div class="box"><h3 id="roadCase"></h3><p class="hint" id="roadCount"></p></div>
     <div class="box center" id="nextBox"><p class="hint" id="nextLbl">Next stop in</p><div class="big" id="nextIn"></div></div>
@@ -92,6 +93,12 @@
     <div class="clue big blue" id="funTask"></div>
     <button class="ghost wide" id="funNewBtn">Another challenge</button>
     <button class="main wide mt" id="funDoneBtn">Done! Back on the road</button>
+  </section>
+
+  <section id="mission" class="view" hidden>
+    <div class="timer"><span aria-hidden="true">⏱</span><div class="bar"><i id="mBar"></i></div><span id="mLeft"></span></div>
+    <div id="mBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <button class="link" id="mRoad">Back to the map</button>
   </section>
 
   <section id="notes" class="view" hidden>
@@ -126,6 +133,7 @@
   <ol>
     <li><b>Plan the trip:</b> how long the drive is and who is in the car. The phone splits the drive into stops, about every 15 to 20 minutes.</li>
     <li><b>Pick a case</b> and meet the 8 suspects.</li>
+    <li><b>Between stops</b> the phone gives road missions: a quiz about the suspects, a window race, a car challenge, or guess &amp; count. Stars for whoever is first.</li>
     <li><b>At a clue stop</b> the phone asks you to spot something out of the window. Whoever sees it first gets a star. Then open the clue.</li>
     <li><b>Cross out</b> every suspect the clue rules out. Stuck? Tap the hint.</li>
     <li><b>Car challenge stops</b> are just for fun, no clue.</li>

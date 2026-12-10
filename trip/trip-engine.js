@@ -34,7 +34,7 @@
     return {
       v: 1, caseId: o.caseId, dest: (o.dest || "").slice(0, 40), minutes, start: now,
       arrival: now + minutes * MIN, stops: list, clues, players, stars,
-      crossed: [], votes: {}, status: "driving", paused: null, early: false, traffic: 0
+      crossed: [], votes: {}, status: "driving", paused: null, early: false, traffic: 0, mission: null, mCount: 0, mGapUntil: 0, mLog: []
     };
   }
 
@@ -125,7 +125,7 @@
   function pause(st, now) { if (!st.paused) st.paused = now; }
   function resume(st, now) {
     if (!st.paused) return; const d = now - st.paused; st.paused = null;
-    st.arrival += d; st.stops.forEach(x => { if (!x.done) x.t += d; });
+    st.arrival += d; st.stops.forEach(x => { if (!x.done) x.t += d; }); if (st.mission) st.mission.end += d; if (st.mGapUntil) st.mGapUntil += d;
   }
 
   function vote(st, player, idx) { st.votes[player] = idx; }
@@ -137,6 +137,76 @@
     return { culprit: cs.culpritIndex, solvers, leads, top };
   }
 
-  return { MIN, stopsFor, cluesFor, clueStops, clamp, newTrip, caseOf, plan, matches, clueText, alive, rulesOut, cluesFound,
+
+  // ---------- road missions (between stops), Matt's rule: kids busy at least half of every leg ----------
+  const MDUR = { quiz: 3, race: 4, fun: 2, count: 3, mini: 1 };           // minutes
+  const MCYCLE = ["quiz", "race", "fun", "count"];               // case mission, window, car, window
+  const GAP = 30000;                                             // breather between missions
+  const COUNT_THINGS = ["white cars", "red cars", "lorries", "buses or vans", "bridges or tunnels", "road signs with a number", "motorbikes", "animals in fields"];
+  const RANGES = [[0, 3], [4, 8], [9, 15], [16, 999]];
+  function seeded(n) { let x = (n * 2654435761) >>> 0 || 7; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  const ATTRS = ["hat", "pet", "place", "snack"];
+  const QWORD = {
+    hat: v => v === "none" ? "wore no hat" : "wore a " + v + " hat",
+    pet: v => v === "none" ? "had no pet" : "had " + PET[v],
+    place: v => "was at " + PLACE[v],
+    snack: v => v === "nothing" ? "had no snack" : ({ apple: "had an apple", biscuit: "had a biscuit", sandwich: "had a sandwich" })[v]
+  };
+  // quiz: "Who wore a red hat and was at the park?" with exactly one right answer among the 8
+  function quizQuestions(cs, seed, n) {
+    const R = seeded(seed), out = [], used = new Set();
+    for (let tries = 0; tries < 400 && out.length < n; tries++) {
+      const i = Math.floor(R() * 8), s = cs.suspects[i];
+      const a = ATTRS[Math.floor(R() * 4)]; let b = ATTRS[Math.floor(R() * 4)]; if (b === a) continue;
+      const hits = cs.suspects.filter(x => x[a] === s[a] && x[b] === s[b]).length;
+      if (hits !== 1 || used.has(i)) continue;
+      used.add(i); out.push({ q: "Who " + QWORD[a](s[a]) + " and " + QWORD[b](s[b]) + "?", a: i });
+    }
+    return out;
+  }
+  function nextMissionType(st, left) {
+    const want = MCYCLE[st.mCount % MCYCLE.length];
+    if (MDUR[want] * MIN <= left - 15000) return want;
+    const fit = ["race", "count", "quiz", "fun", "mini"].filter(t => MDUR[t] * MIN <= left - 15000);
+    return fit[0] || null;
+  }
+  function missionDue(st, now) {
+    if (st.status !== "driving" || st.paused || st.early || st.mission) return false;
+    const nx = nextStop(st), target = nx ? nx.t : st.arrival; if (target <= now) return false;
+    if (now < (st.mGapUntil || 0)) return false;
+    return !!nextMissionType(st, target - now);
+  }
+  function startMission(st, now, cs, T) {
+    const nx = nextStop(st), type = nextMissionType(st, (nx ? nx.t : st.arrival) - now); if (!type) return null;
+    const seed = st.start / 1000 + st.mCount * 31;
+    const R = seeded(seed + 3);
+    const m = { type, n: st.mCount + 1, start: now, end: now + MDUR[type] * MIN, stars: {} };
+    if (type === "quiz") { m.title = st.mCount === 0 ? "Meet the suspects" : "Suspect quiz"; m.qs = quizQuestions(cs, seed, 3); m.at = 0; }
+    if (type === "race") { const L = T ? T.spot.length : 40, a = []; while (a.length < 3) { const k = Math.floor(R() * L); if (!a.includes(k)) a.push(k); } m.items = a; m.got = [null, null, null]; m.swap = 0; }
+    if (type === "mini") { m.items = [Math.floor(R() * (T ? T.spot.length : 40))]; m.got = [null]; m.swap = 0; }
+    if (type === "fun") m.k = Math.floor(R() * (T ? T.fun.length : 20));
+    if (type === "count") { m.thing = COUNT_THINGS[Math.floor(R() * COUNT_THINGS.length)]; m.guess = {}; m.counted = 0; }
+    st.mission = m; st.mCount++;
+    return m;
+  }
+  function endMission(st, now) {
+    const m = st.mission; if (!m) return null;
+    const end = Math.min(now, m.end);
+    if (m.type === "count") {
+      const r = RANGES.findIndex(x => m.counted >= x[0] && m.counted <= x[1]);
+      Object.keys(m.guess).forEach(p => { if (m.guess[p] === r) { st.stars[p] = (st.stars[p] || 0) + 1; m.stars[p] = (m.stars[p] || 0) + 1; } });
+    }
+    (st.mLog = st.mLog || []).push({ type: m.type, start: m.start, end });
+    st.mission = null; st.mGapUntil = end + GAP;
+    return m;
+  }
+  function missionStar(st, player) { if (player && st.stars[player] != null && st.mission) { st.stars[player]++; st.mission.stars[player] = (st.mission.stars[player] || 0) + 1; } }
+  // keep missions honest with the clock: expire, and make room for a stop that is due
+  function missionTick(st, now) {
+    if (st.mission && (now >= st.mission.end || E_due(st, now) || st.early || st.status !== "driving" || (!st.stops.some(x => !x.done) && now >= st.arrival))) endMission(st, now);
+  }
+  function E_due(st, now) { const s = st.stops.find(x => !x.done); return !!(s && s.t <= now) && !st.paused; }
+
+  return { MIN, MDUR, RANGES, COUNT_THINGS, quizQuestions, missionDue, startMission, endMission, missionStar, missionTick, stopsFor, cluesFor, clueStops, clamp, newTrip, caseOf, plan, matches, clueText, alive, rulesOut, cluesFound,
     due, nextStop, stopIndex, completeStop, arrive, readyToArrive, addTraffic, nearlyThere, pause, resume, vote, allVoted, result, respread };
 });

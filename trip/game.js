@@ -118,7 +118,7 @@
     const tmp = st; st = { crossed: [], caseId: c.id };
     grid($("#briefGrid"), { size: 56 });
     st = tmp;
-    $("#briefPlan").textContent = `${E.cluesFor(s)} clues on the way. The last one settles it.`;
+    $("#briefPlan").textContent = `${E.cluesFor(s)} clues on the way, and road missions in between. The last clue settles it.`;
     $("#topLbl").textContent = "CASE " + (CASES.indexOf(c) + 1) + " OF 12";
     show("brief");
   }
@@ -162,6 +162,7 @@
     $("#pauseBtn").textContent = st.paused ? "▶ Carry on" : "☕ Pause";
     $("#nearBtn").textContent = nx ? "We're nearly there!" : "We're here!";
     $("#topLbl").textContent = nx ? "STOP " + (E.stopIndex(st, nx) + 1) + " OF " + st.stops.length : "ARRIVING";
+    missionCard();
     show("road");
   }
   $("#trafficBtn").onclick = () => { E.addTraffic(st, now(), 10); save(); A.toast("Stops moved 10 minutes later."); road(); };
@@ -220,6 +221,79 @@
   $("#funNewBtn").onclick = () => { funIdx = (funIdx + 1) % T.fun.length; $("#funTask").textContent = T.fun[funIdx]; };
   $("#funDoneBtn").onclick = () => { E.completeStop(st, null, now()); save(); route(); };
 
+
+  // ---------- road missions ----------
+  const MNAME = { quiz: "🕵️ ", race: "👀 Window race", fun: "🎵 Car challenge", count: "🔢 Guess & count", mini: "⚡ Quick spot" };
+  const MDESC = { quiz: "3 quick questions about the 8 suspects. First to tap the right one wins a star.", race: "3 things to spot out of the window. First to see each one gets a star.",
+    fun: "A game for the whole car, no stars, just fun.", count: "Everyone guesses, then count together. Right guess wins a star.", mini: "One thing to spot, one minute. First to see it gets a star." };
+  const mTitle = m => m.type === "quiz" ? "🕵️ " + m.title : MNAME[m.type];
+  function missionCard() {
+    const el = $("#missionCard"), m = st.mission;
+    if (st.paused) { el.innerHTML = ""; return; }
+    if (m) {
+      const left = Math.max(0, Math.ceil((m.end - now()) / 1000));
+      el.innerHTML = `<div class="mis"><span class="k">ROAD MISSION ${m.n} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} LEFT</span><h3>${mTitle(m)}</h3><p class="hint">${MDESC[m.type]}</p><button class="main wide red" id="mGo" style="margin-top:8px">Go to the mission</button></div>`;
+      $("#mGo").onclick = missionView;
+    } else {
+      const wait = Math.max(0, Math.ceil(((st.mGapUntil || 0) - now()) / 1000));
+      el.innerHTML = wait > 0 ? `<div class="mis"><span class="k">NEXT MISSION IN ${wait} S</span><p class="hint">Quick breather. Who has spotted the most so far?</p></div>` : "";
+    }
+  }
+  function maybeStartMission() {
+    if (!st || st.status !== "driving") return false;
+    E.missionTick(st, now());
+    if (E.missionDue(st, now())) { E.startMission(st, now(), cs(), T); save(); chime(); return true; }
+    return false;
+  }
+  function missionView() {
+    const m = st.mission; if (!m) return road();
+    const c = cs(), b = $("#mBody");
+    $("#topLbl").textContent = "MISSION " + m.n;
+    if (m.type === "quiz") {
+      const q = m.qs[m.at];
+      if (!q) { E.endMission(st, now()); save(); A.toast("Quiz done! You know the suspects now."); return road(); }
+      b.innerHTML = `<p class="lbl">${esc(m.title)} · question ${m.at + 1} of ${m.qs.length}</p><div class="clue">${esc(q.q)}</div><div id="qGrid"></div><div id="qWho"></div>`;
+      const draw = (pk) => grid($("#qGrid"), { pick: pk, noCross: true, onTap: i => {
+        if (m.right) return;
+        if (i !== q.a) { A.toast("Not that one. Look at the hats, pets, places and snacks."); return; }
+        m.right = true; save(); draw(i);
+        $("#qWho").innerHTML = `<p class="hint center">✔ Right! Who got it first?</p><div class="chips" style="justify-content:center">${st.players.map(p => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("")}<button class="chip" data-p="">Nobody</button></div>`;
+        $("#qWho").querySelectorAll(".chip").forEach(x => x.onclick = () => { E.missionStar(st, x.dataset.p); m.at++; m.right = false; save(); missionView(); });
+      } });
+      draw(null);
+    } else if (m.type === "race" || m.type === "mini") {
+      b.innerHTML = `<div class="hdr green"><h2>${MNAME[m.type]}</h2><p>First to spot each one gets a star</p></div>` + m.items.map((k, j) => `<div class="card"><b>${esc(T.spot[k])}</b><div class="chips" style="margin-top:6px">${m.got[j] ? `<span class="chip on">${esc(m.got[j])} ✔</span>` : st.players.map(p => `<button class="chip" data-j="${j}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>`).join("") + `<button class="link" id="mSwap">Can't see any of these: swap one</button>`;
+      b.querySelectorAll("button.chip").forEach(x => x.onclick = () => { m.got[+x.dataset.j] = x.dataset.p; E.missionStar(st, x.dataset.p); save();
+        if (m.got.every(Boolean)) { E.endMission(st, now()); save(); A.toast("All spotted! Well done, detectives."); return road(); } missionView(); });
+      $("#mSwap").onclick = () => { const j = m.got.findIndex(g => !g); if (j < 0) return; m.swap++; m.items[j] = (m.items[j] + 7 + m.swap) % T.spot.length; save(); missionView(); };
+    } else if (m.type === "fun") {
+      b.innerHTML = `<div class="hdr blue"><h2>🎵 Car challenge</h2><p>For the whole car</p></div><div class="clue big blue">${esc(T.fun[m.k])}</div><button class="ghost wide" id="mAnother">Another challenge</button><button class="main wide" id="mDone">Done!</button>`;
+      $("#mAnother").onclick = () => { m.k = (m.k + 1) % T.fun.length; save(); missionView(); };
+      $("#mDone").onclick = () => { E.endMission(st, now()); save(); road(); };
+    } else if (m.type === "count") {
+      const labels = E.RANGES.map(r => r[1] > 100 ? r[0] + "+" : r[0] + "–" + r[1]);
+      const allG = st.players.every(p => m.guess[p] != null);
+      b.innerHTML = `<div class="hdr gold"><h2>🔢 Guess & count</h2><p>Count ${esc(m.thing)} until the time runs out</p></div>` +
+        (allG ? `<p class="hint">Guesses: ${st.players.map(p => esc(p) + " " + labels[m.guess[p]]).join(" · ")}</p><div class="box center"><p class="hint">Counted so far</p><div class="big">${m.counted}</div><div class="row" style="margin-top:8px"><button class="ghost" id="mMinus" style="flex:0 0 64px">−1</button><button class="main" id="mPlus">+1</button></div></div><p class="hint center">The right guess wins a star when the time runs out.</p>`
+          : `<p class="hint">First, everyone guesses how many:</p>` + st.players.map(p => `<div class="card"><b>${esc(p)}</b><div class="rng">${labels.map((l, i) => `<button data-p="${esc(p)}" data-i="${i}" class="${m.guess[p] === i ? "on" : ""}">${l}</button>`).join("")}</div></div>`).join("") + `<button class="link" id="mSkipG">Skip guessing and start counting</button>`);
+      if (allG) { $("#mPlus").onclick = () => { m.counted++; save(); missionView(); }; $("#mMinus").onclick = () => { m.counted = Math.max(0, m.counted - 1); save(); missionView(); }; }
+      else { b.querySelectorAll(".rng button").forEach(x => x.onclick = () => { m.guess[x.dataset.p] = +x.dataset.i; save(); missionView(); });
+        $("#mSkipG").onclick = () => { st.players.forEach(p => { if (m.guess[p] == null) m.guess[p] = -1; }); save(); missionView(); }; }
+    }
+    updateTimer(); show("mission");
+  }
+  function updateTimer() {
+    const m = st && st.mission; if (!m) return;
+    const tot = m.end - m.start, left = Math.max(0, m.end - now());
+    $("#mBar").style.width = (100 * left / tot).toFixed(1) + "%";
+    const sL = Math.ceil(left / 1000); $("#mLeft").textContent = Math.floor(sL / 60) + ":" + String(sL % 60).padStart(2, "0");
+  }
+  $("#mRoad").onclick = road;
+  function missionEndedByClock(m) {
+    if (m.type === "count") { const w = Object.keys(m.stars); A.toast("Time! Counted " + m.counted + ". " + (w.length ? "⭐ " + w.join(", ") : "Nobody guessed right this time.")); }
+    else A.toast("Time's up for this mission!");
+  }
+
   // ---------- notebook ----------
   function notesView() {
     const c = cs(), found = E.cluesFound(st), p = E.plan(c, st);
@@ -270,16 +344,25 @@
     const s = E.due(st, now());
     if (s) return stopView(s);
     if (E.readyToArrive(st, now())) { E.arrive(st); save(); return voteView(); }
+    if (maybeStartMission() || st.mission) return missionView();
     road();
   }
   function onTick() {
     if (!st || st.status !== "driving") return;
     const v = document.querySelector(".view:not([hidden])");
     if (!v) return;
-    if (v.id === "road") { if (E.due(st, now()) || E.readyToArrive(st, now())) route(); else road(); }
+    const had = st.mission;
+    E.missionTick(st, now());
+    if (had && !st.mission) { save(); missionEndedByClock(had); if (v.id === "mission") return route(); }
+    if (v.id === "mission") { updateTimer(); if (E.due(st, now())) route(); return; }
+    if (v.id === "road") {
+      if (E.due(st, now()) || E.readyToArrive(st, now())) return route();
+      if (maybeStartMission()) return missionView();
+      if (Date.now() % 5000 < 1000) road(); else missionCard();
+    }
     else if (v.id === "notes" && E.due(st, now())) route();
   }
-  tick = setInterval(onTick, 5000);
+  tick = setInterval(onTick, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) onTick(); });
   window.__trip = { get st() { return st; }, set st(v) { st = v; }, route, E };
   route();
