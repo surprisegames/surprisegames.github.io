@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C14A38">
+<meta name="robots" content="noindex">
+<title>Are We Nearly There? · SurpriseGames</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="trip.css">
+</head>
+<body>
+<main>
+  <header class="brand"><span>SURPRISEGAMES</span><span id="topLbl"></span></header>
+
+  <section id="welcome" class="view" hidden>
+    <div class="hdr"><h1>Are We Nearly There?</h1><p>A detective game for the car</p></div>
+    <p class="lead">Solve a mystery on the way. Every stop, somebody spots something out of the window and the phone gives you a clue. When you arrive, everyone votes: who did it?</p>
+    <div id="resumeBox"></div>
+    <button class="main wide" id="newBtn">Plan a trip</button>
+    <button class="ghost wide" id="bingoBtn">🚗 Road trip bingo (bonus)</button>
+    <div class="row"><button class="link" id="howBtn">How to play</button><button class="link" id="setBtn">Settings</button></div>
+  </section>
+
+  <section id="setup" class="view" hidden>
+    <h1>Plan the trip</h1>
+    <label class="lbl" for="destIn">Where are you going? (optional)</label>
+    <input type="text" id="destIn" maxlength="30" placeholder="Grandma's" autocomplete="off">
+    <p class="lbl">How long is the drive?</p>
+    <div class="stepper"><button id="minMinus" aria-label="Shorter">−</button><b id="minOut">2 h</b><button id="minPlus" aria-label="Longer">+</button></div>
+    <p class="hint" id="minHint"></p>
+    <p class="lbl">Who is in the car?</p>
+    <div class="chips" id="players"></div>
+    <div class="row"><input type="text" id="nameIn" maxlength="12" placeholder="Add a name" autocomplete="off"><button class="ghost" id="addBtn" style="flex:0 0 auto">Add</button></div>
+    <p class="hint">Up to 6 detectives. The driver can play too, by listening.</p>
+    <p class="hint" id="setupErr" role="alert" hidden style="color:var(--red)"></p>
+    <button class="main wide mt" id="toCaseBtn">Pick a case</button>
+    <button class="link" id="back1">Back</button>
+  </section>
+
+  <section id="pick" class="view" hidden>
+    <h1>Pick a case</h1>
+    <p class="hint">12 mysteries. Solved ones get a ✔, so next trip you can pick a new one.</p>
+    <button class="ghost wide" id="surpriseBtn">🎲 Surprise me</button>
+    <div class="cases" id="caseList"></div>
+    <button class="link" id="back2">Back</button>
+  </section>
+
+  <section id="brief" class="view" hidden>
+    <div class="hdr" id="briefHdr"></div>
+    <p class="lead" id="briefText"></p>
+    <p class="hint">These are the 8 suspects. Clues will tell you about their hats, pets, where they were and what they ate.</p>
+    <div class="grid" id="briefGrid"></div>
+    <p class="hint" id="briefPlan"></p>
+    <button class="main wide mt" id="goBtn">Start the trip</button>
+    <button class="link" id="back3">Back</button>
+  </section>
+
+  <section id="road" class="view" hidden>
+    <div class="hdr"><h2 id="roadTitle"></h2><p id="roadSub"></p></div>
+    <div class="route" id="route"></div>
+    <div class="box"><h3 id="roadCase"></h3><p class="hint" id="roadCount"></p></div>
+    <div class="box center" id="nextBox"><p class="hint" id="nextLbl">Next stop in</p><div class="big" id="nextIn"></div></div>
+    <button class="ghost wide" id="trafficBtn">🚦 Traffic jam: add 10 min</button>
+    <div class="row"><button class="ghost" id="pauseBtn">☕ Pause</button><button class="ghost" id="nearBtn">We're nearly there!</button></div>
+    <button class="main wide mt" id="noteBtn">Detective notebook</button>
+  </section>
+
+  <section id="spot" class="view" hidden>
+    <div class="hdr"><h2 id="spotTitle"></h2><p id="spotSub"></p></div>
+    <div class="clue big" id="spotTask"></div>
+    <p class="hint center">Who saw it first? Tap their name.</p>
+    <div class="chips" id="spotChips" style="justify-content:center"></div>
+    <button class="ghost wide" id="newTaskBtn">Nothing like that here: new task</button>
+    <button class="main wide mt" id="openClueBtn" disabled>Open the clue</button>
+    <button class="link" id="skipSpotBtn">Nobody spotted it: open the clue anyway</button>
+  </section>
+
+  <section id="clue" class="view" hidden>
+    <p class="lbl" id="clueLbl"></p>
+    <div class="clue" id="clueText"></div>
+    <p class="hint">Detective notebook: tap a suspect to cross them out. Under each one: where they were and their snack.</p>
+    <div class="grid" id="clueGrid"></div>
+    <button class="ghost wide" id="hintBtn">Hint: who does this clue rule out?</button>
+    <button class="main wide mt" id="backRoadBtn">Back on the road</button>
+  </section>
+
+  <section id="fun" class="view" hidden>
+    <div class="hdr blue"><h2>🎵 Car challenge!</h2><p id="funSub">No clue at this stop, just fun</p></div>
+    <div class="clue big blue" id="funTask"></div>
+    <button class="ghost wide" id="funNewBtn">Another challenge</button>
+    <button class="main wide mt" id="funDoneBtn">Done! Back on the road</button>
+  </section>
+
+  <section id="notes" class="view" hidden>
+    <h1>Detective notebook</h1>
+    <p class="hint" id="notesCount"></p>
+    <ol class="found" id="notesClues"></ol>
+    <div class="grid" id="notesGrid"></div>
+    <p class="hint">Key: 🥐 bakery · 🚉 station · 📚 library · 🌳 park · 🍎 apple · 🍪 biscuit · 🥪 sandwich · ✖ no snack</p>
+    <button class="main wide mt" id="notesBack">Back on the road</button>
+  </section>
+
+  <section id="vote" class="view" hidden>
+    <div class="hdr"><h2>🏁 We're here!</h2><p id="voteSub">Time to vote</p></div>
+    <p class="lead" id="voteWho"></p>
+    <div class="grid" id="voteGrid"></div>
+    <div class="chips" id="voteChips"></div>
+    <button class="main wide mt" id="voteNext" disabled>Next</button>
+  </section>
+
+  <section id="solved" class="view" hidden>
+    <div class="hdr center"><h1 id="solvedTitle"></h1></div>
+    <div class="portrait" id="solvedPic"></div>
+    <div class="box" id="solvedStory"></div>
+    <div class="box center"><p class="hint">Lead detective</p><div class="star" id="solvedLead"></div><p class="hint" id="solvedWho"></p></div>
+    <button class="main wide mt" id="againBtn">New case for the drive home</button>
+    <button class="link" id="homeBtn">Home</button>
+  </section>
+</main>
+
+<div class="sheet" id="howSheet" hidden><div class="in">
+  <h2>How to play</h2>
+  <ol>
+    <li><b>Plan the trip:</b> how long the drive is and who is in the car. The phone splits the drive into stops, about every 15 to 20 minutes.</li>
+    <li><b>Pick a case</b> and meet the 8 suspects.</li>
+    <li><b>At a clue stop</b> the phone asks you to spot something out of the window. Whoever sees it first gets a star. Then open the clue.</li>
+    <li><b>Cross out</b> every suspect the clue rules out. Stuck? Tap the hint.</li>
+    <li><b>Car challenge stops</b> are just for fun, no clue.</li>
+    <li><b>When you arrive</b>, everyone votes on who did it. The phone tells the end of the story. Most stars = lead detective.</li>
+  </ol>
+  <p><b>Stuck in traffic?</b> Tap “Traffic jam” and the stops move later. <b>Stopped for a break?</b> Tap Pause. <b>Arriving early?</b> Tap “We're nearly there” and the clues still to come open one after another.</p>
+  <p>The last clue always settles it, so the mystery lasts until you get there.</p>
+  <button class="main wide" id="howClose">Got it</button>
+</div></div>
+
+<div class="sheet" id="setSheet" hidden><div class="in">
+  <h2>Settings</h2>
+  <p class="hint">Your trip is saved on this phone. You can close the page and come back.</p>
+  <button class="ghost wide" id="endTripBtn">End this trip</button>
+  <p></p>
+  <button class="ghost wide" id="resetSolvedBtn">Clear the ✔ on solved cases</button>
+  <p class="hint">Made by SurpriseGames. Our own characters and stories. Fonts: Bitter and DM Sans (SIL Open Font License).</p>
+  <button class="main wide" id="setClose">Close</button>
+</div></div>
+
+<script src="../core/engine.js"></script>
+<script src="../core/app.js"></script>
+<script src="cases.js"></script>
+<script src="tasks.js"></script>
+<script src="chars.js"></script>
+<script src="trip-engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
