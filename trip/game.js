@@ -183,16 +183,16 @@
     const n = st.stops.length, Wd = 340, pts = [];
     for (let i = 0; i <= n + 1; i++) pts.push([16 + i * (Wd - 32) / (n + 1), 50 + Math.sin(i * 1.1) * 20]);
     const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
-    let c = `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="7" fill="#7a2c20"/>`;
+    let c = `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="7" fill="#12343b"/>`;
     st.stops.forEach((s, i) => {
-      const p = pts[i + 1], col = s.done ? "#C14A38" : "#fff8ea";
-      c += s.kind === "clue" ? `<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${col}" stroke="#7a2c20" stroke-width="2.5"/><text x="${p[0]}" y="${p[1] + 4}" font-size="10" text-anchor="middle" fill="${s.done ? "#fff8ea" : "#7a2c20"}" font-weight="700">${s.done ? "✔" : "🔎"}</text>`
-        : `<rect x="${p[0] - 8}" y="${p[1] - 8}" width="16" height="16" rx="4" fill="${s.done ? "#2F6FA8" : "#fff8ea"}" stroke="#1d4a72" stroke-width="2.5"/>`;
+      const p = pts[i + 1], col = s.done ? "#0f7a5c" : "#fff8ea";
+      c += s.kind === "clue" ? `<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${col}" stroke="#12343b" stroke-width="2.5"/><text x="${p[0]}" y="${p[1] + 4}" font-size="10" text-anchor="middle" fill="${s.done ? "#fff8ea" : "#12343b"}" font-weight="700">${s.done ? "✔" : "🔎"}</text>`
+        : `<rect x="${p[0] - 8}" y="${p[1] - 8}" width="16" height="16" rx="4" fill="${s.done ? "#1d5fbf" : "#fff8ea"}" stroke="#12343b" stroke-width="2.5"/>`;
     });
     const f = pts[n + 1]; c += `<text x="${f[0]}" y="${f[1] + 8}" font-size="22" text-anchor="middle">🏁</text>`;
     const frac = Math.max(0, Math.min(1, (now() - st.start) / (st.arrival - st.start)));
     const seg = frac * (n + 1), k = Math.min(n, Math.floor(seg)), t = seg - k, a = pts[k], b = pts[k + 1];
-    return `<svg viewBox="0 0 ${Wd} 96" aria-hidden="true"><path d="${d}" fill="none" stroke="#7a2c20" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>${c}<text x="${a[0] + (b[0] - a[0]) * t}" y="${a[1] + (b[1] - a[1]) * t - 10}" font-size="24" text-anchor="middle">🚗</text></svg><div class="legend"><span>🔎 clue stop</span><span>▢ car challenge</span></div>`;
+    return `<svg viewBox="0 0 ${Wd} 96" aria-hidden="true"><path d="${d}" fill="none" stroke="#12343b" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>${c}<text x="${a[0] + (b[0] - a[0]) * t}" y="${a[1] + (b[1] - a[1]) * t - 10}" font-size="24" text-anchor="middle">🚗</text></svg><div class="legend"><span>🔎 clue stop</span><span>▢ car challenge</span></div>`;
   }
   function road() {
     if (st.status === "voting") return voteView();
@@ -201,6 +201,8 @@
     $("#roadTitle").textContent = (st.dest ? "To " + st.dest : "On the road") + " · " + fmtLen(st.minutes + st.traffic);
     $("#roadSub").textContent = st.paused ? "Paused for a break" : pct + "% of the way";
     $("#route").innerHTML = routeSvg();
+    if (window.TripIll) { const nx0 = st.stops.find(x => !x.done), done0 = st.stops.filter(x => x.done), t0 = done0.length ? done0[done0.length - 1].t : st.start, t1 = nx0 ? nx0.t : st.arrival;
+      $("#roadIll").innerHTML = TripIll.road(st.paused ? 0 : (now() - t0) / Math.max(1, t1 - t0)); }
     $("#roadCase").textContent = c.emoji + " " + c.title;
     $("#roadCount").textContent = `Clues found: ${found} of ${st.clues} · ${alive} suspect${alive === 1 ? "" : "s"} left`;
     const nx = E.nextStop(st);
@@ -426,4 +428,6 @@
   window.__trip = { get st() { return st; }, set st(v) { st = v; }, route, E };
   route();
   A.registerSW("../sw.js");
+  // static illustrations on the in-between screens
+  if (window.TripIll) { [["#illWelcome", "welcome"], ["#illKit", "kit"], ["#illSolved", "solved"]].forEach(([s, k]) => { const e = $(s); if (e) e.innerHTML = TripIll[k](); }); }
 })();

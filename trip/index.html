@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#C14A38">
+<meta name="theme-color" content="#f4f7f5">
 <meta name="robots" content="noindex">
 <title>Are We Nearly There? · SurpriseGames</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="trip.css?v=12101946">
+<link rel="stylesheet" href="trip.css?v=12102300">
 </head>
 <body>
 <main>
@@ -17,6 +17,7 @@
 
   <section id="welcome" class="view" hidden>
     <div class="hdr"><h1>Are We Nearly There?</h1><p>A detective game for the car</p></div>
+    <div class="ill" id="illWelcome" aria-hidden="true"></div>
     <p class="lead">Solve a mystery on the way. Every stop, somebody spots something out of the window and the phone gives you a clue. When you arrive, everyone votes: who did it?</p>
     <div id="resumeBox"></div>
     <button class="main wide" id="newBtn">Plan a trip</button>
@@ -51,6 +52,7 @@
   <section id="kit" class="view" hidden>
     <h1>Before you set off</h1>
     <p class="lead">This game is hosted by a grown-up in the front seat: you read the phone out loud and pass it to the back seat when the kids need to look. Nothing to print.</p>
+    <div class="ill" id="illKit" aria-hidden="true"></div>
     <div class="card"><h3>What you need</h3><ul class="kit" id="kitList"></ul></div>
     <label class="card" style="display:flex;gap:12px;align-items:center;font-size:17px"><input type="checkbox" id="paperChk" checked style="width:26px;height:26px"> We have paper and pencils in the car</label>
     <button class="main wide mt" id="kitGo">Ready</button>
@@ -75,6 +77,7 @@
     <div class="hdr"><h2 id="roadTitle"></h2><p id="roadSub"></p></div>
     <button class="main wide" id="noteBtn">🔍 Detective notebook</button>
     <div id="missionCard"></div>
+    <div class="ill" id="roadIll" aria-hidden="true"></div>
     <div class="route" id="route"></div>
     <div class="box"><h3 id="roadCase"></h3><p class="hint" id="roadCount"></p></div>
     <div class="box center" id="nextBox"><p class="hint" id="nextLbl">Next stop in</p><div class="big" id="nextIn"></div></div>
@@ -133,6 +136,7 @@
   <section id="solved" class="view" hidden>
     <div class="hdr center"><h1 id="solvedTitle"></h1></div>
     <div class="portrait" id="solvedPic"></div>
+    <div class="ill" id="illSolved" aria-hidden="true"></div>
     <div class="box" id="solvedStory"></div>
     <div class="box center"><p class="hint">Lead detective</p><div class="star" id="solvedLead"></div><p class="hint" id="solvedWho"></p></div>
     <button class="main wide mt" id="againBtn">New case for the drive home</button>
@@ -175,10 +179,11 @@
 
 <script src="../core/engine.js"></script>
 <script src="../core/app.js"></script>
-<script src="cases.js?v=12101946"></script>
-<script src="tasks.js?v=12101946"></script>
-<script src="chars.js?v=12101946"></script>
-<script src="trip-engine.js?v=12101946"></script>
-<script src="game.js?v=12101946"></script>
+<script src="cases.js?v=12102300"></script>
+<script src="tasks.js?v=12102300"></script>
+<script src="ill.js?v=12102300"></script>
+<script src="chars.js?v=12102300"></script>
+<script src="trip-engine.js?v=12102300"></script>
+<script src="game.js?v=12102300"></script>
 </body>
 </html>

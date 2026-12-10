@@ -99,3 +99,46 @@ body.lock{overflow:hidden;position:fixed;width:100%}
 .bs.x::after{content:"";position:absolute;left:18%;right:18%;top:10px;height:60%;background:linear-gradient(45deg,transparent 46%,var(--red) 46%,var(--red) 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--red) 46%,var(--red) 54%,transparent 54%)}
 .bs.pick{border:4px solid var(--red);background:#fff3c4}
 button.answer{width:100%;font:inherit;color:inherit;cursor:pointer;min-height:56px}
+
+/* ===== Road Signs look (Matt, 10.12.2026): clean light background, road-sign green, yellow accents; illustrations on in-between screens. Game unchanged. ===== */
+:root{--paper:#f4f7f5;--card:#ffffff;--ink:#12343b;--brown:#3d5a60;--gold:#0f7a5c;--red:#e0483e;--red2:#b8352d;--green:#12343b;--green2:#0a2025;--blue:#1d5fbf;--blue2:#123f80;--sun:#ffcc33;--line:#e3ebe8}
+html,body{background:#f4f7f5}
+body{background-image:none}
+.brand{color:#0f7a5c}
+.menuBtn{background:#fff;border:2px solid #e3ebe8;color:#12343b}
+.hdr{background:#0f7a5c;color:#fff;border-radius:16px;transform:none;box-shadow:none}
+.hdr h1,.hdr h2,.hdr p{color:#fff}
+.hdr.blue{background:#1d5fbf;box-shadow:none}.hdr.green{background:#0f7a5c;box-shadow:none}.hdr.gold{background:#e8a21a;box-shadow:none}.hdr.gold h1,.hdr.gold h2,.hdr.gold p{color:#12343b}
+.box{background:#fff;border:2px solid #e3ebe8;border-radius:16px}
+.card{background:#fff;border:2px solid #e3ebe8;border-radius:16px}
+.clue,.say{background:#fff;border:0;border-left:6px solid #ffcc33;border-radius:14px;transform:none;box-shadow:0 1px 0 #e3ebe8,0 6px 16px rgba(18,52,59,.07)}
+.clue.blue,.say.blue{border-left-color:#1d5fbf}.say.green{border-left-color:#0f7a5c}.say.gold{border-left-color:#e8a21a}
+.lbl,.cue{color:#0f7a5c}.hint{color:#3d5a60}
+.main{background:#12343b;color:#fff;border-radius:14px;box-shadow:none}
+.main:active{box-shadow:none;transform:translateY(1px)}
+.main.red,.red{background:#e0483e;box-shadow:none}
+.ghost{background:#fff;border:2px solid #0f7a5c;color:#12343b;border-radius:14px}
+.link{color:#12343b}
+.chip{background:#fff;border:2px solid #e3ebe8}.chip.on{background:#ffcc33;border-color:#e8b400}
+.stepper{background:#fff;border:2px solid #e3ebe8;border-radius:16px}.stepper button{background:#0f7a5c}
+input[type=text]{border:2px solid #e3ebe8;border-radius:12px;background:#fff}
+input[type=text]:focus{outline:none;border-color:#0f7a5c}
+.case{background:#fff;border:2px solid #e3ebe8;border-radius:14px}.case.on{border-color:#0f7a5c;box-shadow:none}.case small{color:#3d5a60}
+.sus,.bs{background:#fff;border:2px solid #e3ebe8;border-radius:12px}
+.bs.pick{border:4px solid #e0483e;background:#fff6dc}
+.srow{background:#fff;border:2px solid #e3ebe8;border-radius:12px}
+.route{background:#fff;border:2px solid #e3ebe8;border-radius:16px;padding:8px 8px 4px}
+.legend{color:#3d5a60}
+.mis{background:#fff;border:2px solid #0f7a5c;border-radius:16px;box-shadow:none}.mis .k{color:#0f7a5c}
+.bar{background:#e3ebe8}.bar i{background:#0f7a5c}.timer{color:#12343b}
+.kids button{background:#fff;border:2px solid #e3ebe8;border-radius:14px;color:#12343b}
+.kids button:active{background:#ffcc33}.kids button.off{background:#f4f7f5;color:#7c8a8f}
+.speak{border-color:#0f7a5c;color:#12343b;background:#fff}
+.answer{background:#fffbea;border:2px dashed #e8b400;border-radius:14px}
+.banner{background:#fffbea;border-color:#ffcc33}
+.toast{background:#12343b;color:#fff}
+.sheet{background:#f4f7f5}
+.ill{border-radius:22px;overflow:hidden;box-shadow:0 10px 26px rgba(18,52,59,.12);background:#dff3ec}
+.ill:empty{display:none}
+.ill svg{display:block;width:100%;height:auto}
+:focus-visible{outline-color:#1d5fbf}
