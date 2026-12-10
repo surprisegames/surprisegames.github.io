@@ -14,6 +14,14 @@ window.TripTasks = {
     "Find a green car", "Spot a speed sign", "Find a car with a bike on it", "Spot a bus stop",
     "Find a hill or a mountain", "Spot someone walking a dog", "Find a field with something growing", "Spot a police car or an ambulance"
   ],
+  draw: [
+    "Drawing mission! Draw the suspect you think did it. When the time is up, show everyone.",
+    "Drawing mission! Draw a map of where the thief might have hidden it.",
+    "Drawing mission! Draw a WANTED poster for your top suspect.",
+    "Drawing mission! Draw yourself as a detective, with a hat and a magnifying glass.",
+    "Drawing mission! Draw the scene of the mystery: what did it look like this morning?",
+    "Drawing mission! Draw the thief's getaway vehicle. The sillier the better."
+  ],
   fun: [
     "Make up a song about the next cow you pass. Everyone sings the last line.",
     "Everyone says one word to build a story. Go round the car five times.",

@@ -32,7 +32,7 @@
     const players = (o.players || []).map(String).filter(Boolean).slice(0, 6);
     const stars = {}; players.forEach(p => { stars[p] = 0; });
     return {
-      v: 1, caseId: o.caseId, dest: (o.dest || "").slice(0, 40), minutes, start: now,
+      v: 1, caseId: o.caseId, paper: o.paper !== false, dest: (o.dest || "").slice(0, 40), minutes, start: now,
       arrival: now + minutes * MIN, stops: list, clues, players, stars,
       crossed: [], votes: {}, status: "driving", paused: null, early: false, traffic: 0, mission: null, mCount: 0, mGapUntil: 0, mLog: []
     };
@@ -139,8 +139,8 @@
 
 
   // ---------- road missions (between stops), Matt's rule: kids busy at least half of every leg ----------
-  const MDUR = { quiz: 3, race: 4, fun: 2, count: 3, mini: 1 };           // minutes
-  const MCYCLE = ["quiz", "race", "fun", "count"];               // case mission, window, car, window
+  const MDUR = { quiz: 3, race: 4, fun: 2, count: 3, draw: 3, mini: 1 };           // minutes
+  const MCYCLE = ["quiz", "race", "draw", "count", "quiz", "race", "fun", "count"]; // case riddles, window, drawing, counting
   const GAP = 30000;                                             // breather between missions
   const COUNT_THINGS = ["white cars", "red cars", "lorries", "buses or vans", "bridges or tunnels", "road signs with a number", "motorbikes", "animals in fields"];
   const RANGES = [[0, 3], [4, 8], [9, 15], [16, 999]];
@@ -153,6 +153,12 @@
     snack: v => v === "nothing" ? "had no snack" : ({ apple: "had an apple", biscuit: "had a biscuit", sandwich: "had a sandwich" })[v]
   };
   // quiz: "Who wore a red hat and was at the park?" with exactly one right answer among the 8
+  const RWORD = {
+    hat: v => v === "none" ? "I never wear a hat" : "I wear a " + v + " hat",
+    pet: v => v === "none" ? "I have no pet" : "I have " + PET[v],
+    place: v => "I was at " + PLACE[v] + " this morning",
+    snack: v => v === "nothing" ? "I had no snack today" : ({ apple: "I was eating an apple", biscuit: "I had a biscuit", sandwich: "I had a sandwich" })[v]
+  };
   function quizQuestions(cs, seed, n) {
     const R = seeded(seed), out = [], used = new Set();
     for (let tries = 0; tries < 400 && out.length < n; tries++) {
@@ -160,12 +166,13 @@
       const a = ATTRS[Math.floor(R() * 4)]; let b = ATTRS[Math.floor(R() * 4)]; if (b === a) continue;
       const hits = cs.suspects.filter(x => x[a] === s[a] && x[b] === s[b]).length;
       if (hits !== 1 || used.has(i)) continue;
-      used.add(i); out.push({ q: "Who " + QWORD[a](s[a]) + " and " + QWORD[b](s[b]) + "?", a: i });
+      used.add(i); out.push({ q: "Who " + QWORD[a](s[a]) + " and " + QWORD[b](s[b]) + "?", r: "Detective riddle! " + RWORD[a](s[a]) + ", and " + RWORD[b](s[b]).replace(/^I /, "I ") + ". Who am I?", a: i });
     }
     return out;
   }
   function nextMissionType(st, left) {
-    const want = MCYCLE[st.mCount % MCYCLE.length];
+    let want = MCYCLE[st.mCount % MCYCLE.length];
+    if (want === "draw" && st.paper === false) want = "fun";
     if (MDUR[want] * MIN <= left - 15000) return want;
     const fit = ["race", "count", "quiz", "fun", "mini"].filter(t => MDUR[t] * MIN <= left - 15000);
     return fit[0] || null;
@@ -184,6 +191,7 @@
     if (type === "quiz") { m.title = st.mCount === 0 ? "Meet the suspects" : "Suspect quiz"; m.qs = quizQuestions(cs, seed, 3); m.at = 0; }
     if (type === "race") { const L = T ? T.spot.length : 40, a = []; while (a.length < 3) { const k = Math.floor(R() * L); if (!a.includes(k)) a.push(k); } m.items = a; m.got = [null, null, null]; m.swap = 0; }
     if (type === "mini") { m.items = [Math.floor(R() * (T ? T.spot.length : 40))]; m.got = [null]; m.swap = 0; }
+    if (type === "draw") m.k = Math.floor(R() * 6);
     if (type === "fun") m.k = Math.floor(R() * (T ? T.fun.length : 20));
     if (type === "count") { m.thing = COUNT_THINGS[Math.floor(R() * COUNT_THINGS.length)]; m.guess = {}; m.counted = 0; }
     st.mission = m; st.mCount++;
@@ -207,6 +215,6 @@
   }
   function E_due(st, now) { const s = st.stops.find(x => !x.done); return !!(s && s.t <= now) && !st.paused; }
 
-  return { MIN, MDUR, RANGES, COUNT_THINGS, quizQuestions, missionDue, startMission, endMission, missionStar, missionTick, stopsFor, cluesFor, clueStops, clamp, newTrip, caseOf, plan, matches, clueText, alive, rulesOut, cluesFound,
+  return { MIN, MDUR, MCYCLE, RANGES, COUNT_THINGS, quizQuestions, missionDue, startMission, endMission, missionStar, missionTick, stopsFor, cluesFor, clueStops, clamp, newTrip, caseOf, plan, matches, clueText, alive, rulesOut, cluesFound,
     due, nextStop, stopIndex, completeStop, arrive, readyToArrive, addTraffic, nearlyThere, pause, resume, vote, allVoted, result, respread };
 });

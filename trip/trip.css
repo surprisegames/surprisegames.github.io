@@ -77,3 +77,18 @@ input[type=text]{width:100%;font:17px DMS;padding:12px;border:2px solid var(--li
 .rng{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.rng button{min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:8px;font:700 15px DMS}.rng button.on{background:var(--sun);border-color:var(--gold)}
 .brand{align-items:center}.brandR{display:flex;align-items:center;gap:10px}.menuBtn{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 12px;font:700 13px DMS;color:var(--brown);min-height:44px;letter-spacing:0}
 body.lock{overflow:hidden;position:fixed;width:100%}
+.say{background:var(--card);border:3px solid var(--red);border-radius:10px;padding:18px 16px;font:700 24px/1.3 Bitter,serif;text-align:center;box-shadow:2px 3px 0 #e2c7a0}
+.say.blue{border-color:var(--blue)}.say.green{border-color:var(--green)}.say.gold{border-color:var(--gold)}
+.cue{font:700 14.5px DMS;color:var(--gold);letter-spacing:.05em;text-align:center;text-transform:uppercase;margin:0}
+.speak{align-self:center;background:none;border:2px solid var(--gold);border-radius:22px;padding:8px 16px;color:var(--brown);font:700 15px DMS;min-height:44px}
+.answer{background:#fff3c4;border:2px dashed var(--gold);border-radius:8px;padding:12px;text-align:center;font-size:16px}
+.answer b{font:800 20px Bitter,serif;display:block}
+.rows{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 12px;text-align:left;width:100%;min-height:60px}
+.srow b{font:800 18px Bitter,serif;display:block}.srow span.at{font-size:15px;color:var(--brown)}
+.srow.x{opacity:.5}.srow.x b{text-decoration:line-through}.srow.pick{border:3px solid var(--red)}.srow.hint{outline:3px solid var(--sun)}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.kids button{background:var(--sun);border:2px solid var(--gold);border-radius:12px;padding:14px 6px;font:800 19px Bitter,serif;min-height:56px}
+.kids button.off{background:var(--card)}
+.kit li{font-size:17px;margin:8px 0}
+.study{font:800 40px Bitter,serif;text-align:center}
