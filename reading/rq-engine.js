@@ -38,7 +38,7 @@
       mode, target: mode === "reads" ? clampInt(o.target || 30, 1, 365) : 0,
       daily: clampInt(o.daily || dailyFor(age), 1, 200),
       book: { title: String(o.title || "").trim().slice(0, 50) || "My book", pages, start, page: start - 1 },
-      books: [], reads: [], treasures: [], chests: [], used: [], done: false, created: todayISO()
+      books: [], reads: [], treasures: [], chests: [], used: [], passes: [], perks: [], done: false, created: todayISO()
     };
   }
 
@@ -65,9 +65,28 @@
     }
     return null;
   }
+  function hasPass(k, t) { return (k.passes || []).indexOf(t) > -1; }
+  function goalToday(k) { return hasPass(k, "half") ? Math.max(1, Math.ceil(k.daily / 2)) : k.daily; }
   function todayTarget(k) {
     const from = k.book.page + 1;
-    return { from, to: Math.min(k.book.pages, k.book.page + k.daily) };
+    return { from, to: Math.min(k.book.pages, k.book.page + goalToday(k)) };
+  }
+  // ---------- chest rewards: the child picks one of 3 ----------
+  const REWARDS = {
+    half: { ic: "🌙", t: "Half-pages pass", d: "Next time you only read half your pages." },
+    q: { ic: "🤫", t: "Question pass", d: "Next time: one question less from your grown-up." },
+    prize: { ic: "🎁", t: "Prize extra", d: "Choose one small extra for your prize, like the snack, the day or who comes. Your grown-up says OK." },
+    den: { ic: "🏕️", t: "Reading den", d: "Next time read wherever you like: a blanket fort, outside, in a big chair." },
+    buddy: { ic: "🤝", t: "Reading buddy", d: "Next time a grown-up reads every other page with you." }
+  };
+  function chestOffer(k, i) { // always 3 different cards, the prize extra is always one of them
+    const pool = ["half", "q", "den", "buddy"], seed = (k.id.length * 7 + i * 13 + k.reads.length) % pool.length;
+    return ["prize", pool[seed], pool[(seed + 1 + (i % 3)) % pool.length]].filter((x, j, a) => a.indexOf(x) === j).slice(0, 3);
+  }
+  function takeReward(k, type, chest) {
+    if (!REWARDS[type]) return;
+    if (type === "prize") k.perks.push({ chest, d: todayISO() }); else k.passes.push(type);
+    const r = k.reads[k.reads.length - 1]; if (r) (r.got = r.got || []).push(type);
   }
   function pagesTotalRead(k) { return k.reads.reduce((s, r) => s + (r.to - r.from + 1), 0); }
   function readToday(k, iso) { iso = iso || todayISO(); return k.reads.filter(r => r.d === iso).length; }
@@ -85,9 +104,11 @@
     const c = checkPage(k, to);
     if (!c.ok) throw new Error("bad page " + to);
     const from = k.book.page + 1;
-    const before = { chests: k.chests.slice() };
+    const goalWas = goalToday(k);
     k.book.page = Math.floor(to);
-    const r = { d: iso || todayISO(), from, to: k.book.page, rate, book: k.books.length, t: null, c: [] };
+    const r = { d: iso || todayISO(), from, to: k.book.page, rate, book: k.books.length, t: null, c: [], used: [] };
+    k.passes = k.passes || []; k.perks = k.perks || [];
+    ["half", "q", "den", "buddy"].forEach(t => { const j = k.passes.indexOf(t); if (j > -1) { k.passes.splice(j, 1); r.used.push(t); } });
     k.reads.push(r);
     if (rate === "star") {
       const it = THEMES[k.theme].items;
@@ -98,12 +119,14 @@
     CHESTS.forEach((th, i) => { if (f >= th - 1e-9 && k.chests.indexOf(i) < 0) { k.chests.push(i); r.c.push(i); } });
     if (k.mode === "book" ? k.book.page >= k.book.pages : k.reads.length >= k.target) k.done = true;
     const bookDone = k.book.page >= k.book.pages;
-    return { treasure: r.t, chests: r.c, done: k.done, bookDone: bookDone && !k.done, pages: r.to - r.from + 1, goal: k.daily, before };
+    return { treasure: r.t, chests: r.c, done: k.done, bookDone: bookDone && !k.done, pages: r.to - r.from + 1, goal: goalWas };
   }
   function undo(k) {
     const r = k.reads.pop();
     if (!r) return false;
     if (r.t !== null) k.treasures.pop();
+    (r.used || []).forEach(t => k.passes.push(t));
+    if (r.got) r.got.forEach(g => { if (g === "prize") k.perks.pop(); else { const j = k.passes.lastIndexOf(g); if (j > -1) k.passes.splice(j, 1); } });
     r.c.forEach(i => { const j = k.chests.indexOf(i); if (j > -1) k.chests.splice(j, 1); });
     if (r.book !== k.books.length) { // that reading finished the previous book: bring it back
       const b = k.books.pop(); k.book = { title: b.title, pages: b.pages, start: b.start, page: r.from - 1 };
@@ -126,7 +149,7 @@
 
   // ---------- questions ----------
   function pickQuestions(k, Qmod) {
-    const band = Qmod.bandFor(k.age), pool = Qmod.Q[band], n = Qmod.perCheck(k.age);
+    const band = Qmod.bandFor(k.age), pool = Qmod.Q[band], n = Math.max(0, Qmod.perCheck(k.age) - (hasPass(k, "q") ? 1 : 0));
     k.used = (k.used || []).filter(i => i < pool.length);
     if (k.used.length + n > pool.length) k.used = [];
     const free = pool.map((_, i) => i).filter(i => k.used.indexOf(i) < 0);
@@ -137,7 +160,7 @@
   function markUsed(k, picks) { picks.forEach(p => { if (k.used.indexOf(p.i) < 0) k.used.push(p.i); }); }
 
   const API = { GAME, DAILY, CHESTS, THEMES, themeFor, dailyFor, todayISO, newState, newKid, progress, left, nextChest, todayTarget,
-    pagesTotalRead, readToday, checkPage, log, undo, newBook, setPages, setTarget, pickQuestions, markUsed, bookPagesTotal, bookPagesRead };
+    pagesTotalRead, readToday, REWARDS, chestOffer, takeReward, hasPass, goalToday, checkPage, log, undo, newBook, setPages, setTarget, pickQuestions, markUsed, bookPagesTotal, bookPagesRead };
   g.RQ = API;
   if (typeof module !== "undefined") module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

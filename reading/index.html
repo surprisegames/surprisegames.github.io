@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="rq.css?v=12102030">
+<link rel="stylesheet" href="rq.css?v=12102120">
 </head>
 <body class="t-isl">
 <div class="glow" aria-hidden="true"></div>
@@ -31,7 +31,6 @@
     </ul>
     <button class="cta2" id="startBtn">Start a quest</button>
     <button class="ghost2" id="howBtn">How it works</button>
-    <button class="ghost2" id="restoreBtn">I have a save code</button>
   </section>
 
   <!-- SETUP 1 -->
@@ -62,7 +61,8 @@
       <div class="ownRow" id="ownRow" hidden><input class="fld sm" id="ownIn" type="number" inputmode="numeric" min="1" max="365" value="40" aria-label="Number of readings"><span>readings</span></div>
     </div>
     <p class="lbl" id="dailyLbl">DAILY GOAL</p>
-    <div class="step"><button id="dMinus" aria-label="Fewer pages">−</button><b id="dOut">10 pages a day</b><button id="dPlus" aria-label="More pages">+</button></div>
+    <div class="step"><button id="dMinus" aria-label="One page less">−</button><label class="stepIn"><input id="dIn" type="number" inputmode="numeric" min="1" max="200" value="10" aria-label="Pages a day"><span>pages a day</span></label><button id="dPlus" aria-label="One page more">+</button></div>
+    <p class="note">Tap the number to type your own.</p>
     <p class="err" id="s2Err" role="alert" hidden></p>
     <button class="cta2" id="s2Next">Next</button>
     <button class="link" id="s2Back">Back</button>
@@ -94,11 +94,12 @@
       <div class="sp"></div>
       <button class="pill" id="trBtn" aria-label="Treasures"></button>
     </div>
-    <div class="prize"><div class="ic" id="hPrizeIc"></div><div class="t"><small>PLAYING FOR</small><span id="hPrize"></span></div></div>
+    <div class="prize"><div class="ic" id="hPrizeIc"></div><div class="t"><small>PLAYING FOR</small><span id="hPrize"></span><em id="hPerk" hidden></em></div></div>
     <div class="book">
       <div class="bRow"><b id="hCount"></b><span id="hUnit"></span><div class="bar"><i id="hBar"></i></div><b id="hLeft"></b></div>
       <div class="bSub" id="hBook"></div>
     </div>
+    <div class="passes" id="hPasses" hidden></div>
     <div class="map" id="map"></div>
     <div class="stat"><div id="hChest"></div><div id="hPrizeIn"></div></div>
     <button class="cta2" id="readBtn"></button>
@@ -110,6 +111,7 @@
     <div class="ring"><svg viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="82" class="rTrack"/><circle cx="95" cy="95" r="82" class="rFill" id="rFill"/></svg>
       <div class="c"><div><div class="rLbl">TODAY'S TARGET</div><div class="big2" id="rTarget"></div><div class="rSub" id="rFrom"></div></div></div></div>
     <div class="glass" id="rTip"></div>
+    <div class="passes" id="rPasses" hidden></div>
     <div class="push"></div>
     <button class="cta2" id="rDone">✓ I've finished reading</button>
     <button class="ghost2" id="rLater">Not now</button>
@@ -130,6 +132,8 @@
   <section id="check" class="view" hidden>
     <div class="h"><small>EXPLORER CHECK · FOR THE GROWN-UP</small><span id="cAsk"></span></div>
     <div id="qList"></div>
+    <div class="glass center" id="cPass" hidden><div style="font-size:44px">🤫</div><b>Question pass!</b><br>No questions this time. Enjoy it.</div>
+    <button class="cta2" id="cSkip" hidden>Continue</button>
     <p class="lbl" id="cHow"></p>
     <div class="rate" id="rate">
       <button data-r="star"><b>⭐</b>Great<br>+ treasure</button>
@@ -154,6 +158,7 @@
     <div class="h"><small id="wKick"></small><span id="wTitle"></span></div>
     <div class="burst"><div class="rays"></div><div class="orb"></div><div class="ic" id="wIc"></div></div>
     <div class="glass" id="wText"></div>
+    <div class="picks" id="wPick" hidden></div>
     <div class="push"></div>
     <button class="cta2" id="wNext">Continue</button>
   </section>
@@ -163,7 +168,7 @@
     <div class="h"><small id="fKick"></small><span id="fTitle">You made it!</span></div>
     <button class="burst chestBtn" id="fOpen" aria-label="Open the prize"><div class="rays"></div><div class="orb"></div><div class="ic" id="fIc"></div></button>
     <p class="note" id="fTap">Tap the chest to open your prize</p>
-    <div class="glass" id="fPrize" hidden><div class="rLbl">YOUR PRIZE</div><div class="fPrize" id="fPrizeTxt"></div></div>
+    <div class="glass" id="fPrize" hidden><div class="rLbl">YOUR PRIZE</div><div class="fPrize" id="fPrizeTxt"></div><div class="note" id="fPerks" hidden></div></div>
     <div class="stats" id="fStats" hidden></div>
     <div class="push"></div>
     <button class="cta2" id="fNew" hidden>🏆 Start a new quest</button>
@@ -182,7 +187,7 @@
   <button class="ghost2" id="mEdit">✏️ Change prize, book or goal</button>
   <button class="ghost2" id="mUndo">↩️ Undo the last reading</button>
   <button class="ghost2" id="mHow">How it works</button>
-  <button class="ghost2" id="mSave">💾 Save code (backup or move to a new phone)</button>
+  <button class="ghost2" id="mSave">💾 Save code: back up, or restore on a new phone</button>
   <button class="ghost2 danger" id="mDel">Delete this explorer</button>
   <p class="note">Made by SurpriseGames. Our own drawings and questions. Font: Inter (SIL Open Font License).</p>
   <button class="cta2" id="mClose">Close</button>
@@ -207,7 +212,7 @@
   <label class="lbl" for="ePrize">PRIZE</label>
   <input class="fld" id="ePrize" maxlength="40">
   <p class="lbl">DAILY GOAL</p>
-  <div class="step"><button id="eMinus" aria-label="Fewer pages">−</button><b id="eDaily"></b><button id="ePlus" aria-label="More pages">+</button></div>
+  <div class="step"><button id="eMinus" aria-label="One page less">−</button><label class="stepIn"><input id="eIn" type="number" inputmode="numeric" min="1" max="200" aria-label="Pages a day"><span>pages a day</span></label><button id="ePlus" aria-label="One page more">+</button></div>
   <div id="eReadsBox"><label class="lbl" for="eTarget">READINGS TO THE PRIZE</label><input class="fld" id="eTarget" type="number" inputmode="numeric" min="1" max="365"></div>
   <label class="lbl" for="ePages">PAGES IN THE CURRENT BOOK</label>
   <input class="fld" id="ePages" type="number" inputmode="numeric" min="1" max="3000">
@@ -231,7 +236,7 @@
     <li><b>Set up once (2 minutes).</b> Name, age, the prize, and the book. You approve the book, so it fits your child's age.</li>
     <li><b>Read.</b> Your child taps Start reading, reads their paper book, then types the page they stopped on.</li>
     <li><b>Explorer check.</b> You ask 2 short questions out loud (1 for ages 6–7). They work for any book. Tap ⭐, 👍 or 📖.</li>
-    <li><b>Move on the map.</b> Every reading counts. ⭐ answers find treasures. Big chests wait at 20%, 50% and 80%.</li>
+    <li><b>Move on the map.</b> Every reading counts. ⭐ answers find treasures. At 3 big chests on the way your child picks a reward: half the pages next time, one question less, a reading den, a reading buddy, or a small extra for the prize.</li>
     <li><b>Prize!</b> On the last page (one book) or after the last reading (number of readings), the prize chest opens.</li>
   </ol>
   <p class="note">Missed a day? Nothing is lost. Read fewer pages than the goal? It still counts. Finished the book early? Add the next one and keep going.</p>
@@ -240,9 +245,9 @@
 
 <script src="../core/engine.js"></script>
 <script src="../core/app.js"></script>
-<script src="questions.js?v=12102030"></script>
-<script src="rq-engine.js?v=12102030"></script>
-<script src="scenes.js?v=12102030"></script>
-<script src="game.js?v=12102030"></script>
+<script src="questions.js?v=12102120"></script>
+<script src="rq-engine.js?v=12102120"></script>
+<script src="scenes.js?v=12102120"></script>
+<script src="game.js?v=12102120"></script>
 </body>
 </html>

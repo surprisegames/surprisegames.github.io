@@ -16,8 +16,9 @@
   // ---------- views ----------
   let cur = null;
   function show(id) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $$(".view").forEach(v => v.hidden = v.id !== id);
-    if (cur !== id) window.scrollTo(0, 0);
+    if (cur !== id) { window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); setTimeout(() => window.scrollTo(0, 0), 250); }
     cur = id;
     const k = kid();
     document.body.className = "t-" + ((k && id !== "s1") ? k.theme : draft.theme || "isl");
@@ -52,10 +53,10 @@
     $("#prizeIn").value = draft.prize; $("#prizeIcon").textContent = draft.icon;
     $("#modeBook").setAttribute("aria-pressed", draft.mode === "book");
     $("#modeReads").setAttribute("aria-pressed", draft.mode === "reads");
-    $("#readsChips").innerHTML = [20, 30, 50].map(n => `<button role="radio" aria-checked="${!draft.own && draft.target === n}" data-n="${n}">${n}</button>`).join("") + `<button role="radio" aria-checked="${draft.own}" data-n="own">Own</button>`;
+    $("#readsChips").innerHTML = [20, 30, 50].map(n => `<button role="radio" aria-checked="${draft.mode === "reads" && !draft.own && draft.target === n}" data-n="${n}">${n}</button>`).join("") + `<button role="radio" aria-checked="${draft.mode === "reads" && draft.own}" data-n="own">Own</button>`;
     $("#ownRow").hidden = !(draft.mode === "reads" && draft.own);
     $("#dailyLbl").textContent = "DAILY GOAL (SUGGESTED FOR AGE " + draft.age + ")";
-    $("#dOut").textContent = plural(draft.daily, "page", "pages") + " a day";
+    $("#dIn").value = draft.daily;
   }
   $("#prizeIcon").onclick = () => {
     const L = $("#iconList"); L.hidden = !L.hidden;
@@ -74,10 +75,12 @@
     if (draft.own) $("#ownIn").focus();
   });
   $("#modeReads").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.id === "modeReads") { e.preventDefault(); draft.mode = "reads"; renderS2(); } });
-  $("#dMinus").onclick = () => { draft.daily = Math.max(1, draft.daily - (draft.daily > 10 ? 5 : 1)); renderS2(); };
-  $("#dPlus").onclick = () => { draft.daily = Math.min(200, draft.daily + (draft.daily >= 10 ? 5 : 1)); renderS2(); };
+  const clampD = v => Math.max(1, Math.min(200, Math.round(Number(v) || 1)));
+  $("#dMinus").onclick = () => { draft.prize = $("#prizeIn").value; draft.daily = clampD(Number($("#dIn").value) - 1); $("#dIn").value = draft.daily; };
+  $("#dPlus").onclick = () => { draft.prize = $("#prizeIn").value; draft.daily = clampD(Number($("#dIn").value) + 1); $("#dIn").value = draft.daily; };
+  $("#dIn").addEventListener("change", () => { draft.daily = clampD($("#dIn").value); $("#dIn").value = draft.daily; });
   $("#s2Next").onclick = () => {
-    draft.prize = $("#prizeIn").value.trim();
+    draft.prize = $("#prizeIn").value.trim(); draft.daily = clampD($("#dIn").value);
     if (!draft.prize) { err("#s2Err", "Write the prize, for example: Cinema with Dad."); $("#prizeIn").focus(); return; }
     if (draft.mode === "reads" && draft.own) {
       const n = Math.round(Number($("#ownIn").value));
@@ -139,6 +142,7 @@
   function err(sel, msg) { const e = $(sel); if (!msg) { e.hidden = true; return; } e.textContent = msg; e.hidden = false; }
 
   // ---------- home ----------
+  function passChips(k) { return (k.passes || []).map(t => { const w = R.REWARDS[t]; return `<span>${w.ic} ${w.t}</span>`; }).join(""); }
   function goHome() {
     const k = kid();
     if (!k) { show("welcome"); return; }
@@ -150,6 +154,8 @@
     $("#avBtn").textContent = T.av; $("#hName").textContent = k.name; $("#hWorld").textContent = T.name.toUpperCase();
     $("#trBtn").innerHTML = "⭐ " + k.treasures.length;
     $("#hPrizeIc").textContent = k.icon || "🎁"; $("#hPrize").textContent = k.prize;
+    const pk = (k.perks || []).length; $("#hPerk").hidden = !pk; $("#hPerk").textContent = "+ " + plural(pk, "prize extra", "prize extras") + " won: you choose " + (pk === 1 ? "one small extra" : pk + " small extras");
+    $("#hPasses").hidden = !(k.passes || []).length; $("#hPasses").innerHTML = passChips(k);
     const f = R.progress(k), L = R.left(k);
     if (k.mode === "reads") {
       $("#hCount").textContent = k.reads.length; $("#hUnit").textContent = "/ " + k.target + " readings";
@@ -165,7 +171,7 @@
     $("#hPrizeIn").innerHTML = `🎁 prize in <b>${L.n}</b> ${L.unit === "pages" ? (L.n === 1 ? "page" : "pages") : (L.n === 1 ? "reading" : "readings")}`;
     const bookOver = k.book.page >= k.book.pages;
     if (bookOver) $("#readBtn").innerHTML = "📗 Add the next book<small>This one is finished. Well done!</small>";
-    else { const t = R.todayTarget(k); $("#readBtn").innerHTML = `📖 Start reading<small>Today: ${plural(k.daily, "page", "pages")} · p. ${t.from} → ${t.to}</small>`; }
+    else { const t = R.todayTarget(k); $("#readBtn").innerHTML = `📖 Start reading<small>Today: ${plural(R.goalToday(k), "page", "pages")} · p. ${t.from} → ${t.to}</small>`; }
     drawMap(k, f);
     const hint = A.installHint("rq"); if (hint && !$("main .banner")) $("main").insertBefore(hint, $("#home"));
   }
@@ -199,6 +205,7 @@
     $("#rTarget").textContent = "p. " + t.to;
     $("#rFrom").textContent = "start on p. " + t.from;
     $("#rTip").innerHTML = `Put the phone down and read your book.<br>Come back when you reach <b>page ${t.to}</b> or more.`;
+    $("#rPasses").hidden = !(k.passes || []).length; $("#rPasses").innerHTML = passChips(k);
     show("read");
   };
   $("#rLater").onclick = goHome;
@@ -212,8 +219,8 @@
   function renderPage() {
     const k = kid(), t = R.todayTarget(k);
     $("#pOut").textContent = typed || " ";
-    const n = typed ? Number(typed) - k.book.page : 0;
-    $("#pInfo").innerHTML = typed && n > 0 ? `<span>📄 <b>${plural(n, "page", "pages")}</b> today</span><span class="${n >= k.daily ? "ok" : ""}">${n >= k.daily ? "Goal " + k.daily + " ✓" + (n > k.daily ? " +" + (n - k.daily) + " bonus" : "") : "Goal " + k.daily + " · still counts"}</span>` : `<span>You started on page <b>${t.from}</b></span><span>Goal: p. ${t.to}</span>`;
+    const n = typed ? Number(typed) - k.book.page : 0, gl = R.goalToday(k);
+    $("#pInfo").innerHTML = typed && n > 0 ? `<span>📄 <b>${plural(n, "page", "pages")}</b> today</span><span class="${n >= k.daily ? "ok" : ""}">${n >= gl ? "Goal " + gl + " ✓" + (n > gl ? " +" + (n - gl) + " bonus" : "") : "Goal " + gl + " · still counts"}</span>` : `<span>You started on page <b>${t.from}</b></span><span>Goal: p. ${t.to}</span>`;
     $("#pNote").textContent = "Finished the book? Type the last page (" + k.book.pages + ").";
     err("#pErr");
   }
@@ -256,6 +263,9 @@
     $("#cAsk").textContent = "Ask " + k.name + " out loud";
     $("#qList").innerHTML = picks.map((p, i) => `<div class="glass q"><small>${picks.length > 1 ? "QUESTION " + (i + 1) : "QUESTION"}</small>${esc(p.q)}</div>`).join("");
     $("#cHow").textContent = "HOW DID " + k.name.toUpperCase() + " DO?";
+    const none = !picks.length;
+    $("#cPass").hidden = !none; $("#cSkip").hidden = !none; $("#rate").hidden = none; $("#cHow").hidden = none; $("#cNote").hidden = none;
+    $("#cAsk").textContent = none ? "Well done, " + k.name + "!" : "Ask " + k.name + " out loud";
     $("#cNote").textContent = "Every answer moves " + k.name + " forward. A great answer also finds a treasure.";
     show("check");
   }
@@ -267,6 +277,7 @@
     finishReading(r);
   });
   $("#rrDone").onclick = () => finishReading("reread");
+  $("#cSkip").onclick = () => finishReading("good");
 
   // ---------- rewards ----------
   let queue = [];
@@ -286,6 +297,7 @@
     if (it.t === "done") { renderFinish(false); show("finish"); return; }
     if (it.t === "book") { s3Mode = "next"; renderS3(); show("s3"); return; }
     const L = R.left(k), T = R.THEMES[k.theme];
+    $("#wPick").hidden = true; $("#wNext").hidden = false; $("#reward").classList.remove("picking");
     if (it.t === "treasure") {
       const [ic, nm] = T.items[it.i];
       $("#wKick").textContent = "GREAT ANSWERS · TREASURE " + k.treasures.length;
@@ -297,7 +309,15 @@
       $("#wKick").textContent = "BIG CHEST " + (it.i + 1) + " OF 3";
       $("#wTitle").textContent = "You reached the " + names[it.i] + " big chest!";
       $("#wIc").innerHTML = CH(120, "w");
-      $("#wText").innerHTML = [`${Math.round(R.CHESTS[0] * 100)}% of the quest done. The adventure is really on!`, "Halfway there! The prize is getting closer.", "Only the last part left. You can almost see " + esc(T.goal) + "!"][it.i] + `<br><b>${L.n}</b> ${L.unit} to: ${esc(k.prize)}`;
+      const offer = R.chestOffer(k, it.i);
+      $("#wPick").hidden = false; $("#wNext").hidden = true; $("#reward").classList.add("picking");
+      $("#wText").innerHTML = ["A fifth of the quest done!", "Halfway there!", "Only the last part left!"][it.i] + ` <b>${L.n}</b> ${L.unit} to: ${esc(k.prize)}`;
+      $("#wPick").innerHTML = `<p class="lbl" style="margin:0 0 2px">PICK ONE REWARD</p>` + offer.map(t => { const w = R.REWARDS[t]; return `<button data-w="${t}"><span class="pi">${w.ic}</span><span><b>${w.t}</b>${w.d}</span></button>`; }).join("");
+      $("#wPick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const w = R.REWARDS[b.dataset.w];
+        R.takeReward(k, b.dataset.w, it.i); save();
+        $("#wPick").hidden = true; $("#wNext").hidden = false; $("#wIc").textContent = w.ic; $("#reward").classList.remove("picking");
+        $("#wTitle").textContent = w.t + "!";
+        $("#wText").innerHTML = w.d + (b.dataset.w === "prize" ? "<br><b>Tell your grown-up what you choose.</b>" : "<br><b>It's saved for your next reading.</b>") + `<br>${L.n} ${L.unit} to: ${esc(k.prize)}`; };
     }
     const ic = $("#wIc"); ic.style.animation = "none"; void ic.offsetWidth; ic.style.animation = "";
     show("reward");
@@ -310,6 +330,7 @@
     $("#fKick").textContent = (k.mode === "reads" ? k.target + " / " + k.target + " READINGS" : "LAST PAGE") + " · QUEST COMPLETE";
     $("#fTitle").textContent = "You made it, " + k.name + "!";
     $("#fPrizeTxt").textContent = (k.icon || "🎁") + " " + k.prize;
+    $("#fPerks").hidden = !(k.perks || []).length; $("#fPerks").textContent = "+ " + plural((k.perks || []).length, "prize extra", "prize extras") + " won on the way";
     $("#fStats").innerHTML = `<div><b>${R.pagesTotalRead(k)}</b>pages read</div><div><b>${k.reads.length}</b>readings</div><div><b>${k.treasures.length}</b>treasures</div>`;
     const open = !!already;
     if (open) $("#fIc").textContent = k.icon || "🎁"; else $("#fIc").innerHTML = CH(130, "f");
@@ -363,7 +384,6 @@
     closeSheet("menuSheet");
     A.saveCodeDialog(() => S, obj => { S = obj; save(); goHome(); }, "Reading Quest")._open(S);
   };
-  $("#restoreBtn").onclick = () => A.saveCodeDialog(() => S, obj => { S = obj; save(); goHome(); }, "Reading Quest")._open(S);
 
   function openKids() {
     $("#kidList").innerHTML = S.kids.map(k => { const L = R.left(k); return `<button class="kidRow" data-id="${k.id}" aria-current="${k.id === S.active}"><span class="av">${R.THEMES[k.theme].av}</span><span><b>${esc(k.name)}</b><small>${k.done ? "Quest complete 🏆" : L.n + " " + L.unit + " to: " + esc(k.prize)}</small></span></button>`; }).join("") || `<p class="note">No explorers yet.</p>`;
@@ -384,13 +404,14 @@
   let eDaily = 10;
   $("#mEdit").onclick = () => {
     const k = kid(); closeSheet("menuSheet");
-    $("#ePrize").value = k.prize; eDaily = k.daily; $("#eDaily").textContent = plural(eDaily, "page", "pages") + " a day";
+    $("#ePrize").value = k.prize; eDaily = k.daily; $("#eIn").value = eDaily;
     $("#eReadsBox").hidden = k.mode !== "reads"; $("#eTarget").value = k.target; $("#eTarget").min = Math.max(1, k.reads.length);
     $("#ePages").value = k.book.pages; err("#eErr"); openSheet("editSheet");
   };
-  $("#eMinus").onclick = () => { eDaily = Math.max(1, eDaily - (eDaily > 10 ? 5 : 1)); $("#eDaily").textContent = plural(eDaily, "page", "pages") + " a day"; };
-  $("#ePlus").onclick = () => { eDaily = Math.min(200, eDaily + (eDaily >= 10 ? 5 : 1)); $("#eDaily").textContent = plural(eDaily, "page", "pages") + " a day"; };
+  $("#eMinus").onclick = () => { eDaily = clampD(Number($("#eIn").value) - 1); $("#eIn").value = eDaily; };
+  $("#ePlus").onclick = () => { eDaily = clampD(Number($("#eIn").value) + 1); $("#eIn").value = eDaily; };
   $("#eSave").onclick = () => {
+    eDaily = clampD($("#eIn").value);
     const k = kid(), prize = $("#ePrize").value.trim(), pages = Math.round(Number($("#ePages").value)), tgt = Math.round(Number($("#eTarget").value));
     if (!prize) return err("#eErr", "The prize can't be empty.");
     if (!(pages >= Math.max(1, k.book.page) && pages <= 3000)) return err("#eErr", "Pages must be at least " + Math.max(1, k.book.page) + " (already read).");
