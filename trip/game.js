@@ -54,13 +54,19 @@
     if (st && st.status !== "done" && !confirmEnd()) return;
     setupView();
   };
-  function confirmEnd() { return window.confirm("Start a new trip? The one in progress will end."); }
+  function confirmEnd() { return window.confirm("End the trip in progress? Its clues and stars will be cleared."); }
   $("#bingoBtn").onclick = () => { location.href = "../spot/"; };
   $("#howBtn").onclick = () => { $("#howSheet").hidden = false; };
   $("#howClose").onclick = () => { $("#howSheet").hidden = true; };
-  $("#setBtn").onclick = () => { $("#setSheet").hidden = false; };
+  $("#setBtn").onclick = () => $("#menuBtn").onclick();
   $("#setClose").onclick = () => { $("#setSheet").hidden = true; };
-  $("#endTripBtn").onclick = () => { if (st && confirmEnd()) { st = null; A.store.del(KEY); } $("#setSheet").hidden = true; welcome(); };
+  $("#menuBtn").onclick = () => { $("#newTripBtn").hidden = false; $("#endTripBtn").hidden = !st || st.status === "done"; $("#setSheet").hidden = false; };
+  $("#howBtn2").onclick = () => { $("#setSheet").hidden = true; $("#howSheet").hidden = false; };
+  $("#newTripBtn").onclick = () => {
+    if (st && st.status !== "done" && !confirmEnd()) return;
+    st = null; A.store.del(KEY); draft.caseId = null; $("#setSheet").hidden = true; setupView();
+  };
+  $("#endTripBtn").onclick = () => { if (st && st.status !== "done" && !confirmEnd()) return; st = null; A.store.del(KEY); $("#setSheet").hidden = true; welcome(); };
   $("#resetSolvedBtn").onclick = () => { A.store.del(KEY_SOLVED); A.toast("Done. All cases are fresh again."); };
 
   // ---------- setup ----------
