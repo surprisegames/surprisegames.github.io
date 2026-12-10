@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:3px
 .view.center{text-align:center}
 .push{flex:1;min-height:8px}
 .h{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.01em;margin-top:4px}.h small{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--c);margin-bottom:7px}
-.lbl{font-size:12px;font-weight:700;color:#ffffffa8;letter-spacing:.06em;margin:6px 0 -4px}
+.lbl{font-size:13px;font-weight:700;color:#ffffffa8;letter-spacing:.06em;margin:6px 0 -4px}
 .note{font-size:14px;color:#ffffffa8;line-height:1.45;margin:0}
 .err{font-size:15px;color:#ffb3b3;font-weight:700;margin:0}
 .fld{width:100%;background:#ffffff10;border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:700 18px IDs,Inter,system-ui,sans-serif;color:#fff;min-height:52px;backdrop-filter:blur(10px)}
@@ -135,7 +135,7 @@ input,textarea{font-size:16px}
 @media (max-height:740px){
   main{padding-top:max(8px,env(safe-area-inset-top))}.brand{margin-bottom:6px}.menuBtn{padding:6px 12px}
   .view{gap:8px}.h{font-size:23px}.prize{padding:8px 11px}.prize .ic{font-size:24px}.prize .t{font-size:17px}
-  .book{padding:8px 11px}.av{width:42px;height:42px;font-size:22px}.stat div{padding:7px 6px}
+  .book{padding:8px 11px}.av{width:44px;height:44px;font-size:22px}.stat div{padding:7px 6px}
   .cta2{padding:11px;min-height:52px;font-size:17px}.burst{height:190px}.ring{width:180px;height:180px}.big2{font-size:46px}
   .pad button{min-height:50px}.q{font-size:18px}
 }
