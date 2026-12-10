@@ -289,6 +289,7 @@
     const sL = Math.ceil(left / 1000); $("#mLeft").textContent = Math.floor(sL / 60) + ":" + String(sL % 60).padStart(2, "0");
   }
   $("#mRoad").onclick = road;
+  $("#mNotes").onclick = notesView;
   function missionEndedByClock(m) {
     if (m.type === "count") { const w = Object.keys(m.stars); A.toast("Time! Counted " + m.counted + ". " + (w.length ? "⭐ " + w.join(", ") : "Nobody guessed right this time.")); }
     else A.toast("Time's up for this mission!");
@@ -302,7 +303,7 @@
     const draw = () => grid($("#notesGrid"), { onTap: i => { crossTap(i); draw(); } });
     draw(); $("#topLbl").textContent = "NOTEBOOK"; show("notes");
   }
-  $("#notesBack").onclick = route;
+  $("#notesBack").onclick = () => { if (st.mission) missionView(); else route(); };
 
   // ---------- vote ----------
   function voteView() {
