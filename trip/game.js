@@ -38,6 +38,10 @@
     save();
   }
 
+  // full-screen sheets: lock the page behind so scrolling never bounces it
+  let lockY = 0;
+  function openSheet(id) { lockY = window.scrollY; document.body.style.top = -lockY + "px"; document.body.classList.add("lock"); const el = $(id); el.hidden = false; el.scrollTop = 0; }
+  function closeSheet(id) { $(id).hidden = true; document.body.classList.remove("lock"); document.body.style.top = ""; window.scrollTo(0, lockY); }
   // ---------- welcome ----------
   function welcome() {
     $("#topLbl").textContent = "";
@@ -56,17 +60,17 @@
   };
   function confirmEnd() { return window.confirm("End the trip in progress? Its clues and stars will be cleared."); }
   $("#bingoBtn").onclick = () => { location.href = "../spot/"; };
-  $("#howBtn").onclick = () => { $("#howSheet").hidden = false; };
-  $("#howClose").onclick = () => { $("#howSheet").hidden = true; };
+  $("#howBtn").onclick = () => openSheet("#howSheet");
+  $("#howClose").onclick = () => closeSheet("#howSheet");
   $("#setBtn").onclick = () => $("#menuBtn").onclick();
-  $("#setClose").onclick = () => { $("#setSheet").hidden = true; };
-  $("#menuBtn").onclick = () => { $("#newTripBtn").hidden = false; $("#endTripBtn").hidden = !st || st.status === "done"; $("#setSheet").hidden = false; };
-  $("#howBtn2").onclick = () => { $("#setSheet").hidden = true; $("#howSheet").hidden = false; };
+  $("#setClose").onclick = () => closeSheet("#setSheet");
+  $("#menuBtn").onclick = () => { $("#endTripBtn").hidden = !st || st.status === "done"; openSheet("#setSheet"); };
+  $("#howBtn2").onclick = () => { closeSheet("#setSheet"); openSheet("#howSheet"); };
   $("#newTripBtn").onclick = () => {
     if (st && st.status !== "done" && !confirmEnd()) return;
-    st = null; A.store.del(KEY); draft.caseId = null; $("#setSheet").hidden = true; setupView();
+    st = null; A.store.del(KEY); draft.caseId = null; closeSheet("#setSheet"); setupView();
   };
-  $("#endTripBtn").onclick = () => { if (st && st.status !== "done" && !confirmEnd()) return; st = null; A.store.del(KEY); $("#setSheet").hidden = true; welcome(); };
+  $("#endTripBtn").onclick = () => { if (st && st.status !== "done" && !confirmEnd()) return; st = null; A.store.del(KEY); closeSheet("#setSheet"); welcome(); };
   $("#resetSolvedBtn").onclick = () => { A.store.del(KEY_SOLVED); A.toast("Done. All cases are fresh again."); };
 
   // ---------- setup ----------

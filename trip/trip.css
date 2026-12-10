@@ -54,9 +54,9 @@ input[type=text]{width:100%;font:17px DMS;padding:12px;border:2px solid var(--li
 .found{margin:0;padding-left:20px;font-size:15px}
 .route svg{width:100%;height:auto;display:block}
 .legend{font-size:13px;color:var(--brown);display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.sheet{position:fixed;inset:0;background:rgba(40,25,10,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{position:fixed;inset:0;background:var(--paper);display:flex;justify-content:center;z-index:20;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet[hidden]{display:none}
-.sheet .in{background:var(--paper);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet .in{width:100%;max-width:520px;min-height:100%;height:max-content;padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
 .sheet ol,.sheet ul{padding-left:20px}.sheet li{margin:6px 0}
 .toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff8ea;padding:10px 16px;border-radius:10px;font-size:15px;z-index:30;max-width:90vw}
 .toast[hidden]{display:none}
@@ -76,3 +76,4 @@ input[type=text]{width:100%;font:17px DMS;padding:12px;border:2px solid var(--li
 .hdr.green{background:var(--green);box-shadow:2px 3px 0 var(--green2)}.hdr.gold{background:var(--gold);box-shadow:2px 3px 0 #5e3d0c}
 .rng{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.rng button{min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:8px;font:700 15px DMS}.rng button.on{background:var(--sun);border-color:var(--gold)}
 .brand{align-items:center}.brandR{display:flex;align-items:center;gap:10px}.menuBtn{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 12px;font:700 13px DMS;color:var(--brown);min-height:44px;letter-spacing:0}
+body.lock{overflow:hidden;position:fixed;width:100%}
