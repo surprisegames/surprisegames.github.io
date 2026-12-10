@@ -56,6 +56,15 @@
     el.querySelectorAll("button").forEach(b => b.onclick = () => onPick(b.dataset.p));
   }
 
+  // secret answers: hidden until tapped twice (kids often hold the phone), one tap hides again
+  function twoTaps(el, show, hide) {
+    let n = 0, t = 0, open = false;
+    el.onclick = () => {
+      if (open) { open = false; n = 0; hide(el); return; }
+      const now2 = Date.now(); n = now2 - t < 2500 ? n + 1 : 1; t = now2;
+      if (n >= 2) { open = true; n = 0; show(el); } else el.querySelector(".hint").textContent = "Tap once more to show";
+    };
+  }
   // ---------- sheets ----------
   let lockY = 0;
   function openSheet(id) { lockY = window.scrollY; document.body.style.top = -lockY + "px"; document.body.classList.add("lock"); const el = $(id); el.hidden = false; el.scrollTop = 0; }
@@ -248,14 +257,17 @@
     $("#clueGrid").className = "";
     if (!showAns) {
       $("#clueGrid").innerHTML = `<p class="hint center">Let the back seat think and answer first. Then:</p>`;
-      $("#hintBtn").hidden = false; $("#hintBtn").textContent = "Show the answer (grown-ups only)";
+      $("#hintBtn").hidden = false; $("#hintBtn").textContent = "🙈 Show the answer (grown-ups: tap twice)"; hintTaps = 0;
     } else {
       $("#clueGrid").innerHTML = `<div class="answer">Cross out:<b>${out.map(i => esc(c.suspects[i].name)).join(", ")}</b><span class="hint">${left.length} suspect${left.length === 1 ? "" : "s"} left${left.length === 1 ? ". Keep it secret until the vote!" : ""}</span></div>`;
       out.forEach(i => { if (!st.crossed.includes(i)) st.crossed.push(i); }); save();
       $("#hintBtn").hidden = true;
     }
   }
-  $("#hintBtn").onclick = () => { showAns = true; renderClueAnswer(); };
+  let hintTaps = 0, hintT = 0;
+  $("#hintBtn").onclick = () => { const t = Date.now(); hintTaps = t - hintT < 2500 ? hintTaps + 1 : 1; hintT = t;
+    if (hintTaps < 2) { $("#hintBtn").textContent = "Tap once more to show the answer"; return; }
+    showAns = true; renderClueAnswer(); };
   $("#backRoadBtn").onclick = () => route();
   $("#funDoneBtn").onclick = () => { E.completeStop(st, null, now()); save(); route(); };
 
@@ -293,8 +305,9 @@
         b.innerHTML = `<div class="hdr"><h2>🕵️ ${esc(m.title)}</h2><p>Riddle ${m.at + 1} of ${m.qs.length}</p></div><div class="answer" style="font-size:20px">It was <b>${esc(c.suspects[q.a].name)}</b></div><div class="center">${CH.portrait(c.suspects[q.a], 150)}</div><div class="say green">${m.won ? "⭐ A star for " + esc(m.won) + "!" : "Nobody got it this time."}</div><button class="main wide" id="qNext">${m.at + 1 < m.qs.length ? "Next riddle" : "Finish"}</button>`;
         $("#qNext").onclick = () => { m.at++; m.won = null; save(); missionView(); };
       } else {
-        b.innerHTML = `<div class="hdr"><h2>🕵️ ${esc(m.title)}</h2><p>Riddle ${m.at + 1} of ${m.qs.length}</p></div>${sayCard(q.r)}<div class="answer">Answer (don't say it!)<b>${esc(c.suspects[q.a].name)}</b></div><p class="cue">Who shouted it first?</p><div id="qKids"></div>`;
+        b.innerHTML = `<div class="hdr"><h2>🕵️ ${esc(m.title)}</h2><p>Riddle ${m.at + 1} of ${m.qs.length}</p></div>${sayCard(q.r)}<button class="answer wide" id="qAns" data-n="0">🙈 Answer hidden<br><span class="hint">Grown-ups: tap twice to show</span></button><p class="cue">Who shouted it first?</p><div id="qKids"></div>`;
         kidButtons($("#qKids"), p => { if (p) E.missionStar(st, p); m.won = p; save(); missionView(); }, "Nobody");
+        twoTaps($("#qAns"), el => { el.innerHTML = `Answer (don't say it!)<b>${esc(c.suspects[q.a].name)}</b><span class="hint">Tap to hide</span>`; }, el => { el.innerHTML = `🙈 Answer hidden<br><span class="hint">Grown-ups: tap twice to show</span>`; });
       }
     } else if (m.type === "race" || m.type === "mini") {
       const list = m.items.map(k => T.spot[k]);
