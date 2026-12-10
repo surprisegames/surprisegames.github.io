@@ -102,7 +102,7 @@
     const age = s3Mode === "new" ? draft.age : kid().age;
     const band = QM.bandFor(age);
     ticks = [false, false, false];
-    $("#s3Kick").textContent = s3Mode === "new" ? "NEW QUEST · 3 OF 3 · FOR THE GROWN-UP" : "FOR THE GROWN-UP";
+    $("#s3Kick").textContent = s3Mode === "new" ? "SETTING UP · STEP 3 OF 3 · FOR THE GROWN-UP" : "FOR THE GROWN-UP";
     $("#s3Title").textContent = s3Mode === "new" ? "Approve the book" : "Approve the next book";
     $("#s3Lead").hidden = s3Mode === "new";
     if (s3Mode === "next") $("#s3Lead").textContent = "Great work finishing the book! Pick the next one. The quest and the prize carry on.";
