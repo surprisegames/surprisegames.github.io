@@ -1,9 +1,9 @@
-/* Reading Quest: screens and taps. Logic lives in rq-engine.js. */
+/* Reading Expedition: screens and taps. Logic lives in rq-engine.js. */
 (function () {
   "use strict";
   const A = window.SSApp, R = window.RQ, QM = window.RQ_Q, SC = window.RQScene;
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
-  const KEY = "sg-reading-quest";
+  const KEY = "sg-reading-expedition";
   let S = A.store.get(KEY);
   if (!S || S.game !== R.GAME || !Array.isArray(S.kids)) S = R.newState();
   const save = () => A.store.set(KEY, S);
@@ -105,7 +105,7 @@
     $("#s3Kick").textContent = "FOR THE GROWN-UP";
     $("#s3Title").textContent = s3Mode === "new" ? "Approve the book" : "Approve the next book";
     $("#s3Lead").hidden = s3Mode === "new";
-    if (s3Mode === "next") $("#s3Lead").textContent = "Great work finishing the book! Pick the next one. The quest and the prize carry on.";
+    if (s3Mode === "next") $("#s3Lead").textContent = "Great work finishing the book! Pick the next one. The expedition and the prize carry on.";
     if (s3Mode === "swap") { $("#s3Lead").hidden = false; $("#s3Lead").textContent = "Switching books keeps the prize" + (kid().mode === "reads" ? " and every reading so far." : ". The map starts again with the new book."); }
     $("#titleIn").value = ""; $("#pagesIn").value = ""; $("#startIn").value = 1;
     $("#checks").innerHTML = `<div class="ttl">RIGHT FOR AGE ${age}?</div>` + CHECKS[band].map((t, i) => `<button class="chk" role="checkbox" aria-checked="false" data-i="${i}"><i>✓</i>${t}</button>`).join("");
@@ -130,7 +130,7 @@
       k.icon = draft.icon; k.history = draft.history;
       if (draft.keepId) { k.id = draft.keepId; S.kids = S.kids.filter(x => x.id !== draft.keepId); }
       S.kids.push(k); S.active = k.id; save(); goHome();
-      A.toast("Quest started. Good luck, " + k.name + "!");
+      A.toast("Expedition started. Good luck, " + k.name + "!");
     } else {
       const k = kid(); R.newBook(k, b.title, b.pages, b.start); save(); goHome();
       A.toast("New book: " + b.title);
@@ -173,7 +173,7 @@
     $("#hLeft").textContent = L.n + " to go";
     $("#hBar").style.width = Math.round(f * 100) + "%";
     const nc = R.nextChest(k);
-    $("#hChest").innerHTML = nc ? CH(18, "h") + ` next chest in <b>${nc.n}</b> ${nc.unit === "pages" ? (nc.n === 1 ? "page" : "pages") : (nc.n === 1 ? "reading" : "readings")}` : (R.chestAt(k).length ? CH(18, "h") + " " + plural(k.chests.length, "chest", "chests") + " opened" : "🏁 short quest: no chests");
+    $("#hChest").innerHTML = nc ? CH(18, "h") + ` next chest in <b>${nc.n}</b> ${nc.unit === "pages" ? (nc.n === 1 ? "page" : "pages") : (nc.n === 1 ? "reading" : "readings")}` : (R.chestAt(k).length ? CH(18, "h") + " " + plural(k.chests.length, "chest", "chests") + " opened" : "🏁 short expedition: no chests");
     $("#hPrizeIn").innerHTML = `🎁 prize in <b>${L.n}</b> ${L.unit === "pages" ? (L.n === 1 ? "page" : "pages") : (L.n === 1 ? "reading" : "readings")}`;
     const bookOver = k.book.page >= k.book.pages;
     if (bookOver) $("#readBtn").innerHTML = "📗 Add the next book<small>This one is finished. Well done!</small>";
@@ -188,7 +188,7 @@
   function drawMap(k, f, from, onDone) {
     const th = k.theme, pts = SC.pathPts(th), d = SC.sm(pts), T = R.THEMES[th], c = T.c, CA = R.chestAt(k);
     const box = $("#map");
-    box.innerHTML = SC.scene(th) + `<svg viewBox="0 138 284 404" preserveAspectRatio="xMidYMid meet" aria-label="Map: ${Math.round(f * 100)} percent of the quest done"><path id="mp" d="${d}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".4" stroke-dasharray="4 6"/><g id="mg"></g><g id="mm"></g></svg>`;
+    box.innerHTML = SC.scene(th) + `<svg viewBox="0 138 284 404" preserveAspectRatio="xMidYMid meet" aria-label="Map: ${Math.round(f * 100)} percent of the expedition done"><path id="mp" d="${d}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".4" stroke-dasharray="4 6"/><g id="mg"></g><g id="mm"></g></svg>`;
     const p = box.querySelector("#mp"), L = p.getTotalLength(), g = box.querySelector("#mg"), mm = box.querySelector("#mm");
     const at = t => p.getPointAtLength(Math.max(0, Math.min(1, t)) * L);   // the route runs start (bottom) -> goal
     let s = `<path id="mGlow" d="${d}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".5" filter="url(#bl2)"/><path id="mLine" d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -348,7 +348,7 @@
   // ---------- finish ----------
   function renderFinish(already) {
     const k = kid();
-    $("#fKick").textContent = (k.mode === "reads" ? k.target + " / " + k.target + " READINGS" : "LAST PAGE") + " · QUEST COMPLETE";
+    $("#fKick").textContent = (k.mode === "reads" ? k.target + " / " + k.target + " READINGS" : "LAST PAGE") + " · EXPEDITION COMPLETE";
     $("#fTitle").textContent = "You made it, " + k.name + "!";
     $("#fPrizeTxt").textContent = (k.icon || "🎁") + " " + k.prize;
     $("#fPerks").hidden = !(k.perks || []).length; $("#fPerks").textContent = "+ " + plural((k.perks || []).length, "prize extra", "prize extras") + " won on the way";
@@ -373,19 +373,19 @@
   };
   $("#fCert").onclick = () => {
     const k = kid();
-    $("#cert").innerHTML = `<div class="certIn"><p style="letter-spacing:.2em;font-weight:800">READING QUEST · ${esc(R.THEMES[k.theme].name.toUpperCase())}</p><h1>Certificate of Reading</h1><p>This is to say that</p><div class="nm2">${esc(k.name)}</div><p>completed a reading quest: <b>${R.pagesTotalRead(k)} pages</b> in <b>${k.reads.length} readings</b>, and found <b>${k.treasures.length} treasures</b> on the way.</p><p>Books: ${esc(k.books.map(b => b.title).concat([k.book.title]).join(", "))}</p><p>Prize earned: <b>${esc(k.prize)}</b></p><p style="margin-top:40px">${new Date().toLocaleDateString()} &nbsp;·&nbsp; Signed: ____________________</p><p style="font-size:12px;margin-top:30px">SurpriseGames · Reading Quest</p></div>`;
+    $("#cert").innerHTML = `<div class="certIn"><p style="letter-spacing:.2em;font-weight:800">READING EXPEDITION · ${esc(R.THEMES[k.theme].name.toUpperCase())}</p><h1>Certificate of Reading</h1><p>This is to say that</p><div class="nm2">${esc(k.name)}</div><p>completed a reading expedition: <b>${R.pagesTotalRead(k)} pages</b> in <b>${k.reads.length} readings</b>, and found <b>${k.treasures.length} treasures</b> on the way.</p><p>Books: ${esc(k.books.map(b => b.title).concat([k.book.title]).join(", "))}</p><p>Prize earned: <b>${esc(k.prize)}</b></p><p style="margin-top:40px">${new Date().toLocaleDateString()} &nbsp;·&nbsp; Signed: ____________________</p><p style="font-size:12px;margin-top:30px">SurpriseGames · Reading Expedition</p></div>`;
     window.print();
   };
 
   // ---------- sheets ----------
-  $("#menuBtn").onclick = () => { const k = kid(); ["#mEdit", "#mUndo", "#mDel", "#mRestart"].forEach(s => $(s).hidden = !k); if (k) $("#mRestart").textContent = "🔄 Start a new quest for " + k.name; $("#mUndo").hidden = !k || !k.reads.length; openSheet("menuSheet"); };
+  $("#menuBtn").onclick = () => { const k = kid(); ["#mEdit", "#mUndo", "#mDel", "#mRestart"].forEach(s => $(s).hidden = !k); if (k) $("#mRestart").textContent = "🔄 Start a new expedition for " + k.name; $("#mUndo").hidden = !k || !k.reads.length; openSheet("menuSheet"); };
   $("#mClose").onclick = () => closeSheet("menuSheet");
   $("#mHow").onclick = () => { closeSheet("menuSheet"); openSheet("howSheet"); };
   $("#howBtn").onclick = () => openSheet("howSheet");
   $("#howClose").onclick = () => closeSheet("howSheet");
   $("#mKids").onclick = () => { closeSheet("menuSheet"); openKids(); };
   $("#mRestart").onclick = () => {
-    const k = kid(); if (!confirmTap("#mRestart", "Tap again: new quest for " + k.name + " (this one ends)")) return;
+    const k = kid(); if (!confirmTap("#mRestart", "Tap again: new expedition for " + k.name + " (this one ends)")) return;
     closeSheet("menuSheet");
     newDraft(Object.assign({}, k, { history: (k.history || []).concat(k.reads.length ? [{ prize: k.prize, pages: R.pagesTotalRead(k), reads: k.reads.length, end: R.todayISO(), stopped: true }] : []) }));
     renderS2(); show("s2");
@@ -409,11 +409,11 @@
   }
   $("#mSave").onclick = () => {
     closeSheet("menuSheet");
-    A.saveCodeDialog(() => S, obj => { S = obj; save(); goHome(); }, "Reading Quest")._open(S);
+    A.saveCodeDialog(() => S, obj => { S = obj; save(); goHome(); }, "Reading Expedition")._open(S);
   };
 
   function openKids() {
-    $("#kidList").innerHTML = S.kids.map(k => { const L = R.left(k); return `<button class="kidRow" data-id="${k.id}" aria-current="${k.id === S.active}"><span class="av">${R.THEMES[k.theme].av}</span><span><b>${esc(k.name)}</b><small>${k.done ? "Quest complete 🏆" : L.n + " " + L.unit + " to: " + esc(k.prize)}</small></span></button>`; }).join("") || `<p class="note">No explorers yet.</p>`;
+    $("#kidList").innerHTML = S.kids.map(k => { const L = R.left(k); return `<button class="kidRow" data-id="${k.id}" aria-current="${k.id === S.active}"><span class="av">${R.THEMES[k.theme].av}</span><span><b>${esc(k.name)}</b><small>${k.done ? "Expedition complete 🏆" : L.n + " " + L.unit + " to: " + esc(k.prize)}</small></span></button>`; }).join("") || `<p class="note">No explorers yet.</p>`;
     openSheet("kidsSheet");
   }
   $("#kidList").addEventListener("click", e => { const b = e.target.closest(".kidRow"); if (!b) return; S.active = b.dataset.id; save(); closeSheet("kidsSheet"); goHome(); });
