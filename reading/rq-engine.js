@@ -1,4 +1,4 @@
-/* Reading Quest engine: pure logic, no DOM. Works in the browser and in node (tests). */
+/* Reading Expedition engine: pure logic, no DOM. Works in the browser and in node (tests). */
 (function (g) {
   "use strict";
   const GAME = "reading-quest";

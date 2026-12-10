@@ -3,7 +3,7 @@
   "use strict";
   const A = window.SSApp, R = window.RQ, QM = window.RQ_Q, SC = window.RQScene;
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
-  const KEY = "sg-reading-expedition";
+  const KEY = "sg-reading-quest";
   let S = A.store.get(KEY);
   if (!S || S.game !== R.GAME || !Array.isArray(S.kids)) S = R.newState();
   const save = () => A.store.set(KEY, S);

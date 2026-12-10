@@ -1,4 +1,4 @@
-/* Reading Quest map backgrounds (Neon Glass). Our own drawings. */
+/* Reading Expedition map backgrounds (Neon Glass). Our own drawings. */
 (function(g){
 const P={
 A:{drag:{sky:['#59c9ff','#b9f0ff'],far:'#6fb4e8',mid:'#3ccf6e',near:'#20a64e',acc:'#ff6b3d',path:'#fff3b0',c:'#ffd23f',egg:['#ff9de2','#a855f7']},

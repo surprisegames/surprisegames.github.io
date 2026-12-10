@@ -1,4 +1,4 @@
-// Reading Quest: parent questions. Rule (Matt, 10.12): every question must work for ANY few pages of ANY book.
+// Reading Expedition: parent questions. Rule (Matt, 10.12): every question must work for ANY few pages of ANY book.
 // No question may assume a specific event (brave, funny, new character, problem solved...).
 (function(g){
 const Q={
