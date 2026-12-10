@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="rq.css?v=12102120">
+<link rel="stylesheet" href="rq.css?v=12102110">
 </head>
 <body class="t-isl">
 <div class="glow" aria-hidden="true"></div>
@@ -73,6 +73,7 @@
     <div class="h"><small id="s3Kick">NEW QUEST · 3 OF 3 · FOR THE GROWN-UP</small><span id="s3Title">Approve the book</span></div>
     <p class="note" id="s3Lead" hidden></p>
     <label class="lbl" for="titleIn">BOOK TITLE</label>
+    <p class="err" id="s3FErr" role="alert" hidden></p>
     <input class="fld" id="titleIn" maxlength="50" autocomplete="off" placeholder="The Wild Robot">
     <div class="two">
       <div><label class="lbl" for="pagesIn">PAGES IN THE BOOK</label><input class="fld" id="pagesIn" type="number" inputmode="numeric" min="1" max="3000" placeholder="288"></div>
@@ -184,6 +185,7 @@
   <h2>Menu</h2>
   <p class="note">Progress is saved on this device. Close the page any time and come back.</p>
   <button class="ghost2" id="mKids">👥 Explorers</button>
+  <button class="ghost2" id="mRestart">🔄 Start a new quest</button>
   <button class="ghost2" id="mEdit">✏️ Change prize, book or goal</button>
   <button class="ghost2" id="mUndo">↩️ Undo the last reading</button>
   <button class="ghost2" id="mHow">How it works</button>
@@ -202,7 +204,7 @@
 
 <div class="sheet" id="trSheet" hidden><div class="in">
   <h2 id="trTitle">Treasures</h2>
-  <p class="note">Every ⭐ answer finds a treasure. Big chests wait on the map.</p>
+  <p class="note">Every ⭐ answer finds a treasure. Big chests wait on the map: the longer the quest, the more chests (up to 3).</p>
   <div class="trGrid" id="trGrid"></div>
   <button class="cta2" id="trClose">Close</button>
 </div></div>
@@ -236,7 +238,7 @@
     <li><b>Set up once (2 minutes).</b> Name, age, the prize, and the book. You approve the book, so it fits your child's age.</li>
     <li><b>Read.</b> Your child taps Start reading, reads their paper book, then types the page they stopped on.</li>
     <li><b>Explorer check.</b> You ask 2 short questions out loud (1 for ages 6–7). They work for any book. Tap ⭐, 👍 or 📖.</li>
-    <li><b>Move on the map.</b> Every reading counts. ⭐ answers find treasures. At 3 big chests on the way your child picks a reward: half the pages next time, one question less, a reading den, a reading buddy, or a small extra for the prize.</li>
+    <li><b>Move on the map.</b> Every reading counts. ⭐ answers find treasures. At the big chests on the way (none on very short quests, up to 3 on long ones, never two in a row) your child picks a reward: half the pages next time, one question less, a reading den, a reading buddy, or a small extra for the prize.</li>
     <li><b>Prize!</b> On the last page (one book) or after the last reading (number of readings), the prize chest opens.</li>
   </ol>
   <p class="note">Missed a day? Nothing is lost. Read fewer pages than the goal? It still counts. Finished the book early? Add the next one and keep going.</p>
@@ -245,9 +247,9 @@
 
 <script src="../core/engine.js"></script>
 <script src="../core/app.js"></script>
-<script src="questions.js?v=12102120"></script>
-<script src="rq-engine.js?v=12102120"></script>
-<script src="scenes.js?v=12102120"></script>
-<script src="game.js?v=12102120"></script>
+<script src="questions.js?v=12102110"></script>
+<script src="rq-engine.js?v=12102110"></script>
+<script src="scenes.js?v=12102110"></script>
+<script src="game.js?v=12102110"></script>
 </body>
 </html>

@@ -115,14 +115,15 @@
   $("#checks").addEventListener("click", e => { const b = e.target.closest(".chk"); if (!b) return; const i = +b.dataset.i; ticks[i] = !ticks[i]; b.setAttribute("aria-checked", ticks[i]); });
   function bookInput() {
     const title = $("#titleIn").value.trim(), pages = Math.round(Number($("#pagesIn").value)), start = Math.round(Number($("#startIn").value) || 1);
-    if (!title) { err("#s3Err", "Type the book's title."); $("#titleIn").focus(); return null; }
-    if (!(pages >= 1 && pages <= 3000)) { err("#s3Err", "Type how many pages the book has (look at the last page number)."); $("#pagesIn").focus(); return null; }
-    if (!(start >= 1 && start <= pages)) { err("#s3Err", "The start page must be between 1 and " + pages + "."); return null; }
+    $$("#s3 .fld").forEach(x => x.classList.remove("bad")); err("#s3Err"); err("#s3FErr");
+    if (!title) return bad("#titleIn", "First type the book's title here.");
+    if (!(pages >= 1 && pages <= 3000)) return bad("#pagesIn", "Type how many pages the book has (look at the last page number).");
+    if (!(start >= 1 && start <= pages)) return bad("#startIn", "The start page must be between 1 and " + pages + ".");
     return { title, pages, start };
   }
   function approve(force) {
     const b = bookInput(); if (!b) return;
-    if (!force && ticks.some(t => !t)) { err("#s3Err", "Tick all three boxes to approve, or tap “This book is right for us anyway”."); return; }
+    if (!force && ticks.some(t => !t)) { err("#s3Err", "Tick all three boxes to approve, or tap “This book is right for us anyway”."); $("#checks").scrollIntoView({ block: "center" }); return; }
     err("#s3Err");
     if (s3Mode === "new") {
       const k = R.newKid({ name: draft.name, age: draft.age, prize: draft.prize, mode: draft.mode, target: draft.target, daily: draft.daily, title: b.title, pages: b.pages, start: b.start, theme: draft.theme });
@@ -139,6 +140,11 @@
   $("#s3Anyway").onclick = () => approve(true);
   $("#s3Back").onclick = () => { if (s3Mode === "new") { renderS2(); show("s2"); } else goHome(); };
 
+  function bad(sel, msg) {
+    const f = $(sel); f.classList.add("bad"); err("#s3FErr", msg);
+    f.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" }); setTimeout(() => f.focus({ preventScroll: true }), 300);
+    return null;
+  }
   function err(sel, msg) { const e = $(sel); if (!msg) { e.hidden = true; return; } e.textContent = msg; e.hidden = false; }
 
   // ---------- home ----------
@@ -146,7 +152,7 @@
   function goHome() {
     const k = kid();
     if (!k) { show("welcome"); return; }
-    if (k.done) { renderFinish(true); show("finish"); return; }
+    if (k.done && !finishAfter) { renderFinish(true); show("finish"); return; }
     renderHome(); show("home");
   }
   function renderHome() {
@@ -167,35 +173,49 @@
     $("#hLeft").textContent = L.n + " to go";
     $("#hBar").style.width = Math.round(f * 100) + "%";
     const nc = R.nextChest(k);
-    $("#hChest").innerHTML = nc ? CH(18, "h") + ` next chest in <b>${nc.n}</b> ${nc.unit === "pages" ? (nc.n === 1 ? "page" : "pages") : (nc.n === 1 ? "reading" : "readings")}` : CH(18, "h") + " all 3 chests open!";
+    $("#hChest").innerHTML = nc ? CH(18, "h") + ` next chest in <b>${nc.n}</b> ${nc.unit === "pages" ? (nc.n === 1 ? "page" : "pages") : (nc.n === 1 ? "reading" : "readings")}` : (R.chestAt(k).length ? CH(18, "h") + " " + plural(k.chests.length, "chest", "chests") + " opened" : "🏁 short quest: no chests");
     $("#hPrizeIn").innerHTML = `🎁 prize in <b>${L.n}</b> ${L.unit === "pages" ? (L.n === 1 ? "page" : "pages") : (L.n === 1 ? "reading" : "readings")}`;
     const bookOver = k.book.page >= k.book.pages;
     if (bookOver) $("#readBtn").innerHTML = "📗 Add the next book<small>This one is finished. Well done!</small>";
     else { const t = R.todayTarget(k); $("#readBtn").innerHTML = `📖 Start reading<small>Today: ${plural(R.goalToday(k), "page", "pages")} · p. ${t.from} → ${t.to}</small>`; }
-    drawMap(k, f);
+    const fromV = animFrom; animFrom = null;
+    if (k.done) { $("#readBtn").innerHTML = "🏁 You reached the prize!"; $("#readBtn").disabled = true; } else $("#readBtn").disabled = false;
+    drawMap(k, f, fromV, finishAfter ? () => { finishAfter = false; renderFinish(false); show("finish"); } : null);
     const hint = A.installHint("rq"); if (hint && !$("main .banner")) $("main").insertBefore(hint, $("#home"));
   }
-  function drawMap(k, f) {
-    const th = k.theme, pts = SC.pathPts(th), d = SC.sm(pts), T = R.THEMES[th], c = T.c;
+  let animFrom = null, finishAfter = false;
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function drawMap(k, f, from, onDone) {
+    const th = k.theme, pts = SC.pathPts(th), d = SC.sm(pts), T = R.THEMES[th], c = T.c, CA = R.chestAt(k);
     const box = $("#map");
-    box.innerHTML = SC.scene(th) + `<svg viewBox="0 138 284 404" preserveAspectRatio="xMidYMid meet" aria-label="Map: ${Math.round(f * 100)} percent of the quest done"><path id="mp" d="${d}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".4" stroke-dasharray="4 6"/><g id="mg"></g></svg>`;
-    const p = box.querySelector("#mp"), L = p.getTotalLength(), g = box.querySelector("#mg");
-    // the route starts at the bottom: pathPts run start -> goal
-    const at = t => p.getPointAtLength(Math.max(0, Math.min(1, t)) * L);
-    let s = "";
-    const done = `${(f * L).toFixed(1)} ${L.toFixed(1)}`;
-    s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".5" filter="url(#bl2)" stroke-dasharray="${done}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${done}"/>`;
-    for (let i = 1; i < 10; i++) {
-      const t = i / 10; if (R.CHESTS.some(x => Math.abs(x - t) < .01)) continue;
-      const q = at(t), on = f >= t - 1e-9;
-      s += `<circle cx="${q.x}" cy="${q.y}" r="${on ? 5.5 : 4}" fill="${on ? "#fff" : "none"}" stroke="${c}" stroke-width="2"/>`;
-    }
-    R.CHESTS.forEach((t, i) => { const q = at(t), open = k.chests.indexOf(i) > -1; s += SC.chest(q.x, q.y - 4, .95); if (open) s += `<text x="${q.x + 11}" y="${q.y - 12}" font-size="11">✅</text>`; });
+    box.innerHTML = SC.scene(th) + `<svg viewBox="0 138 284 404" preserveAspectRatio="xMidYMid meet" aria-label="Map: ${Math.round(f * 100)} percent of the quest done"><path id="mp" d="${d}" fill="none" stroke="${c}" stroke-width="1.6" opacity=".4" stroke-dasharray="4 6"/><g id="mg"></g><g id="mm"></g></svg>`;
+    const p = box.querySelector("#mp"), L = p.getTotalLength(), g = box.querySelector("#mg"), mm = box.querySelector("#mm");
+    const at = t => p.getPointAtLength(Math.max(0, Math.min(1, t)) * L);   // the route runs start (bottom) -> goal
+    let s = `<path id="mGlow" d="${d}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".5" filter="url(#bl2)"/><path id="mLine" d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
+    const dots = [];
+    for (let i = 1; i < 10; i++) { const t = i / 10; if (CA.some(x => Math.abs(x - t) < .06)) continue; const q = at(t); dots.push(t); s += `<circle class="dot" data-t="${t}" cx="${q.x}" cy="${q.y}" r="4" fill="none" stroke="${c}" stroke-width="2"/>`; }
+    CA.forEach((t, i) => { const q = at(t), open = k.chests.indexOf(i) > -1, gone = (k.passed || []).indexOf(i) > -1;
+      s += `<g opacity="${gone ? .35 : 1}">${SC.chest(q.x, q.y - 4, .95)}</g>`; if (open) s += `<text x="${q.x + 11}" y="${q.y - 12}" font-size="11">✅</text>`; });
     const gq = at(1);
     s += `<g transform="translate(${Math.min(240, gq.x + 46)},${gq.y - 4})"><rect x="-34" y="-11" width="68" height="21" rx="10.5" fill="#0a0f1acc" stroke="${c}"/><text x="0" y="4" font-size="10.5" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="1">${esc(k.icon || "🎁")} PRIZE</text></g>`;
-    const m = at(f);
-    s += `<circle cx="${m.x}" cy="${m.y - 6}" r="26" fill="${c}" opacity=".35" filter="url(#bl)"/><circle cx="${m.x}" cy="${m.y - 6}" r="19" fill="#0a0f1acc" stroke="${c}" stroke-width="2"/><text x="${m.x}" y="${m.y + 2}" font-size="21" text-anchor="middle">${T.hero}</text>`;
     g.innerHTML = s;
+    const glow = g.querySelector("#mGlow"), line = g.querySelector("#mLine"), dEls = Array.from(g.querySelectorAll(".dot"));
+    function paint(v) {
+      const da = (v * L).toFixed(1) + " " + (L + 1).toFixed(1);
+      glow.setAttribute("stroke-dasharray", da); line.setAttribute("stroke-dasharray", da);
+      dEls.forEach(el => { const on = v >= +el.dataset.t - 1e-9; el.setAttribute("r", on ? 5.5 : 4); el.setAttribute("fill", on ? "#fff" : "none"); });
+      const m = at(v);
+      mm.innerHTML = `<circle cx="${m.x}" cy="${m.y - 6}" r="26" fill="${c}" opacity=".35" filter="url(#bl)"/><circle cx="${m.x}" cy="${m.y - 6}" r="19" fill="#0a0f1acc" stroke="${c}" stroke-width="2"/><text x="${m.x}" y="${m.y + 2}" font-size="21" text-anchor="middle">${T.hero}</text>`;
+    }
+    if (from === null || from === undefined || from >= f || reduced()) { paint(f); if (onDone) setTimeout(onDone, 400); return; }
+    // move the explorer along the route: longer jumps take a little longer, never more than 3 s
+    const dur = Math.min(3000, 900 + (f - from) * 3000), t0 = performance.now();
+    paint(from);
+    (function step(now) {
+      const x = Math.min(1, (now - t0) / dur), e = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      paint(from + (f - from) * e);
+      if (x < 1) requestAnimationFrame(step); else if (onDone) setTimeout(onDone, 700);
+    })(t0);
   }
   $("#readBtn").onclick = () => {
     const k = kid();
@@ -282,7 +302,8 @@
   // ---------- rewards ----------
   let queue = [];
   function finishReading(rate) {
-    const k = kid(), res = R.log(k, pendingTo, rate); save();
+    const k = kid(); animFrom = R.progress(k);
+    const res = R.log(k, pendingTo, rate); save();
     queue = [];
     if (res.treasure !== null && res.treasure !== undefined) queue.push({ t: "treasure", i: res.treasure });
     res.chests.forEach(i => queue.push({ t: "chest", i }));
@@ -294,7 +315,7 @@
   function nextReward() {
     const k = kid(), it = queue.shift();
     if (!it) { goHome(); return; }
-    if (it.t === "done") { renderFinish(false); show("finish"); return; }
+    if (it.t === "done") { finishAfter = true; goHome(); return; }
     if (it.t === "book") { s3Mode = "next"; renderS3(); show("s3"); return; }
     const L = R.left(k), T = R.THEMES[k.theme];
     $("#wPick").hidden = true; $("#wNext").hidden = false; $("#reward").classList.remove("picking");
@@ -305,13 +326,13 @@
       $("#wIc").textContent = ic;
       $("#wText").innerHTML = `It's in your collection now (⭐ ${k.treasures.length}).<br><b>${L.n}</b> ${L.unit} to: ${esc(k.prize)}`;
     } else {
-      const names = ["first", "middle", "last"];
-      $("#wKick").textContent = "BIG CHEST " + (it.i + 1) + " OF 3";
-      $("#wTitle").textContent = "You reached the " + names[it.i] + " big chest!";
+      const nC = R.chestAt(k).length, fr = R.chestAt(k)[it.i];
+      $("#wKick").textContent = "BIG CHEST " + (it.i + 1) + " OF " + nC;
+      $("#wTitle").textContent = "You reached a big chest!";
       $("#wIc").innerHTML = CH(120, "w");
       const offer = R.chestOffer(k, it.i);
       $("#wPick").hidden = false; $("#wNext").hidden = true; $("#reward").classList.add("picking");
-      $("#wText").innerHTML = ["A fifth of the quest done!", "Halfway there!", "Only the last part left!"][it.i] + ` <b>${L.n}</b> ${L.unit} to: ${esc(k.prize)}`;
+      $("#wText").innerHTML = (fr < .4 ? "A great start!" : fr < .6 ? "Halfway there!" : "Only the last part left!") + ` <b>${L.n}</b> ${L.unit} to: ${esc(k.prize)}`;
       $("#wPick").innerHTML = `<p class="lbl" style="margin:0 0 2px">PICK ONE REWARD</p>` + offer.map(t => { const w = R.REWARDS[t]; return `<button data-w="${t}"><span class="pi">${w.ic}</span><span><b>${w.t}</b>${w.d}</span></button>`; }).join("");
       $("#wPick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const w = R.REWARDS[b.dataset.w];
         R.takeReward(k, b.dataset.w, it.i); save();
@@ -357,12 +378,18 @@
   };
 
   // ---------- sheets ----------
-  $("#menuBtn").onclick = () => { const k = kid(); ["#mEdit", "#mUndo", "#mDel"].forEach(s => $(s).hidden = !k); $("#mUndo").hidden = !k || !k.reads.length; openSheet("menuSheet"); };
+  $("#menuBtn").onclick = () => { const k = kid(); ["#mEdit", "#mUndo", "#mDel", "#mRestart"].forEach(s => $(s).hidden = !k); if (k) $("#mRestart").textContent = "🔄 Start a new quest for " + k.name; $("#mUndo").hidden = !k || !k.reads.length; openSheet("menuSheet"); };
   $("#mClose").onclick = () => closeSheet("menuSheet");
   $("#mHow").onclick = () => { closeSheet("menuSheet"); openSheet("howSheet"); };
   $("#howBtn").onclick = () => openSheet("howSheet");
   $("#howClose").onclick = () => closeSheet("howSheet");
   $("#mKids").onclick = () => { closeSheet("menuSheet"); openKids(); };
+  $("#mRestart").onclick = () => {
+    const k = kid(); if (!confirmTap("#mRestart", "Tap again: new quest for " + k.name + " (this one ends)")) return;
+    closeSheet("menuSheet");
+    newDraft(Object.assign({}, k, { history: (k.history || []).concat(k.reads.length ? [{ prize: k.prize, pages: R.pagesTotalRead(k), reads: k.reads.length, end: R.todayISO(), stopped: true }] : []) }));
+    renderS2(); show("s2");
+  };
   $("#mUndo").onclick = () => {
     const k = kid(), r = k.reads[k.reads.length - 1];
     if (!r || !confirmTap("#mUndo", "Tap again to undo the reading of p. " + r.from + "–" + r.to)) return;

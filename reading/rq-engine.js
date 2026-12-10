@@ -3,7 +3,16 @@
   "use strict";
   const GAME = "reading-quest";
   const DAILY = { 6: 5, 7: 5, 8: 10, 9: 10, 10: 15, 11: 15, 12: 15 };
-  const CHESTS = [0.2, 0.5, 0.8];             // big chests on the map, as a share of the quest
+  const CHESTS = [0.2, 0.5, 0.8];             // the most chests a quest can have, as a share of the quest
+  const MIN_GAP = 3;                           // readings needed before a chest, and between two chests (Matt 10.12: not too many wins)
+  // Number of big chests follows the planned number of readings: under 6 none, 6-14 one, 15-24 two, 25+ three.
+  function chestPlan(planned) {
+    if (planned < 6) return [];
+    if (planned < 15) return [0.5];
+    if (planned < 25) return [0.34, 0.67];
+    return CHESTS.slice();
+  }
+  function plannedReads(k) { return k.mode === "reads" ? k.target : Math.ceil((k.book.pages - k.book.start + 1) / k.daily); }
   const THEMES = {
     drag: { name: "Dragon Valley", goal: "the Dragon Egg", hero: "🐉", av: "🐲", c: "#ff5fd2", c2: "#ffb86b",
       items: [["🔥", "Ember Stone"], ["🪨", "Dragon Scale"], ["🍄", "Glow Mushroom"], ["🪶", "Phoenix Feather"], ["💎", "Cave Crystal"], ["🗝️", "Tower Key"],
@@ -38,7 +47,7 @@
       mode, target: mode === "reads" ? clampInt(o.target || 30, 1, 365) : 0,
       daily: clampInt(o.daily || dailyFor(age), 1, 200),
       book: { title: String(o.title || "").trim().slice(0, 50) || "My book", pages, start, page: start - 1 },
-      books: [], reads: [], treasures: [], chests: [], used: [], passes: [], perks: [], done: false, created: todayISO()
+      books: [], reads: [], treasures: [], chests: [], passed: [], used: [], passes: [], perks: [], done: false, created: todayISO()
     };
   }
 
@@ -54,13 +63,14 @@
     return { n: Math.max(0, k.target - k.reads.length), unit: "readings" };
   }
   function nextChest(k) {
-    for (let i = 0; i < CHESTS.length; i++) {
-      if (k.chests.indexOf(i) > -1) continue;
+    const at = chestAt(k);
+    for (let i = 0; i < at.length; i++) {
+      if (k.chests.indexOf(i) > -1 || (k.passed || []).indexOf(i) > -1) continue;
       if (k.mode === "book") {
-        const need = Math.ceil(CHESTS[i] * bookPagesTotal(k)) - bookPagesRead(k);
+        const need = Math.ceil(at[i] * bookPagesTotal(k)) - bookPagesRead(k);
         return { i, n: Math.max(1, need), unit: "pages" };
       }
-      const need = Math.ceil(CHESTS[i] * k.target) - k.reads.length;
+      const need = Math.ceil(at[i] * k.target) - k.reads.length;
       return { i, n: Math.max(1, need), unit: "readings" };
     }
     return null;
@@ -116,7 +126,15 @@
       k.treasures.push(r.t);
     }
     const f = progress(k);
-    CHESTS.forEach((th, i) => { if (f >= th - 1e-9 && k.chests.indexOf(i) < 0) { k.chests.push(i); r.c.push(i); } });
+    // at most one chest per reading, and only after MIN_GAP readings since the start or the last chest; others are passed, not opened
+    k.passed = k.passed || []; r.p = [];
+    const lastAt = k.reads.reduce((a, x, j) => (x.c && x.c.length ? j + 1 : a), 0); // reading number of the last opened chest (0 = start)
+    let opened = false;
+    chestAt(k).forEach((th, i) => {
+      if (f < th - 1e-9 || k.chests.indexOf(i) > -1 || k.passed.indexOf(i) > -1) return;
+      if (!opened && !(k.mode === "book" && f >= 1) && k.reads.length - lastAt >= MIN_GAP) { k.chests.push(i); r.c.push(i); opened = true; }
+      else { k.passed.push(i); r.p.push(i); }
+    });
     if (k.mode === "book" ? k.book.page >= k.book.pages : k.reads.length >= k.target) k.done = true;
     const bookDone = k.book.page >= k.book.pages;
     return { treasure: r.t, chests: r.c, done: k.done, bookDone: bookDone && !k.done, pages: r.to - r.from + 1, goal: goalWas };
@@ -128,6 +146,7 @@
     (r.used || []).forEach(t => k.passes.push(t));
     if (r.got) r.got.forEach(g => { if (g === "prize") k.perks.pop(); else { const j = k.passes.lastIndexOf(g); if (j > -1) k.passes.splice(j, 1); } });
     r.c.forEach(i => { const j = k.chests.indexOf(i); if (j > -1) k.chests.splice(j, 1); });
+    (r.p || []).forEach(i => { const j = k.passed.indexOf(i); if (j > -1) k.passed.splice(j, 1); });
     if (r.book !== k.books.length) { // that reading finished the previous book: bring it back
       const b = k.books.pop(); k.book = { title: b.title, pages: b.pages, start: b.start, page: r.from - 1 };
     } else k.book.page = r.from - 1;
@@ -139,13 +158,19 @@
     pages = clampInt(pages, 1, 3000); start = clampInt(start || 1, 1, pages);
     k.books.push({ title: k.book.title, pages: k.book.pages, start: k.book.start, endPage: k.book.page });
     k.book = { title: String(title || "").trim().slice(0, 50) || "My book", pages, start, page: start - 1 };
-    if (k.mode === "book") { k.done = false; }
+    if (k.mode === "book") { k.done = false; k.chests = []; k.passed = []; k.chestAt = null; }
   }
+  function chestAt(k) { // fixed when the quest (or, in book mode, the book) starts, so the map never jumps
+    if (!k.chestAt) k.chestAt = chestPlan(plannedReads(k));
+    return k.chestAt;
+  }
+  function replan(k) { if (!k.chests.length && !(k.passed || []).length) k.chestAt = chestPlan(plannedReads(k)); }
   function setPages(k, pages) { // fix the page count; never below what is already read
     k.book.pages = clampInt(pages, Math.max(k.book.page, k.book.start), 3000);
     if (k.mode === "book") k.done = k.book.page >= k.book.pages;
+    replan(k);
   }
-  function setTarget(k, n) { if (k.mode !== "reads") return; k.target = clampInt(n, Math.max(1, k.reads.length), 365); k.done = k.reads.length >= k.target; }
+  function setTarget(k, n) { if (k.mode !== "reads") return; k.target = clampInt(n, Math.max(1, k.reads.length), 365); k.done = k.reads.length >= k.target; replan(k); }
 
   // ---------- questions ----------
   function pickQuestions(k, Qmod) {
@@ -159,7 +184,7 @@
   }
   function markUsed(k, picks) { picks.forEach(p => { if (k.used.indexOf(p.i) < 0) k.used.push(p.i); }); }
 
-  const API = { GAME, DAILY, CHESTS, THEMES, themeFor, dailyFor, todayISO, newState, newKid, progress, left, nextChest, todayTarget,
+  const API = { GAME, DAILY, CHESTS, MIN_GAP, chestPlan, chestAt, replan, plannedReads, THEMES, themeFor, dailyFor, todayISO, newState, newKid, progress, left, nextChest, todayTarget,
     pagesTotalRead, readToday, REWARDS, chestOffer, takeReward, hasPass, goalToday, checkPage, log, undo, newBook, setPages, setTarget, pickQuestions, markUsed, bookPagesTotal, bookPagesRead };
   g.RQ = API;
   if (typeof module !== "undefined") module.exports = API;

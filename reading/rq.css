@@ -140,3 +140,5 @@ input,textarea{font-size:16px}
   .pad button{min-height:50px}.q{font-size:18px}
 }
 .picking .burst{height:120px}.picking .burst .ic{font-size:64px}.picking .burst .ic .chI{width:84px;height:84px}.picking .burst .rays{width:200px;height:200px}.picking #wText{padding:10px 13px;font-size:14px}
+.fld.bad{border-color:#ff8a8a;box-shadow:0 0 0 3px #ff8a8a44}
+#readBtn:disabled{opacity:.9}
