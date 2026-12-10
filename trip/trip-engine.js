@@ -51,8 +51,8 @@
   }
   const HAT = v => v + " hat", PET = { dog: "a dog", cat: "a cat", parrot: "a parrot" };
   const PLACE = { bakery: "the bakery", park: "the park", library: "the library", station: "the station" };
-  const SNACK_IS = { apple: "was eating an apple", biscuit: "had biscuit crumbs on their coat", sandwich: "had a sandwich in their pocket", nothing: "had nothing to eat all day" };
-  const SNACK_NOT = { apple: "was not eating an apple", biscuit: "had no biscuit crumbs", sandwich: "had no sandwich" };
+  const SNACK_IS = { apple: "was holding an apple", biscuit: "was holding a biscuit", sandwich: "was holding a sandwich", nothing: "had empty hands" };
+  const SNACK_NOT = { apple: "was not holding an apple", biscuit: "was not holding a biscuit", sandwich: "was not holding a sandwich" };
   function clueText(cl, cs) {
     const who = "The " + (cs.thief || "thief"), a = cl[0], op = cl[1], v = cl[2];
     if (a === "hat") {
@@ -142,10 +142,10 @@
   const MDUR = { quiz: 3, race: 4, fun: 2, count: 3, draw: 3, mini: 1 };           // minutes
   const MCYCLE = ["quiz", "race", "draw", "count", "quiz", "race", "fun", "count"]; // case riddles, window, drawing, counting
   const GAP = 30000;                                             // breather between missions
-  const COUNT_THINGS = ["white cars", "red cars", "lorries", "buses or vans", "bridges or tunnels", "road signs with a number", "motorbikes", "animals in fields"];
+  const COUNT_THINGS = ["white cars", "red cars", "blue cars", "black cars", "lorries", "vans", "road signs", "cars with a roof box or a bike rack"];
   const RANGES = [[0, 3], [4, 8], [9, 15], [16, 999]];
   function seeded(n) { let x = (n * 2654435761) >>> 0 || 7; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
-  const ATTRS = ["hat", "pet", "place", "snack"];
+  const ATTRS = ["hat", "pet", "snack"];
   const QWORD = {
     hat: v => v === "none" ? "wore no hat" : "wore a " + v + " hat",
     pet: v => v === "none" ? "had no pet" : "had " + PET[v],
@@ -157,13 +157,13 @@
     hat: v => v === "none" ? "I never wear a hat" : "I wear a " + v + " hat",
     pet: v => v === "none" ? "I have no pet" : "I have " + PET[v],
     place: v => "I was at " + PLACE[v] + " this morning",
-    snack: v => v === "nothing" ? "I had no snack today" : ({ apple: "I was eating an apple", biscuit: "I had a biscuit", sandwich: "I had a sandwich" })[v]
+    snack: v => v === "nothing" ? "my hands are empty" : ({ apple: "I'm holding an apple", biscuit: "I'm holding a biscuit", sandwich: "I'm holding a sandwich" })[v]
   };
   function quizQuestions(cs, seed, n) {
     const R = seeded(seed), out = [], used = new Set();
     for (let tries = 0; tries < 400 && out.length < n; tries++) {
       const i = Math.floor(R() * 8), s = cs.suspects[i];
-      const a = ATTRS[Math.floor(R() * 4)]; let b = ATTRS[Math.floor(R() * 4)]; if (b === a) continue;
+      const a = ATTRS[Math.floor(R() * 3)]; let b = ATTRS[Math.floor(R() * 3)]; if (b === a) continue;
       const hits = cs.suspects.filter(x => x[a] === s[a] && x[b] === s[b]).length;
       if (hits !== 1 || used.has(i)) continue;
       used.add(i); out.push({ q: "Who " + QWORD[a](s[a]) + " and " + QWORD[b](s[b]) + "?", r: "Detective riddle! " + RWORD[a](s[a]) + ", and " + RWORD[b](s[b]).replace(/^I /, "I ") + ". Who am I?", a: i });
@@ -193,7 +193,7 @@
     if (type === "mini") { m.items = [Math.floor(R() * (T ? T.spot.length : 40))]; m.got = [null]; m.swap = 0; }
     if (type === "draw") m.k = Math.floor(R() * 6);
     if (type === "fun") m.k = Math.floor(R() * (T ? T.fun.length : 20));
-    if (type === "count") { m.thing = COUNT_THINGS[Math.floor(R() * COUNT_THINGS.length)]; m.guess = {}; m.counted = 0; }
+    if (type === "count") { m.thing = COUNT_THINGS[Math.floor(R() * COUNT_THINGS.length)]; m.guess = {}; m.counted = 0; m.countEnd = m.end - 40000; }
     st.mission = m; st.mCount++;
     return m;
   }

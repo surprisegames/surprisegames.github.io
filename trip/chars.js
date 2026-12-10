@@ -20,6 +20,14 @@
     if (p === "parrot") return g(`<ellipse cx="0" cy="3" rx="8" ry="11" fill="#3fa65b"/><circle cx="0" cy="-6" r="7" fill="#e2483d"/><path d="M5 -6 Q11 -4 6 0Z" fill="#f2b632"/><circle cx="1" cy="-7" r="1.6" fill="#222"/>`);
     return "";
   }
+  // the snack is held in the hand, bottom left, so kids can see it in the picture
+  function snack(t) {
+    const g = c => `<g transform="translate(14,76)">${c}</g>`;
+    if (t === "apple") return g(`<circle cx="0" cy="1" r="7" fill="#d93a2b"/><path d="M0 -6 q1 -4 4 -5" stroke="#5a3a22" stroke-width="1.6" fill="none"/><ellipse cx="4" cy="-7" rx="3" ry="1.6" fill="#3fa65b"/>`);
+    if (t === "biscuit") return g(`<circle cx="0" cy="0" r="7.5" fill="#d9a35b" stroke="#9a6516" stroke-width="1.2"/><circle cx="-3" cy="-2" r="1.2" fill="#5a3a22"/><circle cx="2.5" cy="-1" r="1.2" fill="#5a3a22"/><circle cx="0" cy="3" r="1.2" fill="#5a3a22"/>`);
+    if (t === "sandwich") return g(`<path d="M-8 6 L0 -8 L8 6Z" fill="#f2d39b" stroke="#9a6516" stroke-width="1.2"/><path d="M-6 3 L6 3" stroke="#3fa65b" stroke-width="2.2"/><path d="M-5 5 L5 5" stroke="#d93a2b" stroke-width="1.6"/>`);
+    return "";
+  }
   function hat(t, k) {
     if (t === "none") return "";
     const c = HAT[t];
@@ -41,7 +49,7 @@
 <circle cx="34" cy="46" r="2" fill="#1d1d1d"/><circle cx="46" cy="46" r="2" fill="#1d1d1d"/>${glasses}
 <path d="M35 54 Q40 58 45 54" stroke="#1d1d1d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 <circle cx="30" cy="52" r="3" fill="#e88a7a" opacity=".45"/><circle cx="50" cy="52" r="3" fill="#e88a7a" opacity=".45"/>
-${hat(s.hat, k)}${pet(s.pet)}</svg>`;
+${hat(s.hat, k)}${pet(s.pet)}${snack(s.snack)}</svg>`;
   }
-  root.TripChars = { portrait, PLACE, SNACK, WORDS };
+  root.TripChars = { portrait, PLACE, SNACK, WORDS, PETI: { dog: "🐕", cat: "🐈", parrot: "🦜", none: "" } };
 })(typeof self !== "undefined" ? self : this);

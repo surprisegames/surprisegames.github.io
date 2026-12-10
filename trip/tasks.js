@@ -2,25 +2,25 @@
    Spotting tasks are easy to find on most roads; "New task" always offers another one. */
 window.TripTasks = {
   spot: [
-    "Find something red and round", "Spot a dog", "Find a sign with a number on it", "Spot a bird on a wire or a roof",
-    "Find a yellow car", "Spot a cow, a horse or a sheep", "Find a bridge", "Spot a lorry with writing on it",
-    "Find a church tower or a tall chimney", "Spot a bus", "Find a petrol station", "Spot somebody on a bike",
-    "Find a tractor or a digger", "Spot a flag", "Find a blue door", "Spot a road sign with an arrow",
-    "Find a car the same colour as ours", "Spot a river, a lake or a pond", "Find a number plate with a 7",
-    "Spot a windmill or a wind turbine", "Find a shop sign that starts with S", "Spot a white van",
-    "Find three trees in a row", "Spot a roundabout", "Find a motorbike", "Spot a train or a railway line",
-    "Find something shaped like a triangle", "Spot a car towing something", "Find a red light (then wait for green!)",
-    "Spot a house with a chimney", "Find a sign with an animal on it", "Spot a tunnel or a long fence",
-    "Find a green car", "Spot a speed sign", "Find a car with a bike on it", "Spot a bus stop",
-    "Find a hill or a mountain", "Spot someone walking a dog", "Find a field with something growing", "Spot a police car or an ambulance"
+    "Spot a white van", "Spot a red car", "Spot a yellow car", "Spot a green car", "Spot a blue car", "Spot a black car",
+    "Spot a lorry", "Spot a bus or a coach", "Spot a motorbike", "Spot a speed sign", "Spot a blue road sign",
+    "Spot a sign with an arrow", "Spot a car with a roof box or a bike rack", "Spot a car pulling a trailer or a caravan",
+    "Spot a number plate with a 7 on it", "Spot a number plate with the letter A", "Spot a number plate with two numbers the same",
+    "Spot a car the same colour as ours", "Spot a car with only one person in it", "Spot a car with a dog inside",
+    "Spot a bird", "Spot a plane in the sky", "Spot a cloud that looks like an animal", "Spot a tree on its own",
+    "Spot a bridge over the road", "Spot a lorry with writing on the side", "Spot a car with its lights on",
+    "Spot a silver car", "Spot an orange car or van", "Spot someone waving (wave back!)",
+    "Spot a vehicle with more than four wheels", "Spot a car with a sticker on it", "Spot a sign with a number on it",
+    "Spot a delivery van", "Spot a car carrying something on top", "Spot a lorry carrying cars", "Spot a road with three lanes",
+    "Spot a big shop or factory sign", "Spot a camper van", "Spot a convertible or a sports car"
   ],
   draw: [
-    "Drawing mission! Draw the suspect you think did it. When the time is up, show everyone.",
-    "Drawing mission! Draw a map of where the thief might have hidden it.",
-    "Drawing mission! Draw a WANTED poster for your top suspect.",
+    "Drawing mission! Draw a WANTED poster for your top suspect. Who do you think took ITEM?",
     "Drawing mission! Draw yourself as a detective, with a hat and a magnifying glass.",
-    "Drawing mission! Draw the scene of the mystery: what did it look like this morning?",
-    "Drawing mission! Draw the thief's getaway vehicle. The sillier the better."
+    "Drawing mission! Draw the thief sneaking away with ITEM.",
+    "Drawing mission! Draw your favourite suspect's pet, or the pet you'd give them.",
+    "Drawing mission! Draw the funniest car you've seen on this trip.",
+    "Drawing mission! Draw where we are going, and what we'll do when we get there."
   ],
   fun: [
     "Make up a song about the next cow you pass. Everyone sings the last line.",

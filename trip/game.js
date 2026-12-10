@@ -16,9 +16,10 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtLen = m => m < 60 ? m + " min" : (m % 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m / 60 + " h");
   const W = CH.WORDS;
-  const attrs = s => `${W.hat[s.hat]} · ${W.pet[s.pet]} · ${W.place[s.place]} · ${W.snack[s.snack]}`;
+  const attrs = s => `${W.hat[s.hat]}, ${W.pet[s.pet]}, ${W.snack[s.snack]}`;
   const pagesOf = c => { const i = CASES.indexOf(c); return [3 + i * 2, 4 + i * 2]; };
-  function show(id) { stopSpeak(); document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== id; }); window.scrollTo(0, 0); }
+  let curView = "";
+  function show(id) { if (id !== curView) { stopSpeak(); window.scrollTo(0, 0); } curView = id; document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== id; }); }
   function chime() { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); const c = new (window.AudioContext || window.webkitAudioContext)(); [660, 880].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.0001, c.currentTime + i * .18); g.gain.exponentialRampToValueAtTime(.18, c.currentTime + i * .18 + .02); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + i * .18 + .25); o.connect(g).connect(c.destination); o.start(c.currentTime + i * .18); o.stop(c.currentTime + i * .18 + .3); }); } catch (e) {} }
 
   // ---------- read aloud ----------
@@ -41,12 +42,12 @@
   // ---------- suspects as big rows ----------
   function rows(el, opts) {
     const c = cs(), order = opts.order || c.suspects.map((s, i) => i);
-    el.className = "rows";
+    el.className = "bgrid";
     el.innerHTML = order.map(i => {
       const s = c.suspects[i], x = st && st.crossed.includes(i) && !opts.noCross;
-      return `<button class="srow${x ? " x" : ""}${opts.pick === i ? " pick" : ""}" data-i="${i}" aria-pressed="${x}">${CH.portrait(s, 50)}<span><b>${esc(s.name)}</b><span class="at">${CH.PLACE[s.place]} ${attrs(s)}</span></span></button>`;
+      return `<button class="bs${x ? " x" : ""}${opts.pick === i ? " pick" : ""}" data-i="${i}" aria-pressed="${x}" aria-label="${esc(s.name)}: ${attrs(s)}">${CH.portrait(s, 118)}<b>${esc(s.name)}</b></button>`;
     }).join("");
-    el.querySelectorAll(".srow").forEach(b => b.onclick = () => opts.onTap && opts.onTap(+b.dataset.i));
+    el.querySelectorAll(".bs").forEach(b => b.onclick = () => opts.onTap && opts.onTap(+b.dataset.i));
   }
   function crossTap(i) { const k = st.crossed.indexOf(i); if (k > -1) st.crossed.splice(k, 1); else st.crossed.push(i); save(); }
   function kidButtons(el, onPick, nobody) {
@@ -132,8 +133,7 @@
   // ---------- what you need ----------
   function kitView() {
     const c = E.caseOf(CASES, draft.caseId), pg = pagesOf(c), n = draft.players.length;
-    $("#kitList").innerHTML = `<li>📄 <b>The suspect card</b> for “${esc(c.title)}”: page ${pg[0]} of the printables. One for the back seat, or one each.</li>
-      <li>✏️ <b>A pencil for each detective</b> (${n}), to cross out suspects.</li>
+    $("#kitList").innerHTML = `<li>✏️ <b>A pencil for each detective</b> (${n}), to cross out suspects.</li>
       <li>📝 <b>Some blank paper</b> for drawing missions and notes.</li>
       <li>📚 <b>Something hard to lean on:</b> a book or a clipboard.</li>
       <li>🙋 <b>One grown-up host</b> in the front seat to read the phone out loud. Not the driver!</li>`;
@@ -150,16 +150,18 @@
     $("#briefHdr").innerHTML = `<h2>${c.emoji} ${esc(c.title)}</h2>`;
     $("#briefText").textContent = c.intro;
     $("#briefSpeak").hidden = !canSpeak;
-    $("#briefSpeak").onclick = () => speak(c.intro + " Detectives, look very closely at the eight suspects: their hats, their pets, where they were and what they ate. The clues will test you!");
-    $("#briefWhere").textContent = draft.paper ? "Look at your printed suspect card (page " + pagesOf(c)[0] + "), or pass the phone back" : "Pass the phone to the back seat for one minute";
+    $("#briefSpeak").onclick = () => speak(c.intro + " Detectives, look very closely at the eight suspects: their hats, their pets, and what they are holding. The clues will test you!");
+    $("#briefWhere").textContent = "Pass the phone to the back seat. Look at the hats, the pets and what they're holding";
     rows($("#briefRows"), { noCross: true });
     $("#briefPlan").textContent = `${E.cluesFor(s)} clues on the way, road missions in between. The last clue settles it.`;
     $("#topLbl").textContent = "LOOK CLOSELY";
-    let left = 60; $("#studyT").textContent = "1:00"; clearInterval(studyT);
-    studyT = setInterval(() => { left--; $("#studyT").textContent = left > 0 ? "0:" + String(left).padStart(2, "0") : "Ready? 🔍"; if (left <= 0) clearInterval(studyT); }, 1000);
+    studyLeft = 120; tickStudy(); clearInterval(studyT); studyT = setInterval(() => { studyLeft--; tickStudy(); }, 1000);
     show("brief");
     if (voice) setTimeout(() => $("#briefSpeak").onclick(), 300);
   }
+  let studyLeft = 120;
+  function tickStudy() { $("#studyT").textContent = studyLeft > 0 ? Math.floor(studyLeft / 60) + ":" + String(studyLeft % 60).padStart(2, "0") : "Ready? 🔍"; if (studyLeft <= 0) clearInterval(studyT); }
+  $("#moreTime").onclick = () => { studyLeft = Math.max(studyLeft, 0) + 60; tickStudy(); clearInterval(studyT); studyT = setInterval(() => { studyLeft--; tickStudy(); }, 1000); };
   $("#back3").onclick = () => { clearInterval(studyT); kitView(); };
   $("#goBtn").onclick = () => {
     clearInterval(studyT);
@@ -230,7 +232,7 @@
   }
   $("#newTaskBtn").onclick = () => { spotIdx = (spotIdx + 1) % T.spot.length; renderSpot(true); };
   $("#openClueBtn").hidden = true;
-  function openClue(who) { const s = E.completeStop(st, who || null, now()); save(); showAns = false; clueView(s.clue); }
+  function openClue(who) { if (who) A.toast("⭐ A star for " + who + "!"); const s = E.completeStop(st, who || null, now()); save(); showAns = false; clueView(s.clue); }
   $("#skipSpotBtn").onclick = () => openClue(null);
   function clueView(k) {
     shownClue = k; const c = cs(), text = E.clueText(E.plan(c, st)[k], c);
@@ -287,31 +289,38 @@
     if (m.type === "quiz") {
       const q = m.qs[m.at];
       if (!q) { E.endMission(st, now()); save(); A.toast("Riddles done!"); return road(); }
-      b.innerHTML = `<div class="hdr"><h2>🕵️ ${esc(m.title)}</h2><p>Riddle ${m.at + 1} of ${m.qs.length}</p></div>${sayCard(q.r)}<div class="answer">Answer (don't say it!)<b>${esc(c.suspects[q.a].name)}</b></div><p class="cue">Who shouted it first?</p><div id="qKids"></div>`;
-      kidButtons($("#qKids"), p => { E.missionStar(st, p); m.at++; save(); missionView(); }, "Nobody");
+      if (m.won != null) {
+        b.innerHTML = `<div class="hdr"><h2>🕵️ ${esc(m.title)}</h2><p>Riddle ${m.at + 1} of ${m.qs.length}</p></div><div class="answer" style="font-size:20px">It was <b>${esc(c.suspects[q.a].name)}</b></div><div class="center">${CH.portrait(c.suspects[q.a], 150)}</div><div class="say green">${m.won ? "⭐ A star for " + esc(m.won) + "!" : "Nobody got it this time."}</div><button class="main wide" id="qNext">${m.at + 1 < m.qs.length ? "Next riddle" : "Finish"}</button>`;
+        $("#qNext").onclick = () => { m.at++; m.won = null; save(); missionView(); };
+      } else {
+        b.innerHTML = `<div class="hdr"><h2>🕵️ ${esc(m.title)}</h2><p>Riddle ${m.at + 1} of ${m.qs.length}</p></div>${sayCard(q.r)}<div class="answer">Answer (don't say it!)<b>${esc(c.suspects[q.a].name)}</b></div><p class="cue">Who shouted it first?</p><div id="qKids"></div>`;
+        kidButtons($("#qKids"), p => { if (p) E.missionStar(st, p); m.won = p; save(); missionView(); }, "Nobody");
+      }
     } else if (m.type === "race" || m.type === "mini") {
       const list = m.items.map(k => T.spot[k]);
       const text = (m.type === "mini" ? "Quick spot! First one wins a star. " : "Window race! First to see each one wins a star. ") + list.join(". ") + ".";
       b.innerHTML = `<div class="hdr green"><h2>${MNAME[m.type]}</h2></div>${sayCard(text, "green")}` + m.items.map((k, j) => `<div class="card"><b style="font-size:18px">${esc(T.spot[k])}</b>${m.got[j] ? `<div class="kids"><button>${esc(m.got[j])} ✔</button></div>` : `<div class="kids" data-j="${j}"></div>`}</div>`).join("") + `<button class="link" id="mSwap">Can't see any of these: swap one</button>`;
-      b.querySelectorAll(".kids[data-j]").forEach(el => kidButtons(el, p => { const j = +el.dataset.j; m.got[j] = p; E.missionStar(st, p); save();
+      b.querySelectorAll(".kids[data-j]").forEach(el => kidButtons(el, p => { const j = +el.dataset.j; m.got[j] = p; E.missionStar(st, p); save(); A.toast("⭐ A star for " + p + "!");
         if (m.got.every(Boolean)) { E.endMission(st, now()); save(); A.toast("All spotted! Well done, detectives."); return road(); } missionView(); }));
       $("#mSwap").onclick = () => { const j = m.got.findIndex(g => !g); if (j < 0) return; m.swap++; m.items[j] = (m.items[j] + 7 + m.swap) % T.spot.length; save(); missionView(); };
     } else if (m.type === "fun" || m.type === "draw") {
-      const text = m.type === "fun" ? "Car challenge! " + T.fun[m.k % T.fun.length] : T.draw[m.k % T.draw.length];
+      const text = m.type === "fun" ? "Car challenge! " + T.fun[m.k % T.fun.length] : T.draw[m.k % T.draw.length].replace(/ITEM/g, c.item);
       b.innerHTML = `<div class="hdr ${m.type === "fun" ? "blue" : "gold"}"><h2>${MNAME[m.type]}</h2><p>${m.type === "draw" ? "Paper and pencils out" : "For the whole car"}</p></div>${sayCard(text, m.type === "fun" ? "blue" : "gold")}<button class="ghost wide" id="mAnother">Another one</button><button class="main wide" id="mDone">Done!</button>`;
       $("#mAnother").onclick = () => { m.k = (m.k + 1) % (m.type === "fun" ? T.fun.length : T.draw.length); save(); missionView(); };
       $("#mDone").onclick = () => { E.endMission(st, now()); save(); road(); };
     } else if (m.type === "count") {
-      const labels = E.RANGES.map(r => r[1] > 100 ? r[0] + " or more" : r[0] + " to " + r[1]);
-      const p = st.players.find(x => m.guess[x] == null);
-      if (p) {
-        b.innerHTML = `<div class="hdr gold"><h2>🔢 Guess & count</h2></div>${sayCard("Guess and count! How many " + m.thing + " will we see before the time runs out? " + p + ", what's your guess?", "gold")}<p class="cue">${esc(p)}'s guess</p><div class="kids" id="gR">${labels.map((l, i) => `<button data-i="${i}">${l}</button>`).join("")}</div><button class="link" id="mSkipG">Skip guessing and start counting</button>`;
-        $("#gR").querySelectorAll("button").forEach(x => x.onclick = () => { m.guess[p] = +x.dataset.i; save(); missionView(); });
-        $("#mSkipG").onclick = () => { st.players.forEach(q => { if (m.guess[q] == null) m.guess[q] = -1; }); save(); missionView(); };
-      } else {
-        b.innerHTML = `<div class="hdr gold"><h2>🔢 Count ${esc(m.thing)}!</h2><p>Everyone counts out loud</p></div><p class="hint">Guesses: ${st.players.map(q => esc(q) + " " + (m.guess[q] >= 0 ? labels[m.guess[q]] : "–")).join(" · ")}</p><div class="box center"><p class="hint">Counted so far</p><div class="big">${m.counted}</div><div class="row" style="margin-top:8px"><button class="ghost" id="mMinus" style="flex:0 0 64px">−1</button><button class="main" id="mPlus">+1</button></div></div><p class="hint center">When the time runs out, the right guess wins a star.</p>`;
+      const counting = now() < m.countEnd && !m.stop;
+      if (counting) {
+        b.innerHTML = `<div class="hdr gold"><h2>🔢 Guess & count</h2><p>${esc(m.thing)}</p></div>${sayCard("Guess and count! Everyone, shout out a guess: how many " + m.thing + " will we see? Then count them out loud together!", "gold")}<div class="box center"><p class="hint">Counted so far</p><div class="big">${m.counted}</div><div class="row" style="margin-top:8px"><button class="ghost" id="mMinus" style="flex:0 0 64px">−1</button><button class="main" id="mPlus">+1</button></div></div><button class="link" id="mStop">Stop counting</button>`;
         $("#mPlus").onclick = () => { m.counted++; save(); missionView(); };
         $("#mMinus").onclick = () => { m.counted = Math.max(0, m.counted - 1); save(); missionView(); };
+        $("#mStop").onclick = () => { m.stop = true; save(); missionView(); };
+      } else if (m.won === undefined) {
+        b.innerHTML = `<div class="hdr gold"><h2>🔢 Time!</h2></div>${sayCard("Time's up! We counted " + m.counted + " " + m.thing + ". Who guessed closest?", "gold")}<div id="cKids"></div>`;
+        kidButtons($("#cKids"), p => { if (p) E.missionStar(st, p); m.won = p; save(); missionView(); }, "Nobody");
+      } else {
+        b.innerHTML = `<div class="hdr gold"><h2>🔢 ${m.counted} ${esc(m.thing)}</h2></div><div class="say green">${m.won ? "⭐ A star for " + esc(m.won) + "!" : "Nobody was close. Next time!"}</div><button class="main wide" id="cDone">Done</button>`;
+        $("#cDone").onclick = () => { E.endMission(st, now()); save(); road(); };
       }
     }
     // read aloud only when the text changes, not on every +1 tap
@@ -391,7 +400,7 @@
     const had = st.mission;
     E.missionTick(st, now());
     if (had && !st.mission) { save(); missionEndedByClock(had); if (v.id === "mission") return route(); }
-    if (v.id === "mission") { updateTimer(); if (E.due(st, now())) route(); return; }
+    if (v.id === "mission") { updateTimer(); if (E.due(st, now())) return route(); const m = st.mission; if (m && m.type === "count" && !m.stop && now() >= m.countEnd && !m.shownEnd) { m.shownEnd = true; chime(); missionView(); } return; }
     if (v.id === "road") {
       if (E.due(st, now()) || E.readyToArrive(st, now())) return route();
       if (maybeStartMission()) return missionView();
