@@ -289,8 +289,8 @@
       <p><b>1 · Sneak (${cfg.sec} s).</b> Put one card face up next to your plan. Do its task without a sound. Move up to the number on the card (stopping early is fine, for example on your treasure or a statue). Then freeze. One card and one move per round.</p>
       <p><b>2 · Noise.</b> The phone hears the whole room. Calm guard: 1 lit line. Alert: 3. Wide awake: 5.</p>
       <p><b>3 · Torch.</b> The phone names the lit columns and rows.</p>
-      <p><b>4 · Who was seen?</b> Statues: never. Shadow, Bat Hop and the shadow cloak: never. 1-square cards (Mouse, Owl): only if your square is lit and the guard is alert or awake. Cat Walk and Hare Dash: if any square you crossed is lit.</p>
-      <p><b>Caught?</b> After a 1-square card, step back 1. After Cat or Hare, go back to your last statue or your door. Caught twice in a row: the shadow cloak hides you next round.</p>
+      <p><b>4 · Who did the guard see?</b> Look at the card you played. 🗿 On a statue: safe. 🌑 Shadow, 🦇 Bat Hop or the shadow cloak: safe, even in the light. 🐭 Mouse or 🦉 Owl: seen only if you stop on a lit square and the guard is 👀 alert or 😠 awake. 🐈 Cat or 🐇 Hare: running is noisy, so you're seen if you ran through ANY lit square, even if you stopped in the dark.</p>
+      <p><b>Caught?</b> 🐭🦉 go back 1 square. 🐈🐇 go back to the last statue you stood on, or to your door. Caught 2 rounds in a row? The shadow cloak hides you next round.</p>
       <p><b>Hare Dash</b> is tiring: skip your next move (leave the hare card in front of you as a reminder).</p>
       <p><b>Cards.</b> Played card goes on the pile, then draw one. Deck empty? Shuffle the pile.</p>
       <p><b>Winning.</b> Race: first to their treasure wins. At dawn (after round 14) the closest player wins. Team: everyone home by round 20.</p>

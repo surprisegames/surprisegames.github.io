@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../core/app.css">
-<link rel="stylesheet" href="museum.css">
+<link rel="stylesheet" href="museum.css?v=12101927">
 </head>
 <body>
 <main>
@@ -112,9 +112,9 @@
     <h1 class="title">Who was seen?</h1>
     <p class="hint">Tap anyone who was caught. Reached your treasure? Tap 🏁.</p>
     <div class="plist" id="plist"></div>
-    <details class="rule"><summary>When are you seen?</summary>
-      <p><b>On a statue:</b> never. <b>Shadow, Bat Hop, shadow cloak:</b> never.<br><b>1-square cards</b> (Mouse, Owl): only if your square is lit and the guard is alert or awake.<br><b>Cat Walk, Hare Dash:</b> if any square you crossed is lit.</p>
-      <p><b>Caught?</b> 1-square card: step back 1. Cat or Hare: back to your last statue or your door.</p></details>
+    <details class="rule"><summary>Who did the guard see?</summary>
+      <p>Look at the card you played this round.<br>🗿 <b>Standing on a statue:</b> safe.<br>🌑 <b>Shadow</b>, 🦇 <b>Bat Hop</b> or the <b>shadow cloak</b>: safe, even in the light.<br>🐭 <b>Mouse</b> or 🦉 <b>Owl</b>: seen only if you stop on a lit square and the guard is 👀 alert or 😠 awake. A 😴 calm guard doesn't notice tiny steps.<br>🐈 <b>Cat</b> or 🐇 <b>Hare</b>: running is noisy. Seen if you ran through ANY lit square, even if you stopped in the dark.</p>
+      <p><b>Caught?</b> 🐭🦉 go back 1 square. 🐈🐇 go back to the last statue you stood on, or to your door. Caught 2 rounds in a row? The shadow cloak hides you next round.</p></details>
     <p class="hint">Played card goes on the pile. Draw a new one.</p>
     <button class="main wide" id="nextBtn">Next round</button>
   </section>
@@ -164,9 +164,9 @@
 <script src="../core/engine.js"></script>
 <script src="../core/app.js"></script>
 <script src="../core/fun.js"></script>
-<script src="museums.js"></script>
-<script src="museum-engine.js"></script>
-<script src="listen.js"></script>
-<script src="game.js"></script>
+<script src="museums.js?v=12101927"></script>
+<script src="museum-engine.js?v=12101927"></script>
+<script src="listen.js?v=12101927"></script>
+<script src="game.js?v=12101927"></script>
 </body>
 </html>
