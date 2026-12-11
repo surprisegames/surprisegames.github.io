@@ -5,13 +5,33 @@
   const $ = id => document.getElementById(id);
   const LS = (k, v) => v === undefined ? JSON.parse(localStorage.getItem('sbt-' + k) || 'null') : localStorage.setItem('sbt-' + k, JSON.stringify(v));
 
-  const JOBS = {
-    chase: ['Put 5 things back where they belong', 'Find 3 lost things (socks count!)', 'Tidy your shoes by the door'],
-    grandma: ['Help set the table', 'Carry something for a grown-up', 'Ask someone at home how their day was'],
-    drive: ['Water a plant', 'Make a card for someone you love', 'Help put the shopping away'],
-    foot: ['Tidy your toys in 5 minutes', 'Fold 5 things from the washing', 'Put your bag ready for tomorrow'],
-    night: ['Get your clothes ready for tomorrow', 'Brush your teeth without being asked', 'Turn off lights nobody is using']
-  };
+  // helper jobs: work in any home, at any time of day, safe for 7+ (no cooking, no sharp things, no cleaning sprays)
+  const JOBS = [
+    ['Tidy your toys for 5 minutes', 'tidy'], ['Put 5 things back where they belong', 'tidy'], ['Tidy the shoes by the door', 'tidy'],
+    ['Make your bed (or make it look neat)', 'tidy'], ['Put your dirty clothes in the wash basket', 'tidy'], ['Tidy one shelf or one drawer', 'tidy'],
+    ['Pick up everything on your bedroom floor', 'tidy'], ['Straighten the cushions on the sofa', 'tidy'], ['Put your books back on the shelf', 'tidy'],
+    ['Put your pens and pencils back in their box', 'tidy'], ['Wipe a table with a damp cloth', 'tidy'], ['Tidy the coats and bags by the door', 'tidy'],
+    ['2-minute tidy race: how much can you put away?', 'tidy'], ['Find 3 lost things around the home', 'tidy'], ['Put the remote and chargers where they live', 'tidy'],
+    ['Tidy the bathroom sink (put things back)', 'tidy'],
+    ['Ask a grown-up "What can I help with?" and do it', 'help'], ['Help a grown-up for 10 minutes with whatever they\'re doing', 'help'],
+    ['Carry something for a grown-up', 'help'], ['Turn off lights nobody is using', 'help'], ['Put your cup and plate in the sink after you eat', 'help'],
+    ['Make a card or drawing for someone you love', 'kind'], ['Give someone at home a big compliment', 'kind'], ['Ask someone how their day was, and really listen', 'kind'],
+    ['Do something kind without being asked', 'kind'], ['Write a thank-you note to someone', 'kind'], ['Play a game that someone else picks', 'kind'],
+    ['Tell a grown-up 3 things you\'re thankful for', 'kind'], ['Read a story to someone (a toy counts!)', 'kind'], ['Share something of yours with someone', 'kind'],
+    ['Get your clothes ready for tomorrow', 'ready'], ['Pack your bag for tomorrow', 'ready'], ['Brush your teeth without being asked', 'ready'],
+    ['Get ready for bed with no reminders', 'ready'], ['Drink a glass of water, then put the cup away', 'ready'],
+    ['Count the coins in your jar and tell a grown-up the total', 'learn'], ['Practise something for 10 minutes (reading, spelling, music)', 'learn'],
+    ['Learn one new word and use it today', 'learn'], ['Draw a map of your street or your dream city', 'learn'], ['Do 20 star jumps with someone', 'learn'],
+    ['Say what you\'d save up for and why, to a grown-up', 'learn'], ['Learn a fact and teach it to someone at home', 'learn']
+  ];
+  const THEME = { chase: 'tidy', grandma: 'kind', drive: 'help', foot: 'learn', night: 'ready' };
+  function jobList(kind) {   // the mission's theme first, then everything else; skip jobs done in the last 14 days
+    const recent = LS('recentJobs') || [], seed = (LS('days') || 0) * 7919 + kind.length;
+    const order = JOBS.map((j, i) => [j, (i * 2654435761 + seed * 40503) % 1000]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    const fresh = order.filter(j => !recent.includes(j[0])), pool = fresh.length >= 10 ? fresh : order;
+    return [...pool.filter(j => j[1] === THEME[kind]), ...pool.filter(j => j[1] !== THEME[kind])].map(j => j[0]);
+  }
+  const rememberJob = j => { if (!j) return; const r = (LS('recentJobs') || []).filter(x => x !== j); r.unshift(j); LS('recentJobs', r.slice(0, 14)); };
   const STORY = [
     ['THE VAN WITH NO PLATES', 'The robbers are caught. As the police drive off, one of them laughs: "Ask him why the pier lights keep going out." Him? Who is him?'],
     ['GRANDMA LOU REMEMBERS', '"The pier went dark once before," Grandma Lou says, "the summer of 1989. The same week a stranger moved into the old lighthouse." She winks. "Ask Rosa."'],
@@ -34,7 +54,7 @@
 
   // ---- after a mission ----
   function show(c) {
-    ctx = c; ctx.jobPick = 0;
+    ctx = c; ctx.jobPick = 0; ctx.jobs = null; ctx.job = null;
     const who = LS('who') || 'family';
     const stars = c.secs <= c.par ? 3 : c.secs <= c.par * 2 ? 2 : 1;
     ctx.stars = stars;
@@ -51,12 +71,12 @@
     } else jobScreen(starTxt);
   }
   function jobScreen(starTxt) {
-    const c = ctx, list = JOBS[c.m.kind] || JOBS.chase, job = list[c.jobPick % list.length];
+    const c = ctx; c.jobs = c.jobs || jobList(c.m.kind); const job = c.jobs[c.jobPick % c.jobs.length]; c.job = job;
     const why = c.stars === 3 ? '<p class="small">Super fast! But this week\'s 2 Hero Passes are used up.</p>' : `<p class="small">Hero Pass time was under ${fmt(c.par)}. Try tomorrow!</p>`;
     open(`<p class="k">${c.m.title.toUpperCase()} · ${fmt(c.secs)}</p><div class="stars">${starTxt}</div>
       <h1>You saved the day!</h1><p>${c.line} Real heroes help at home too. Today's helper job:</p>
       <h2 class="job">${job}</h2><p>Ask your grown-up to tick it when it's done.</p>
-      <p class="amt">+${c.amt} waiting</p>${btn('aGo', 'Ask my grown-up')}${btn('aSwap', 'Grown-up: swap the job', true)}${why}`);
+      <p class="amt">+${c.amt} waiting</p>${btn('aGo', 'Ask my grown-up')}${btn('aSwap', 'Swap the job', true)}<p class="small">${c.jobs.length} jobs to choose from</p>${why}`);
     $('aGo').onclick = () => pin(job, bank, true);
     $('aSwap').onclick = () => { c.jobPick++; jobScreen(starTxt); };
   }
@@ -82,7 +102,7 @@
         else { $('pErr').textContent = 'That code isn\'t right. Try again.'; typed = ''; setTimeout(dots, 300); }
       }
     };
-    if (canWait) $('pLater').onclick = () => { const p = LS('pending') || []; p.push({ amt: ctx.amt, job: what }); LS('pending', p); ctx.onSaved(0); syncPending(); close(); ctx.onNext(); };
+    if (canWait) $('pLater').onclick = () => { const p = LS('pending') || []; p.push({ amt: ctx.amt, job: what }); LS('pending', p); rememberJob(what); ctx.onSaved(0); syncPending(); close(); ctx.onNext(); };
     else $('pBack').onclick = () => show(ctx);
   }
 
@@ -98,7 +118,7 @@
 
   // ---- money in: light up the city ----
   function bank() {
-    const days = (LS('days') || 0) + 1; LS('days', days);
+    const days = (LS('days') || 0) + 1; LS('days', days); rememberJob(ctx.job);
     ctx.onSaved(ctx.amt);
     city(days, `+${ctx.amt} in the jar`, () => { close(); ctx.onNext(); });
   }
@@ -130,7 +150,7 @@
       seg.onclick = e => { const v = e.target.dataset.v; if (!v) return; LS('who', v); mark(); };
       mark(); syncPending();
       $('pendBtn').onclick = () => tickPending(o.onSaved);
-      $('resetAfter').onclick = () => { ['pin', 'pending', 'passes', 'days'].forEach(k => localStorage.removeItem('sbt-' + k)); syncPending(); o.onReset(); };
+      $('resetAfter').onclick = () => { ['pin', 'pending', 'passes', 'days', 'recentJobs'].forEach(k => localStorage.removeItem('sbt-' + k)); syncPending(); o.onReset(); };
     },
     show
   };
