@@ -10,6 +10,7 @@
 @font-face{font-family:Anton;src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
 @font-face{font-family:DMS;src:url(fonts/DMSans.woff) format("woff");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{touch-action:none}.card,.startIn{touch-action:pan-y}
 html,body{height:100%;overflow:hidden;background:#2a1a5e;font-family:DMS,system-ui,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));max-width:460px;background:rgba(22,14,44,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:9px 13px;pointer-events:none}
@@ -129,6 +130,6 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=5"></script>
 </body>
 </html>

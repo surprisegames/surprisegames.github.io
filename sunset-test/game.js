@@ -235,18 +235,32 @@ function profile(pts, depth, bevel, col, y0 = 0) {
   g.translate(0, y0, -depth / 2); g.rotateY(Math.PI / 2); return tint(g, col); // profile drawn with the nose at +x; after turning, the nose points forward (-z)
 }
 function sportsGeo(col) {
-  const body = profile([[2.5, .34], [2.62, .5], [2.35, .64], [1.4, .78], [.75, .9], [-1.25, .98], [-2.2, .96], [-2.5, .82], [-2.5, .34]], 1.86, .14, col);
-  const glass = profile([[.82, .9], [.08, 1.34], [-.8, 1.33], [-1.7, .98]], 1.5, .1, '#7f9fd8');
-  const roof = profile([[.05, 1.33], [-.78, 1.32], [-.9, 1.43], [-.05, 1.45]], 1.2, .06, col);
-  const parts = [body, glass, roof, boxAt(2.06, .2, 4.4, 0, .32, 0, '#1d1a26'), boxAt(1.9, .08, .5, 0, 1.28, 2.2, '#1d1a26'),
-    boxAt(.1, .32, .12, -.7, 1.08, 2.15, '#1d1a26'), boxAt(.1, .32, .12, .7, 1.08, 2.15, '#1d1a26'), boxAt(.5, .04, 3.2, 0, .99, -.2, '#ffffff')];
-  for (const [x, z] of [[-1.03, 1.55], [1.03, 1.55], [-1.03, -1.6], [1.03, -1.6]]) {
-    const w = new THREE.CylinderGeometry(.46, .46, .36, 16); w.rotateZ(Math.PI / 2); w.translate(x, .46, z); parts.push(tint(w, '#151515'));
-    const r = new THREE.CylinderGeometry(.26, .26, .38, 10); r.rotateZ(Math.PI / 2); r.translate(x, .46, z); parts.push(tint(r, '#d9dde8'));
+  // low wedge supercar: long nose, steep windscreen, low roof, wide rear haunches, big wing
+  const dark = '#14121c';
+  const body = profile([[2.65, .3], [2.72, .42], [2.3, .52], [1.2, .7], [.6, .8], [-1.6, .86], [-2.45, .8], [-2.6, .62], [-2.6, .3]], 2.02, .12, col);
+  const glass = profile([[.75, .78], [-.05, 1.14], [-.75, 1.15], [-1.75, .86]], 1.32, .08, '#5f7fbf');
+  const roof = profile([[-.05, 1.14], [-.7, 1.15], [-.74, 1.21], [-.06, 1.2]], 1.0, .05, col);
+  const haunchL = profile([[-.3, .7], [-.6, .98], [-2.3, .96], [-2.6, .7]], .34, .08, col); haunchL.translate(-.86, 0, 0);
+  const haunchR = profile([[-.3, .7], [-.6, .98], [-2.3, .96], [-2.6, .7]], .34, .08, col); haunchR.translate(.86, 0, 0);
+  const intakeL = profile([[.1, .4], [-.25, .72], [-1.0, .72], [-1.0, .4]], .06, .02, dark); intakeL.translate(-1.13, 0, 0);
+  const intakeR = profile([[.1, .4], [-.25, .72], [-1.0, .72], [-1.0, .4]], .06, .02, dark); intakeR.translate(1.13, 0, 0);
+  const parts = [body, glass, roof, haunchL, haunchR, intakeL, intakeR,
+    boxAt(2.1, .16, 5.1, 0, .26, 0, dark),                        // floor / side skirts
+    boxAt(2.0, .26, .14, 0, .42, 2.68, dark),                     // rear diffuser
+    boxAt(2.3, .07, .55, 0, 1.36, 2.3, dark),                     // big rear wing
+    boxAt(.12, .44, .16, -.62, 1.12, 2.28, dark), boxAt(.12, .44, .16, .62, 1.12, 2.28, dark),
+    boxAt(.08, .3, .55, -1.15, 1.3, 2.3, col), boxAt(.08, .3, .55, 1.15, 1.3, 2.3, col),   // wing end plates
+    boxAt(1.5, .06, .3, 0, .33, -2.72, dark)];                    // front splitter
+  for (const [x, z, r, w] of [[-1.06, 1.62, .5, .42], [1.06, 1.62, .5, .42], [-1.04, -1.7, .45, .36], [1.04, -1.7, .45, .36]]) {
+    const t = new THREE.CylinderGeometry(r, r, w, 18); t.rotateZ(Math.PI / 2); t.translate(x, r, z); parts.push(tint(t, '#101010'));
+    const rim = new THREE.CylinderGeometry(r * .5, r * .5, w + .02, 12); rim.rotateZ(Math.PI / 2); rim.translate(x, r, z); parts.push(tint(rim, '#c9ced8'));
   }
   return mergeGeometries(parts.map(ni));
 }
-const sportsLights = mergeGeometries([boxAt(.62, .1, .1, -.58, .64, -2.66, '#fff6c8'), boxAt(.62, .1, .1, .58, .64, -2.66, '#fff6c8'), boxAt(1.7, .12, .08, 0, .84, 2.6, '#ff2a4a')]);
+const sportsLights = mergeGeometries([
+  boxAt(.55, .06, .1, -.62, .56, -2.62, '#fff6c8'), boxAt(.55, .06, .1, .62, .56, -2.62, '#fff6c8'),             // slim headlights
+  ...[-.78, -.48, .48, .78].map(x => { const c = new THREE.CylinderGeometry(.15, .15, .08, 14); c.rotateX(Math.PI / 2); c.translate(x, .7, 2.63); return tint(c, '#ff2a4a'); }).map(ni).map(g => g)
+].map(ni));
 const car = new THREE.Mesh(sportsGeo('#ffcf3f'), carMat); car.castShadow = true; car.add(new THREE.Mesh(sportsLights, lightMat)); scene.add(car);
 const me = makePlayer(); me.visible = false;
 function glowTex(kind) {
@@ -259,7 +273,7 @@ function glowTex(kind) {
 }
 const glowMat = (c, o, kind) => new THREE.MeshBasicMaterial({ color: c, map: glowTex(kind), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 const beamGeo = new THREE.PlaneGeometry(1, 1); beamGeo.rotateX(-Math.PI / 2);
-const headBeam = new THREE.Mesh(beamGeo, glowMat('#fff1c0', 0, 'beam')); headBeam.scale.set(4.6, 1, 13); headBeam.position.set(0, .06, -9); car.add(headBeam);
+const headBeam = new THREE.Mesh(beamGeo, glowMat('#fff1c0', 0, 'beam')); headBeam.scale.set(4.6, 1, 13); headBeam.position.set(0, .06, -9.3); car.add(headBeam);
 const underGlow = new THREE.Mesh(beamGeo, glowMat('#ff2fa8', 0, 'glow')); underGlow.scale.set(5, 1, 7.5); underGlow.position.set(0, .05, 0); car.add(underGlow);
 const carLamp = new THREE.PointLight('#ffe6f4', 0, 14, 1.6); carLamp.position.set(0, 4.5, 1.5); car.add(carLamp);
 function carNight(k) { const n = k === 'night' ? 1 : 0; headBeam.material.opacity = .75 * n; underGlow.material.opacity = 1 * n; carLamp.intensity = k === 'night' ? 40 : k === 'sunset' ? 12 : 0; }
@@ -419,6 +433,9 @@ addEventListener('pointermove', e => {
 const endStick = e => { if (e.pointerId !== inp.id) return; inp.active = false; inp.x = inp.y = 0; stick.hidden = true; knob.style.transform = ''; $('pop').classList.remove('dim'); };
 addEventListener('pointerup', endStick); addEventListener('pointercancel', endStick);
 document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let lastTouchEnd = 0;   // iOS Safari zooms on a quick second tap even with user-scalable=no
+document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouchEnd < 350 && !e.target.closest('.card,.startIn')) e.preventDefault(); lastTouchEnd = n; }, { passive: false });
 
 function toggleCar() {
   if (busy) return;
@@ -453,8 +470,8 @@ function syncButtons() {
 }
 
 // ---------- collisions ----------
-function collide(x, z, r) {
-  let hit = false;
+function collide(x, z, r, car) {
+  let hit = false, nx = 0, nz = 0;
   for (const b of solids) {
     if (x < b.x0 - r || x > b.x1 + r || z < b.z0 - r || z > b.z1 + r) continue;
     const cx = Math.max(b.x0, Math.min(x, b.x1)), cz = Math.max(b.z0, Math.min(z, b.z1));
@@ -463,15 +480,15 @@ function collide(x, z, r) {
       if (d < 1e-4) { // centre inside: push out the shortest way
         const opts = [[b.x0 - r - x, 0], [b.x1 + r - x, 0], [0, b.z0 - r - z], [0, b.z1 + r - z]].sort((p, q) => Math.abs(p[0] + p[1]) - Math.abs(q[0] + q[1]));
         x += opts[0][0]; z += opts[0][1];
-      } else { x = cx + dx / d * r; z = cz + dz / d * r; }
+      } else { x = cx + dx / d * r; z = cz + dz / d * r; nx += dx / d; nz += dz / d; }
       hit = true;
     }
   }
   for (const c of circles) {
-    const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), m = r + c.r;
-    if (d < m && d > 1e-4) { x = c.x + dx / d * m; z = c.z + dz / d * m; hit = true; }
+    const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), m = (car ? 1.2 : r) + c.r;
+    if (d < m && d > 1e-4) { x = c.x + dx / d * m; z = c.z + dz / d * m; hit = true; nx += dx / d; nz += dz / d; }
   }
-  return { x, z, hit };
+  const nl = Math.hypot(nx, nz) || 1; return { x, z, hit, nx: nx / nl, nz: nz / nl };
 }
 
 // ---------- minimap ----------
@@ -515,24 +532,32 @@ function step(dt) {
   if (busy) { ix = iy = 0; }
   if (S.mode === 'car' && ctl === 'buttons') { ix = pad.steer || ix; iy = pad.gas ? -1 : pad.brake ? 1 : iy; }
   if (S.mode === 'car') {
-    S.steer = (S.steer || 0) + (ix - (S.steer || 0)) * Math.min(1, dt * 7); ix = S.steer;
-    const thr = -iy, MAX = M.gm && M.gm.follow ? 0 : 30, REV = 9;
-    if (thr > .05) S.v += (S.v < 0 ? 40 : 14) * thr * dt;
+    S.steer = (S.steer || 0) + (ix - (S.steer || 0)) * Math.min(1, dt * 4.5); ix = S.steer;
+    const thr = -iy, MAX = 21, REV = 7;
+    if (thr > .05) S.v += (S.v < 0 ? 30 : 8.5) * thr * dt;
     else if (thr < -.05) S.v += (S.v > 0 ? -34 : -10) * -thr * dt;
     else S.v -= Math.sign(S.v) * Math.min(Math.abs(S.v), 6 * dt);
     S.v = Math.max(-REV, Math.min(MAX, S.v));
     const grip = Math.min(1, Math.abs(S.v) / 7) * Math.sign(S.v);
-    S.h -= ix * 1.75 * grip * dt * (1 - Math.min(.4, Math.abs(S.v) / 80));
+    S.h -= ix * 1.45 * grip * dt * (1 - Math.min(.45, Math.abs(S.v) / 50));
+    if (Math.abs(ix) > .3 && S.v > 12) S.v -= 5 * Math.abs(ix) * dt;   // ease off a little while turning
     if (Math.abs(ix) < .05 && Math.abs(S.v) > 4) { // road assist: ease the car straight along the street
       const axis = Math.round(S.h / (Math.PI / 2)) * (Math.PI / 2), d = S.h - axis;
       if (Math.abs(d) < .3) S.h -= d * Math.min(1, dt * 2.2);
     }
     let nx = S.x - Math.sin(S.h) * S.v * dt, nz = S.z - Math.cos(S.h) * S.v * dt;
     nx = Math.max(2, Math.min(PROM - 1, nx)); nz = Math.max(-80, Math.min(SIZE + 80, nz));
-    const r = collide(nx, nz, 2.1); if (r.hit) S.v *= .55;
+    const r = collide(nx, nz, 1.9, true);
+    if (r.hit) { // slide along walls: only a head-on hit really slows you down
+      const fx = -Math.sin(S.h), fz = -Math.cos(S.h), head = Math.abs(fx * r.nx + fz * r.nz);
+      S.v *= 1 - .75 * head * Math.min(1, dt * 30);
+      if (head < .7) { const want = Math.atan2(-(fx - r.nx * (fx * r.nx + fz * r.nz)), -(fz - r.nz * (fx * r.nx + fz * r.nz))); let d = want - S.h; d = Math.atan2(Math.sin(d), Math.cos(d)); S.h += d * Math.min(1, dt * 6); }
+    }
     for (const t of traffic) { const dx = r.x - t.m.position.x, dz = r.z - t.m.position.z, d = Math.hypot(dx, dz); if (d < 4 && d > .01) { r.x = t.m.position.x + dx / d * 4; r.z = t.m.position.z + dz / d * 4; S.v *= .5; } }
     S.x = r.x; S.z = r.z;
-    car.position.set(S.x, 0, S.z); car.rotation.y = S.h;
+    const curb = (S.x > SIZE - .5 || ((S.x % CELL) > ROAD && (S.z % CELL) > ROAD)) ? .3 : 0;
+    S.cy = (S.cy || 0) + (curb - (S.cy || 0)) * Math.min(1, dt * 12);
+    car.position.set(S.x, S.cy, S.z); car.rotation.y = S.h;
     car.rotation.z = -ix * Math.min(1, Math.abs(S.v) / 20) * .04;
     if (Math.abs(S.v) < 4 !== (car.userData.slow)) { car.userData.slow = Math.abs(S.v) < 4; syncButtons(); }
   } else {
@@ -608,9 +633,9 @@ function step(dt) {
   // camera
   let tx, tz, ty, lx, lz, ly, h;
   if (S.mode === 'car') {
-    h = S.h; const back = 10.5 + Math.abs(S.v) * .08, up = 4.8 + Math.abs(S.v) * .03;
+    h = S.h; const back = 10.5 + Math.abs(S.v) * .1, up = 5.6 + Math.abs(S.v) * .03;
     tx = S.x + Math.sin(h) * back; tz = S.z + Math.cos(h) * back; ty = up;
-    lx = S.x - Math.sin(h) * 7; lz = S.z - Math.cos(h) * 7; ly = 1.2;
+    lx = S.x - Math.sin(h) * 6; lz = S.z - Math.cos(h) * 6; ly = -.6;
   } else {
     h = S.camYaw; tx = S.px + Math.sin(h) * 6.5; tz = S.pz + Math.cos(h) * 6.5; ty = 3.6 + S.py * .5;
     lx = S.px - Math.sin(h) * 5; lz = S.pz - Math.cos(h) * 5; ly = 1.3 + S.py * .6;
@@ -622,6 +647,7 @@ function step(dt) {
   sun.position.set(ax + 70, 60, az - 90); sun.target.position.set(ax, 0, az);
   fill.position.set(cam.position.x, 30, cam.position.z + 20);
   sky.position.copy(cam.position);
+  if (window.__cam) { cam.position.set(...window.__cam.p); cam.lookAt(...window.__cam.l); }
   drawMap(ax, az, S.mode === 'car' ? S.h : S.ph);
 }
 function loop() {
