@@ -227,8 +227,27 @@ for (let k = 0; k < 18; k++) {
   peds.push({ m, fixed, t: rnd() * SIZE, dir: rnd() < .5 ? 1 : -1, v: 1.2 + rnd() * .8, ph: rnd() * 6 });
 }
 
-// ---------- player ----------
-const car = makeCar('#ffcf3f');
+// ---------- player: our own low sports car ----------
+const ni = g => g.index ? g.toNonIndexed() : g;
+function profile(pts, depth, bevel, col, y0 = 0) {
+  const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 });
+  g.translate(0, y0, -depth / 2); g.rotateY(Math.PI / 2); return tint(g, col); // profile drawn with the nose at +x; after turning, the nose points forward (-z)
+}
+function sportsGeo(col) {
+  const body = profile([[2.5, .34], [2.62, .5], [2.35, .64], [1.4, .78], [.75, .9], [-1.25, .98], [-2.2, .96], [-2.5, .82], [-2.5, .34]], 1.86, .14, col);
+  const glass = profile([[.82, .9], [.08, 1.34], [-.8, 1.33], [-1.7, .98]], 1.5, .1, '#7f9fd8');
+  const roof = profile([[.05, 1.33], [-.78, 1.32], [-.9, 1.43], [-.05, 1.45]], 1.2, .06, col);
+  const parts = [body, glass, roof, boxAt(2.06, .2, 4.4, 0, .32, 0, '#1d1a26'), boxAt(1.9, .08, .5, 0, 1.28, 2.2, '#1d1a26'),
+    boxAt(.1, .32, .12, -.7, 1.08, 2.15, '#1d1a26'), boxAt(.1, .32, .12, .7, 1.08, 2.15, '#1d1a26'), boxAt(.5, .04, 3.2, 0, .99, -.2, '#ffffff')];
+  for (const [x, z] of [[-1.03, 1.55], [1.03, 1.55], [-1.03, -1.6], [1.03, -1.6]]) {
+    const w = new THREE.CylinderGeometry(.46, .46, .36, 16); w.rotateZ(Math.PI / 2); w.translate(x, .46, z); parts.push(tint(w, '#151515'));
+    const r = new THREE.CylinderGeometry(.26, .26, .38, 10); r.rotateZ(Math.PI / 2); r.translate(x, .46, z); parts.push(tint(r, '#d9dde8'));
+  }
+  return mergeGeometries(parts.map(ni));
+}
+const sportsLights = mergeGeometries([boxAt(.62, .1, .1, -.58, .64, -2.66, '#fff6c8'), boxAt(.62, .1, .1, .58, .64, -2.66, '#fff6c8'), boxAt(1.7, .12, .08, 0, .84, 2.6, '#ff2a4a')]);
+const car = new THREE.Mesh(sportsGeo('#ffcf3f'), carMat); car.castShadow = true; car.add(new THREE.Mesh(sportsLights, lightMat)); scene.add(car);
 const me = makePlayer(); me.visible = false;
 function glowTex(kind) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -240,7 +259,7 @@ function glowTex(kind) {
 }
 const glowMat = (c, o, kind) => new THREE.MeshBasicMaterial({ color: c, map: glowTex(kind), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 const beamGeo = new THREE.PlaneGeometry(1, 1); beamGeo.rotateX(-Math.PI / 2);
-const headBeam = new THREE.Mesh(beamGeo, glowMat('#fff1c0', 0, 'beam')); headBeam.scale.set(4.6, 1, 13); headBeam.position.set(0, .06, -8.6); car.add(headBeam);
+const headBeam = new THREE.Mesh(beamGeo, glowMat('#fff1c0', 0, 'beam')); headBeam.scale.set(4.6, 1, 13); headBeam.position.set(0, .06, -9); car.add(headBeam);
 const underGlow = new THREE.Mesh(beamGeo, glowMat('#ff2fa8', 0, 'glow')); underGlow.scale.set(5, 1, 7.5); underGlow.position.set(0, .05, 0); car.add(underGlow);
 const carLamp = new THREE.PointLight('#ffe6f4', 0, 14, 1.6); carLamp.position.set(0, 4.5, 1.5); car.add(carLamp);
 function carNight(k) { const n = k === 'night' ? 1 : 0; headBeam.material.opacity = .75 * n; underGlow.material.opacity = 1 * n; carLamp.intensity = k === 'night' ? 40 : k === 'sunset' ? 12 : 0; }
@@ -249,38 +268,97 @@ const S = { mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0
 
 // ---------- missions ----------
 const MISSIONS = [
+  { kind: 'chase', col: '#e8383f', tag: 'HERO', title: 'Stop the getaway van', text: 'The bank on Palm Street was robbed! Catch the van with the red light and stay close so the police can stop it.', amt: 25 },
+  { kind: 'grandma', col: '#ff7a2f', tag: 'HELP', title: 'Help Grandma Lou across', text: 'Grandma Lou wants to cross the street. Park, get out and walk her across. Cars will wait.', amt: 15 },
   { kind: 'drive', col: '#ff2fa8', tag: 'DELIVERY', title: 'Flowers for Rosa', text: 'Drive to the pink light. Rosa’s café is waiting.', amt: 20 },
-  { kind: 'foot', col: '#1f6fe0', tag: 'ON FOOT', title: 'The beach run', text: 'Get out of the car and run to the blue light on the beach.', amt: 15 },
-  { kind: 'help', col: '#ff7a2f', tag: 'HELP', title: 'Lost puppy', text: 'A puppy ran into the park. Follow the orange light.', amt: 25 },
-  { kind: 'drive', col: '#13a89e', tag: 'DELIVERY', title: 'Ice cream for the pier', text: 'Bring the cooler to the teal light before it melts.', amt: 10 },
+  { kind: 'foot', col: '#1f6fe0', tag: 'RUN', title: 'The beach run', text: 'Get out of the car and run to the blue light on the beach.', amt: 10 },
   { kind: 'night', col: '#7a4fe0', tag: 'NIGHT BONUS', title: 'Neon cruise', text: 'Cruise to the purple light under the neon signs.', amt: 30 }
 ];
 let mi = 0, target = { x: 0, z: 0 }, saved = 0, busy = false;
 const beamMat = new THREE.MeshBasicMaterial({ color: '#ff2fa8', transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false, fog: false });
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 70, 24, 1, true), beamMat); scene.add(beam);
 const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, .2, 8, 32), new THREE.MeshBasicMaterial({ color: '#ff2fa8' })); ring.rotation.x = Math.PI / 2; scene.add(ring);
-function placeMission() {
-  const m = MISSIONS[mi % MISSIONS.length];
-  const px = S.mode === 'car' ? S.x : S.px, pz = S.mode === 'car' ? S.z : S.pz;
+// arrow above you that always points at the goal
+const arrowGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 1); sh.lineTo(.85, -.45); sh.lineTo(0, -.05); sh.lineTo(-.85, -.45); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: .18, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g; })();
+const arrow = new THREE.Group(); const arrowIn = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: '#ff2fa8', toneMapped: false })); arrowIn.rotation.x = .7; arrowIn.scale.setScalar(1.25); arrow.add(arrowIn); scene.add(arrow);
+arrow.material = arrowIn.material;
+// mission actors
+const LINES = []; for (let i = 0; i <= N; i++) LINES.push(i * CELL + ROAD / 2);
+function vanGeo() { return mergeGeometries([boxAt(2.2, 1.7, 5, 0, 1.35, 0, '#3a3a48'), boxAt(2.22, .3, 5.02, 0, 1.2, 0, '#e8383f'), boxAt(2, .5, .1, 0, 1.6, -2.52, '#7f9fd8'),
+  ...[[-1.05, 1.7], [1.05, 1.7], [-1.05, -1.7], [1.05, -1.7]].map(([x, z]) => { const w = new THREE.CylinderGeometry(.46, .46, .4, 12); w.rotateZ(Math.PI / 2); w.translate(x, .46, z); return tint(w, '#151515'); })].map(ni)); }
+const van = new THREE.Mesh(vanGeo(), carMat); van.castShadow = true; van.add(new THREE.Mesh(lightGeo, lightMat)); van.visible = false; scene.add(van);
+function policeGeo() { return mergeGeometries([boxAt(2.1, .8, 4.4, 0, .75, 0, '#ffffff'), boxAt(2.12, .3, 2.2, 0, .8, 0, '#1f3c88'), boxAt(1.84, .56, 1.95, 0, 1.43, .25, '#7f9fd8'), boxAt(1.9, .14, 1.85, 0, 1.76, .25, '#ffffff')].map(ni)); }
+const police = new THREE.Mesh(policeGeo(), carMat); police.visible = false; scene.add(police);
+const sirenR = new THREE.Mesh(new THREE.BoxGeometry(.6, .25, .4), new THREE.MeshBasicMaterial({ color: '#ff2a4a', toneMapped: false })); sirenR.position.set(-.35, 1.95, .25); police.add(sirenR);
+const sirenB = new THREE.Mesh(new THREE.BoxGeometry(.6, .25, .4), new THREE.MeshBasicMaterial({ color: '#2a6aff', toneMapped: false })); sirenB.position.set(.35, 1.95, .25); police.add(sirenB);
+const grandma = new THREE.Mesh(personGeo('#b48ad6', '#f4f4f4'), flat()); grandma.scale.setScalar(.88); grandma.castShadow = true; grandma.visible = false; scene.add(grandma);
+const M = { chase: null, gm: null };
+function lineNear(v) { let b = 0; for (let i = 1; i < LINES.length; i++) if (Math.abs(LINES[i] - v) < Math.abs(LINES[b] - v)) b = i; return b; }
+function setupChase(px, pz) {
   let best = null;
-  for (let tries = 0; tries < 40; tries++) {
-    let x, z;
-    if (m.kind === 'foot') { x = PROM + 10 + rnd() * 20; z = 20 + rnd() * (SIZE - 40); }
-    else if (m.kind === 'help' && parks.length) { const p = pick(parks); x = p.x; z = p.z; }
-    else { x = Math.floor(rnd() * (N + 1)) * CELL + ROAD / 2; z = Math.floor(rnd() * (N + 1)) * CELL + ROAD / 2; }
-    const d = Math.hypot(x - px, z - pz);
-    if (d > 90 && d < 260) { best = { x, z }; break; }
-    if (!best || d > Math.hypot(best.x - px, best.z - pz)) best = { x, z };
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const d = Math.hypot(LINES[i] - px, LINES[j] - pz); if (d > 55 && d < 110 && (!best || rnd() < .3)) best = { i, j }; }
+  if (!best) best = { i: lineNear(px), j: Math.max(0, lineNear(pz) - 2) };
+  const axis = rnd() < .5 ? 'x' : 'z';
+  M.chase = { x: LINES[best.i], z: LINES[best.j], axis, dir: rnd() < .5 ? 1 : -1, v: 15, meter: 0, need: 7, caught: 0 };
+  van.visible = true;
+}
+function chaseStep(c, dt) {
+  if (c.caught) return;
+  const pos = c.axis === 'x' ? 'x' : 'z', before = c[pos], after = before + c.dir * c.v * dt;
+  const hit = LINES.findIndex(L => (before - L) * (after - L) <= 0 && before !== L);
+  if (hit > -1) {
+    c[pos] = LINES[hit];
+    const other = c.axis === 'x' ? 'z' : 'x', oi = lineNear(c[other]);
+    const opts = [];
+    if (hit + c.dir >= 0 && hit + c.dir <= N) opts.push(['keep']);
+    if (oi > 0) opts.push(['turn', -1]); if (oi < N) opts.push(['turn', 1]);
+    const o = opts.length ? opts[Math.floor(rnd() * opts.length)] : ['back'];
+    if (o[0] === 'turn') { c.axis = other; c.dir = o[1]; }
+    else if (o[0] === 'back') c.dir *= -1;
+    else c[pos] = after;
+  } else c[pos] = after;
+  van.position.set(c.x, 0, c.z); van.rotation.y = c.axis === 'z' ? (c.dir > 0 ? Math.PI : 0) : (c.dir > 0 ? -Math.PI / 2 : Math.PI / 2);
+}
+function setupGrandma(px, pz) {
+  let best = null;
+  for (let i = 1; i <= N; i++) for (let j = 0; j < N; j++) {
+    const gx = i * CELL - 1.1, gz = LINES[j] + ROAD / 2 + 14 + rnd() * 10; const d = Math.hypot(gx - px, gz - pz);
+    if (d > 40 && d < 120 && (!best || rnd() < .35)) best = { gx, gz, tx: i * CELL + ROAD + 1.4 };
   }
-  target = best; beam.position.set(target.x, 35, target.z); ring.position.set(target.x, .5, target.z);
-  beamMat.color.set(m.col); ring.material.color.set(m.col);
-  $('pop').style.background = m.col; $('popTag').textContent = `${m.tag} · TODAY`;
-  $('popTitle').textContent = `${m.title} · drop: ${m.amt}`; $('popText').textContent = m.text;
+  if (!best) { const i = Math.min(N, Math.max(1, lineNear(px))); best = { gx: i * CELL - 1.1, gz: LINES[1] + 20, tx: i * CELL + ROAD + 1.4 }; }
+  M.gm = { x: best.gx, z: best.gz, tx: best.tx, tz: best.gz, follow: false };
+  grandma.visible = true; grandma.position.set(best.gx, .3, best.gz); grandma.rotation.y = -Math.PI / 2;
+}
+function clearActors() { M.chase = null; M.gm = null; van.visible = false; police.visible = false; grandma.visible = false; }
+function curM() { return MISSIONS[mi % MISSIONS.length]; }
+function setPop(text, title) { $('popText').textContent = text; if (title) $('popTitle').textContent = title; }
+function placeMission() {
+  clearActors();
+  const m = curM();
+  const px = S.mode === 'car' ? S.x : S.px, pz = S.mode === 'car' ? S.z : S.pz;
+  if (m.kind === 'chase') { setupChase(px, pz); target = { x: M.chase.x, z: M.chase.z }; }
+  else if (m.kind === 'grandma') { setupGrandma(px, pz); target = { x: M.gm.x, z: M.gm.z }; }
+  else {
+    let best = null;
+    for (let tries = 0; tries < 40; tries++) {
+      let x, z;
+      if (m.kind === 'foot') { x = PROM + 10 + rnd() * 20; z = 20 + rnd() * (SIZE - 40); }
+      else { x = LINES[Math.floor(rnd() * (N + 1))]; z = LINES[Math.floor(rnd() * (N + 1))]; }
+      const d = Math.hypot(x - px, z - pz);
+      if (d > 90 && d < 260) { best = { x, z }; break; }
+      if (!best || d > Math.hypot(best.x - px, best.z - pz)) best = { x, z };
+    }
+    target = best;
+  }
+  beamMat.color.set(m.col); ring.material.color.set(m.col); arrow.material.color.set(m.col);
+  ring.visible = m.kind !== 'chase';
+  $('pop').style.background = m.col; $('popTag').textContent = `${m.tag} · TODAY'S DROP: SURPRISE`;
+  setPop(m.text, m.title);
   if (m.kind === 'night') setTod('night');
 }
-function finishMission() {
-  busy = true; const m = MISSIONS[mi % MISSIONS.length];
-  $('doneTag').textContent = m.tag; $('doneTitle').textContent = 'Done!'; $('doneTitle').style.color = m.col;
+function finishMission(line) {
+  busy = true; const m = curM();
+  $('doneTag').textContent = m.tag + ' · ★★☆'; $('doneTitle').textContent = line || 'Done!';
   $('doneText').textContent = `${m.title}: complete. Today's drop:`; $('doneAmt').textContent = m.amt;
   saved = Math.min(600, saved + m.amt); $('savedLbl').textContent = `Saved ${saved} of 600 (test)`; $('barFill').style.width = (saved / 6) + '%';
   $('doneSheet').hidden = false;
@@ -306,19 +384,35 @@ function setTod(k) {
 
 // ---------- input ----------
 const inp = { x: 0, y: 0, active: false, id: null, ox: 0, oy: 0 };
+let ctl = localStorage.getItem('sbt-ctl') || 'buttons';
+const pad = { steer: 0, gas: false, brake: false };
+function holdBtn(el, on, off) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); on(e); el.classList.add('on'); });
+  const end = () => { off(); el.classList.remove('on'); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+}
+holdBtn($('gasBtn'), () => pad.gas = true, () => pad.gas = false);
+holdBtn($('brakeBtn'), () => pad.brake = true, () => pad.brake = false);
+// one steering pad: left half steers left, right half steers right, slide across without lifting
+const sp = $('steerPad');
+function steerFrom(e) { const r = sp.getBoundingClientRect(); pad.steer = e.clientX < r.left + r.width / 2 ? -1 : 1; $('lBtn').classList.toggle('on', pad.steer < 0); $('rBtn').classList.toggle('on', pad.steer > 0); }
+sp.addEventListener('pointerdown', e => { e.preventDefault(); sp.setPointerCapture(e.pointerId); steerFrom(e); });
+sp.addEventListener('pointermove', e => { if (sp.hasPointerCapture(e.pointerId)) steerFrom(e); });
+const steerEnd = () => { pad.steer = 0; $('lBtn').classList.remove('on'); $('rBtn').classList.remove('on'); };
+sp.addEventListener('pointerup', steerEnd); sp.addEventListener('pointercancel', steerEnd); sp.addEventListener('lostpointercapture', steerEnd);
 const keys = {};
 addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyE') toggleCar(); if (e.code === 'Space') jump(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const stick = $('stick'), knob = $('knob');
-function isUi(el) { return el.closest('button,.sheet'); }
+function isUi(el) { return el.closest('button,.sheet,#steerPad'); }
 addEventListener('pointerdown', e => {
-  if (isUi(e.target) || inp.active || e.clientX > innerWidth * .62) return;
+  if (isUi(e.target) || inp.active || e.clientX > innerWidth * .62 || (ctl === 'buttons' && S.mode === 'car')) return;
   inp.active = true; inp.id = e.pointerId; inp.ox = e.clientX; inp.oy = e.clientY;
   stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; stick.hidden = false; $('hintL').hidden = true; $('pop').classList.add('dim');
 });
 addEventListener('pointermove', e => {
   if (!inp.active || e.pointerId !== inp.id) return;
-  let dx = e.clientX - inp.ox, dy = e.clientY - inp.oy; const L = Math.hypot(dx, dy), R = 50;
+  let dx = e.clientX - inp.ox, dy = e.clientY - inp.oy; const L = Math.hypot(dx, dy), R = 60;
   if (L > R) { dx *= R / L; dy *= R / L; }
   inp.x = dx / R; inp.y = dy / R; knob.style.transform = `translate(${dx}px,${dy}px)`;
 });
@@ -351,7 +445,11 @@ function syncButtons() {
   $('actBtn').hidden = S.mode === 'car';
   $('actBtn').textContent = S.run ? 'RUNNING' : 'RUN';
   $('actBtn').classList.toggle('on', S.run);
-  $('hintL').textContent = S.mode === 'car' ? 'Put your thumb anywhere here and slide to drive' : 'Slide to walk. RUN to go faster, double-tap it to jump';
+  const btnCar = S.mode === 'car' && ctl === 'buttons';
+  $('steerPad').hidden = !btnCar; $('gasBtn').hidden = !btnCar; $('brakeBtn').hidden = !btnCar;
+  $('hintL').hidden = btnCar;
+  $('hintL').textContent = S.mode === 'car' ? 'Put your thumb anywhere here and slide to drive' : 'Slide your thumb here to walk. RUN to go faster, double-tap it to jump';
+  document.querySelectorAll('#ctlSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === ctl));
 }
 
 // ---------- collisions ----------
@@ -415,14 +513,20 @@ function step(dt) {
   if (keys.ArrowLeft || keys.KeyA) ix = -1; if (keys.ArrowRight || keys.KeyD) ix = 1;
   if (keys.ArrowUp || keys.KeyW) iy = -1; if (keys.ArrowDown || keys.KeyS) iy = 1;
   if (busy) { ix = iy = 0; }
+  if (S.mode === 'car' && ctl === 'buttons') { ix = pad.steer || ix; iy = pad.gas ? -1 : pad.brake ? 1 : iy; }
   if (S.mode === 'car') {
-    const thr = -iy, MAX = 30, REV = 9;
+    S.steer = (S.steer || 0) + (ix - (S.steer || 0)) * Math.min(1, dt * 7); ix = S.steer;
+    const thr = -iy, MAX = M.gm && M.gm.follow ? 0 : 30, REV = 9;
     if (thr > .05) S.v += (S.v < 0 ? 40 : 14) * thr * dt;
     else if (thr < -.05) S.v += (S.v > 0 ? -34 : -10) * -thr * dt;
     else S.v -= Math.sign(S.v) * Math.min(Math.abs(S.v), 6 * dt);
     S.v = Math.max(-REV, Math.min(MAX, S.v));
     const grip = Math.min(1, Math.abs(S.v) / 7) * Math.sign(S.v);
-    S.h -= ix * 1.9 * grip * dt * (1 - Math.min(.35, Math.abs(S.v) / 90));
+    S.h -= ix * 1.75 * grip * dt * (1 - Math.min(.4, Math.abs(S.v) / 80));
+    if (Math.abs(ix) < .05 && Math.abs(S.v) > 4) { // road assist: ease the car straight along the street
+      const axis = Math.round(S.h / (Math.PI / 2)) * (Math.PI / 2), d = S.h - axis;
+      if (Math.abs(d) < .3) S.h -= d * Math.min(1, dt * 2.2);
+    }
     let nx = S.x - Math.sin(S.h) * S.v * dt, nz = S.z - Math.cos(S.h) * S.v * dt;
     nx = Math.max(2, Math.min(PROM - 1, nx)); nz = Math.max(-80, Math.min(SIZE + 80, nz));
     const r = collide(nx, nz, 2.1); if (r.hit) S.v *= .55;
@@ -432,7 +536,7 @@ function step(dt) {
     car.rotation.z = -ix * Math.min(1, Math.abs(S.v) / 20) * .04;
     if (Math.abs(S.v) < 4 !== (car.userData.slow)) { car.userData.slow = Math.abs(S.v) < 4; syncButtons(); }
   } else {
-    const spd = S.run ? 10 : 5;
+    const spd = M.gm && M.gm.follow ? 3.2 : (S.run ? 10 : 5);
     const fx = -Math.sin(S.camYaw), fz = -Math.cos(S.camYaw), rx = Math.cos(S.camYaw), rz = -Math.sin(S.camYaw);
     let mx = fx * -iy + rx * ix, mz = fz * -iy + rz * ix; const ml = Math.hypot(mx, mz);
     if (ml > .08) {
@@ -453,6 +557,7 @@ function step(dt) {
   }
   // traffic & pedestrians
   for (const t of traffic) {
+    if (M.gm && M.gm.follow && Math.hypot(t.m.position.x - grandma.position.x, t.m.position.z - grandma.position.z) < 26) continue;
     t.t += t.v * t.dir * dt; if (t.t > SIZE + 60) t.t = -60; if (t.t < -60) t.t = SIZE + 60;
     if (t.axis === 'z') { t.m.position.set(t.fixed, 0, t.t); t.m.rotation.y = t.dir > 0 ? Math.PI : 0; }
     else { t.m.position.set(t.t, 0, t.fixed); t.m.rotation.y = t.dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
@@ -463,11 +568,42 @@ function step(dt) {
   }
   // mission check
   const ax = S.mode === 'car' ? S.x : S.px, az = S.mode === 'car' ? S.z : S.pz;
-  const m = MISSIONS[mi % MISSIONS.length];
-  if (!busy && Math.hypot(ax - target.x, az - target.z) < (S.mode === 'car' ? 6 : 4)) {
+  const m = curM();
+  if (!busy && M.chase) {
+    const c = M.chase; chaseStep(c, dt); target = { x: c.x, z: c.z };
+    const d = Math.hypot(ax - c.x, az - c.z);
+    if (S.mode === 'car' && d < 4.2) { const dx = S.x - c.x, dz = S.z - c.z, L = Math.hypot(dx, dz) || 1; S.x = c.x + dx / L * 4.2; S.z = c.z + dz / L * 4.2; S.v *= .6; }
+    if (!c.caught) {
+      if (d < 16) c.meter = Math.min(c.need, c.meter + dt); else c.meter = Math.max(0, c.meter - dt * .4);
+      const pct = Math.round(100 * c.meter / c.need), bars = Math.round(pct / 10);
+      setPop(d < 16 ? `Great, stay close! Police are on the way: ${'▮'.repeat(bars)}${'▯'.repeat(10 - bars)} ${pct}%` : `Catch up with the van (red light). ${Math.round(d)} m away. Police: ${pct}%`);
+      if (c.meter >= c.need) { c.caught = total; c.v = 0; police.visible = true; police.position.set(c.x + (c.axis === 'x' ? -9 * c.dir : 3), 0, c.z + (c.axis === 'z' ? -9 * c.dir : 3)); police.rotation.y = van.rotation.y; setPop('Got them! The police are here.'); }
+    } else if (total - c.caught > 1.8) finishMission('Caught! You\'re a hero.');
+    if (police.visible) { const f = Math.sin(total * 18) > 0; sirenR.visible = f; sirenB.visible = !f; }
+  } else if (!busy && M.gm) {
+    const g = M.gm;
+    if (!g.follow) {
+      const d = Math.hypot(ax - g.x, az - g.z);
+      if (S.mode === 'car' && d < 14) setPop('Park here and tap GET OUT to help her.');
+      if (S.mode === 'foot' && d < 2.6) { g.follow = true; target = { x: g.tx, z: g.tz }; ring.position.set(g.tx, .5, g.tz); setPop('Walk her slowly to the orange ring on the other side. Cars are waiting.'); }
+    } else {
+      const bx = S.px - Math.sin(S.ph) * 1.3, bz = S.pz - Math.cos(S.ph) * 1.3;
+      const dx = bx - g.x, dz = bz - g.z, L = Math.hypot(dx, dz);
+      if (L > .2) { const st = Math.min(L, 3.4 * dt); g.x += dx / L * st; g.z += dz / L * st; grandma.rotation.y = Math.atan2(-dx, -dz); }
+      grandma.position.set(g.x, ((g.x % CELL) > ROAD || g.x > SIZE ? .3 : 0) + Math.abs(Math.sin(total * 5)) * .04, g.z);
+      if (Math.hypot(g.x - g.tx, g.z - g.tz) < 2.6) finishMission('Thank you, dear!');
+    }
+  } else if (!busy && Math.hypot(ax - target.x, az - target.z) < (S.mode === 'car' ? 6 : 4)) {
     if (m.kind === 'foot' && S.mode === 'car') { $('popText').textContent = 'Nearly! This one is on foot: tap GET OUT and run.'; }
     else finishMission();
   }
+  if (!M.chase || !police.visible) { beam.visible = true; beam.position.set(target.x, 35, target.z); }
+  if (!M.gm || M.gm.follow) ring.position.set(target.x, .5, target.z);
+  // floating arrow
+  const tdx = target.x - ax, tdz = target.z - az, tdist = Math.hypot(tdx, tdz);
+  arrow.visible = tdist > 12 && !busy;
+  arrow.position.set(ax, (S.mode === 'car' ? 3.6 : 3.3) + Math.sin(total * 4) * .12, az);
+  arrow.rotation.y = Math.atan2(-tdx, -tdz);
   ring.rotation.z += dt; ring.scale.setScalar(1 + Math.sin(total * 3) * .08);
   // camera
   let tx, tz, ty, lx, lz, ly, h;
@@ -506,8 +642,9 @@ $('closeMenu').onclick = () => { $('menuSheet').hidden = true; };
 $('todSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; tod = v; localStorage.setItem('sbt-tod', v); setTod(v); };
 $('qSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; quality = v; localStorage.setItem('sbt-q', v); if (v === 'auto') autoLevel = 2; markQ(); applyQuality(); };
 function markQ() { document.querySelectorAll('#qSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === quality)); }
-$('respawnBtn').onclick = () => { Object.assign(S, { mode: 'car', x: START.x, z: START.z, h: 0, v: 0 }); me.visible = false; syncButtons(); $('menuSheet').hidden = true; };
-$('goBtn').onclick = () => { $('startSheet').hidden = true; started = true; clock.getDelta(); };
+$('ctlSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; ctl = v; localStorage.setItem('sbt-ctl', v); syncButtons(); };
+$('respawnBtn').onclick = () => { Object.assign(S, { mode: 'car', x: START.x, z: START.z, h: 0, v: 0 }); me.visible = false; syncButtons(); $('menuSheet').hidden = true; placeMission(); };
+$('goBtn').onclick = () => { $('startSheet').hidden = true; document.body.classList.remove('starting'); started = true; clock.getDelta(); };
 
 // ---------- go ----------
 markQ(); setTod(tod); applyQuality(); syncButtons(); placeMission();

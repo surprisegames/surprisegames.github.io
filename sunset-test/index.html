@@ -50,9 +50,38 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
  .pop b{font-size:18px}.hintL{max-width:24%}
 }
 .lbl{font-size:13px;font-weight:800;letter-spacing:.08em;color:#8a8597;margin-top:8px}
+
+/* A look: dark glass, pink buttons, gold numbers */
+.card{background:rgba(22,14,44,.94);color:#fff;border:1px solid #ffffff22}
+.card h1,.card h2{color:#ffcf3f}.card .k,.lbl{color:#b9a9e6!important}.card p{color:#e9e4f7}
+.seg button{background:transparent;color:#fff;border-color:#ffffff40}.seg button.on{border-color:#ff2fa8;background:#ff2fa833}
+#doneAmt{color:#ffcf3f!important}
+.sheet.start{background:linear-gradient(180deg,rgba(20,12,40,.35),rgba(20,12,40,.85));align-items:stretch;padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+.startIn{display:flex;flex-direction:column;max-width:440px;margin:0 auto;width:100%;overflow:auto}
+.brandS{font-size:12px;letter-spacing:.2em;text-align:center;opacity:.9;margin-bottom:12px}
+.logo{background:linear-gradient(160deg,#ffb36b,#ff6f91 55%,#7b4fd6);border-radius:22px;padding:18px 20px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.logo b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(44px,14vw,60px);line-height:.92;color:#ffe08a;text-shadow:0 0 18px rgba(255,47,168,.75),3px 3px 0 #2a1240}
+.logo i{display:block;font-style:normal;font-family:Anton,Impact,sans-serif;font-size:22px;color:#ffe08a;letter-spacing:.12em;margin-top:6px;text-shadow:2px 2px 0 #2a1240}
+.tagS{align-self:center;background:rgba(22,14,44,.8);border-radius:999px;padding:8px 16px;font-size:16px;margin-top:14px}
+.glass{margin-top:auto;background:rgba(22,14,44,.9);border-radius:18px;padding:18px;margin-top:24px}
+.glass .k{font-size:12px;letter-spacing:.16em;color:#b9a9e6}.glass ul{margin:8px 0 0 18px;font-size:16px;line-height:1.45}.glass li{margin:4px 0}
+.glass .small{font-size:14px;color:#b9a9e6;margin-top:8px}
+#carBtn{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(228px + env(safe-area-inset-top));min-width:92px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(22,14,44,.8);color:#fff;font:400 16px Anton,Impact,sans-serif;letter-spacing:.04em}
+.steer{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:8px;touch-action:none}
+.steer button{width:min(76px,19vw);height:80px;border-radius:22px;border:2px solid #ffffff55;background:rgba(22,14,44,.72);color:#fff;font-size:30px;pointer-events:none}
+.steer button.on{background:#ff2fa8;border-color:#ff2fa8}
+.steer[hidden],.ctl button[hidden]{display:none}
+.ctl{gap:8px!important;right:calc(12px + env(safe-area-inset-right))!important}
+body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps,body.starting .pop,body.starting .ctl,body.starting .steer,body.starting #carBtn,body.starting .hintL{visibility:hidden}
+#gasBtn{width:min(86px,21vw);height:108px;border-radius:24px;background:#ff2fa8;color:#fff;font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em}
+#brakeBtn{width:min(68px,17vw);height:72px;border-radius:20px;background:rgba(22,14,44,.72);color:#fff;border:2px solid #ffffff55;font:400 16px Anton,Impact,sans-serif}
+#gasBtn.on{background:#ffcf3f;color:#22183a}#brakeBtn.on{background:#fff;color:#22183a}
+#actBtn{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.9);color:#22183a;font:800 13px DMS,sans-serif}
+.pop{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:560px){#carBtn{top:calc(110px + env(safe-area-inset-top))}.steer button{width:72px;height:72px}#gasBtn{height:90px;width:80px}}
 </style>
 </head>
-<body>
+<body class="starting">
 <canvas id="gl"></canvas>
 <div class="hud"><div class="r"><span>SURPRISEGAMES</span><span>TEST DRIVE</span></div><div class="g">Dream trip · 600</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Saved 0 of 600</div></div>
 <canvas id="mapc" width="184" height="184"></canvas>
@@ -61,22 +90,28 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
 <div class="hintL" id="hintL">Put your thumb anywhere here and slide to drive</div>
 <div class="stick" id="stick" hidden><i id="knob"></i></div>
-<div class="ctl"><button id="actBtn">RUN</button><button id="carBtn">GET OUT</button></div>
+<button id="carBtn">GET OUT</button>
+<div class="steer" id="steerPad"><button id="lBtn" tabindex="-1" aria-label="Steer left">◀</button><button id="rBtn" tabindex="-1" aria-label="Steer right">▶</button></div>
+<div class="ctl"><button id="actBtn">RUN</button><button id="brakeBtn">BRAKE</button><button id="gasBtn">GAS</button></div>
 
-<div class="sheet" id="startSheet"><div class="card">
-  <p class="k">SURPRISEGAMES · TEST BUILD</p>
-  <h1>Sunset Bay</h1>
-  <p style="font-weight:700;margin-top:4px">Savings Run · test drive</p>
-  <p>This is only a test of how the 3D city feels on your phone. Drive, get out and run, follow the coloured light.</p>
-  <ul><li><b>Left thumb:</b> slide up to go, down to brake, left/right to steer.</li><li><b>Get out / Get in</b> to swap car and running.</li><li>On a computer: arrow keys or WASD, E to get out, Shift to run.</li></ul>
-  <p style="font-size:14px;color:#5b5868">No money is tracked in this test.</p>
-  <button class="big" id="goBtn">Start driving</button>
+<div class="sheet start" id="startSheet"><div class="startIn">
+  <p class="brandS">SURPRISEGAMES · TEST BUILD</p>
+  <div class="logo"><b>SUNSET BAY</b><i>SAVINGS RUN</i></div>
+  <p class="tagS">Save for your dream. One mission a day.</p>
+  <div class="glass">
+    <p class="k">TEST DRIVE</p>
+    <ul><li><b>Driving:</b> ◀ ▶ on the left to steer, GAS and BRAKE on the right.</li><li><b>On foot:</b> GET OUT, then slide your thumb on the left to walk. RUN to go faster.</li><li>Follow the arrow above you. Today: stop a getaway van and help Grandma Lou across the street.</li></ul>
+    <p class="small">No money is tracked in this test.</p>
+    <button class="big" id="goBtn">Start driving</button>
+  </div>
 </div></div>
 
 <div class="sheet" id="menuSheet" hidden><div class="card">
   <h2>Test menu</h2>
   <p class="lbl">TIME OF DAY</p>
   <div class="seg" id="todSeg"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div>
+  <p class="lbl">CONTROLS</p>
+  <div class="seg" id="ctlSeg"><button data-v="buttons">Buttons</button><button data-v="stick">Joystick</button></div>
   <p class="lbl">QUALITY</p>
   <div class="seg" id="qSeg"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Low</button></div>
   <p id="qInfo" style="font-size:14px;color:#5b5868"></p>
@@ -94,6 +129,6 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script type="module" src="game.js?v=1"></script>
+<script type="module" src="game.js?v=3"></script>
 </body>
 </html>
