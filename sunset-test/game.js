@@ -533,7 +533,7 @@ function step(dt) {
   if (S.mode === 'car' && ctl === 'buttons') { ix = pad.steer || ix; iy = pad.gas ? -1 : pad.brake ? 1 : iy; }
   if (S.mode === 'car') {
     S.steer = (S.steer || 0) + (ix - (S.steer || 0)) * Math.min(1, dt * 4.5); ix = S.steer;
-    const thr = -iy, MAX = 21, REV = 7;
+    const thr = -iy, MAX = 21, REV = 0;
     if (thr > .05) S.v += (S.v < 0 ? 30 : 8.5) * thr * dt;
     else if (thr < -.05) S.v += (S.v > 0 ? -34 : -10) * -thr * dt;
     else S.v -= Math.sign(S.v) * Math.min(Math.abs(S.v), 6 * dt);
@@ -546,18 +546,31 @@ function step(dt) {
       if (Math.abs(d) < .3) S.h -= d * Math.min(1, dt * 2.2);
     }
     let nx = S.x - Math.sin(S.h) * S.v * dt, nz = S.z - Math.cos(S.h) * S.v * dt;
+    const ex = nx < 2 ? 1 : nx > PROM - 1 ? -1 : 0, ez = nz < -80 ? 1 : nz > SIZE + 80 ? -1 : 0; // town edge counts as a wall
     nx = Math.max(2, Math.min(PROM - 1, nx)); nz = Math.max(-80, Math.min(SIZE + 80, nz));
     const r = collide(nx, nz, 1.9, true);
-    if (r.hit) { // slide along walls: only a head-on hit really slows you down
-      const fx = -Math.sin(S.h), fz = -Math.cos(S.h), head = Math.abs(fx * r.nx + fz * r.nz);
-      S.v *= 1 - .75 * head * Math.min(1, dt * 30);
-      if (head < .7) { const want = Math.atan2(-(fx - r.nx * (fx * r.nx + fz * r.nz)), -(fz - r.nz * (fx * r.nx + fz * r.nz))); let d = want - S.h; d = Math.atan2(Math.sin(d), Math.cos(d)); S.h += d * Math.min(1, dt * 6); }
+    if (ex || ez) { const ax = (r.hit ? r.nx : 0) + ex, az = (r.hit ? r.nz : 0) + ez, al = Math.hypot(ax, az) || 1; r.hit = true; r.nx = ax / al; r.nz = az / al; }
+    if (r.hit && (S.bounceT || 0) <= 0) { // bounce off walls and keep driving where the wheels point, never get stuck
+      const fx = -Math.sin(S.h), fz = -Math.cos(S.h), dot = fx * r.nx + fz * r.nz;
+      if (dot < -.05 && S.v > 0) {
+        const st = S.steer || 0, wx = -Math.sin(S.h - st * .8), wz = -Math.cos(S.h - st * .8);
+        const t1x = -r.nz, t1z = r.nx;                                   // the two ways along the wall
+        const pick = (t1x * wx + t1z * wz) + (Math.abs(st) < .1 ? (t1x * fx + t1z * fz) * .5 : 0);
+        const tx = pick >= 0 ? t1x : -t1x, tz = pick >= 0 ? t1z : -t1z;
+        const dx = tx * .9 + r.nx * .45, dz = tz * .9 + r.nz * .45;      // along the wall, angled away from it
+        S.bounceH = Math.atan2(-dx, -dz); S.bounceT = .35;
+        S.v = Math.max(S.v * (dot < -.7 ? .6 : .85), 7);
+        r.x += r.nx * .7; r.z += r.nz * .7;
+        S.hop = .25;
+      }
     }
+    if ((S.bounceT || 0) > 0) { S.bounceT -= dt; let d = S.bounceH - S.h; d = Math.atan2(Math.sin(d), Math.cos(d)); S.h += d * Math.min(1, dt * 14); }
     for (const t of traffic) { const dx = r.x - t.m.position.x, dz = r.z - t.m.position.z, d = Math.hypot(dx, dz); if (d < 4 && d > .01) { r.x = t.m.position.x + dx / d * 4; r.z = t.m.position.z + dz / d * 4; S.v *= .5; } }
     S.x = r.x; S.z = r.z;
     const curb = (S.x > SIZE - .5 || ((S.x % CELL) > ROAD && (S.z % CELL) > ROAD)) ? .3 : 0;
     S.cy = (S.cy || 0) + (curb - (S.cy || 0)) * Math.min(1, dt * 12);
-    car.position.set(S.x, S.cy, S.z); car.rotation.y = S.h;
+    S.hop = Math.max(0, (S.hop || 0) - dt); 
+    car.position.set(S.x, S.cy + Math.sin(S.hop / .25 * Math.PI) * .25, S.z); car.rotation.y = S.h;
     car.rotation.z = -ix * Math.min(1, Math.abs(S.v) / 20) * .04;
     if (Math.abs(S.v) < 4 !== (car.userData.slow)) { car.userData.slow = Math.abs(S.v) < 4; syncButtons(); }
   } else {
