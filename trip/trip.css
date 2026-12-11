@@ -147,3 +147,17 @@ input[type=text]:focus{outline:none;border-color:#0f7a5c}
 html,body{overscroll-behavior-y:none;touch-action:manipulation}
 button,a,.bs,.srow,.kids button,input{touch-action:manipulation}
 .mt{margin-top:16px}
+/* v2: levels, suspect grids, results */
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lv{background:#fff;border:2px solid #e3ebe8;border-radius:12px;padding:10px 8px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#12343b}
+.lv b{font:800 17px Bitter,serif}.lv small{font-size:14px;color:#4b6168}
+.lv.on{border:3px solid #0f7a5c;background:#e8f5ef}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2.five{grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2 .bs svg{width:100%;height:auto;max-width:150px;border-radius:10px}
+.grid2.five .bs b{font-size:16px}
+.pic svg{width:190px;max-width:70%;height:auto;border-radius:14px}
+.srow2{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e3ebe8;font-size:17px}
+.srow2:last-child{border-bottom:0}
+.kids button.on{background:#0f7a5c;color:#fff;border-color:#0f7a5c}
+@media (max-width:350px){.grid2.five{grid-template-columns:1fr 1fr}}

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="trip.css?v=12110815">
+<link rel="stylesheet" href="trip.css?v=12110900">
 </head>
 <body>
 <main>
@@ -18,7 +18,7 @@
   <section id="welcome" class="view" hidden>
     <div class="hdr"><h1>Are We Nearly There?</h1><p>A detective game for the car</p></div>
     <div class="ill" id="illWelcome" aria-hidden="true"></div>
-    <p class="lead">Solve a mystery on the way. Every stop, somebody spots something out of the window and the phone gives you a clue. When you arrive, everyone votes: who did it?</p>
+    <p class="lead">A new little mystery on every part of the drive. Meet the suspects, play road games, spot things out of the window to find the clues, and solve the case at the next stop.</p>
     <div id="resumeBox"></div>
     <button class="main wide" id="newBtn">Plan a trip</button>
     <button class="ghost wide" id="bingoBtn">🚗 Road trip bingo (bonus)</button>
@@ -32,21 +32,16 @@
     <p class="lbl">How long is the drive?</p>
     <div class="stepper"><button id="minMinus" aria-label="Shorter">−</button><b id="minOut">2 h</b><button id="minPlus" aria-label="Longer">+</button></div>
     <p class="hint" id="minHint"></p>
+    <p class="lbl">How tricky?</p>
+    <div class="levels" id="levels"></div>
+    <p class="hint" id="levelHint"></p>
     <p class="lbl">Who is in the car?</p>
     <div class="chips" id="players"></div>
     <div class="row"><input type="text" id="nameIn" maxlength="12" placeholder="Add a name" autocomplete="off"><button class="ghost" id="addBtn" style="flex:0 0 auto">Add</button></div>
     <p class="hint">Up to 6 detectives. The driver can play too, by listening.</p>
     <p class="hint" id="setupErr" role="alert" hidden style="color:var(--red)"></p>
-    <button class="main wide mt" id="toCaseBtn">Pick a case</button>
+    <button class="main wide mt" id="toKitBtn">Next</button>
     <button class="link" id="back1">Back</button>
-  </section>
-
-  <section id="pick" class="view" hidden>
-    <h1>Pick a case</h1>
-    <p class="hint">12 mysteries. Solved ones get a ✔, so next trip you can pick a new one.</p>
-    <button class="ghost wide" id="surpriseBtn">🎲 Surprise me</button>
-    <div class="cases" id="caseList"></div>
-    <button class="link" id="back2">Back</button>
   </section>
 
   <section id="kit" class="view" hidden>
@@ -55,91 +50,46 @@
     <div class="ill" id="illKit" aria-hidden="true"></div>
     <div class="card"><h3>What you need</h3><ul class="kit" id="kitList"></ul></div>
     <label class="card" style="display:flex;gap:12px;align-items:center;font-size:17px"><input type="checkbox" id="paperChk" checked style="width:26px;height:26px"> We have paper and pencils in the car</label>
-    <button class="main wide mt" id="kitGo">Ready</button>
+    <button class="main wide mt" id="goBtn">Start the trip!</button>
     <button class="link" id="back4">Back</button>
-  </section>
-
-  <section id="brief" class="view" hidden>
-    <div class="hdr" id="briefHdr"></div>
-    <p class="cue">📣 Read this out loud</p>
-    <div class="say" id="briefText"></div>
-    <button class="speak" id="briefSpeak">🔊 Read it for me</button>
-    <div class="say gold" style="font-size:21px">Detectives, look <u>very</u> closely at the 8 suspects: their hats, their pets and what they're holding. The clues will test you!</div>
-    <p class="cue" id="briefWhere"></p>
-    <div class="row" style="align-items:center"><div class="study" id="studyT">2:00</div><button class="ghost" id="moreTime" style="flex:0 0 auto">+1 min</button></div>
-    <div class="rows" id="briefRows"></div>
-    <p class="hint" id="briefPlan"></p>
-    <button class="main wide" id="goBtn">We've looked closely: start the trip!</button>
-    <button class="link" id="back3">Back</button>
   </section>
 
   <section id="road" class="view" hidden>
     <div class="hdr"><h2 id="roadTitle"></h2><p id="roadSub"></p></div>
-    <button class="main wide" id="noteBtn">🔍 Detective notebook</button>
     <div id="missionCard"></div>
+    <div class="box" id="caseBox"></div>
     <div class="ill" id="roadIll" aria-hidden="true"></div>
     <div class="route" id="route"></div>
-    <div class="box"><h3 id="roadCase"></h3><p class="hint" id="roadCount"></p></div>
     <div class="box center" id="nextBox"><p class="hint" id="nextLbl">Next stop in</p><div class="big" id="nextIn"></div></div>
     <button class="ghost wide" id="trafficBtn">🚦 Traffic jam: add 10 min</button>
     <div class="row"><button class="ghost" id="pauseBtn">☕ Pause</button><button class="ghost" id="nearBtn">We're nearly there!</button></div>
   </section>
 
-  <section id="spot" class="view" hidden>
-    <div class="hdr"><h2 id="spotTitle"></h2><p id="spotSub"></p></div>
-    <div class="clue big" id="spotTask"></div>
-    <p class="hint center">Who saw it first? Tap their name.</p>
-    <div class="chips" id="spotChips" style="justify-content:center"></div>
-    <button class="ghost wide" id="newTaskBtn">Nothing like that here: new task</button>
-    <button class="main wide mt" id="openClueBtn" disabled>Open the clue</button>
-    <button class="link" id="skipSpotBtn">Nobody spotted it: open the clue anyway</button>
-  </section>
-
-  <section id="clue" class="view" hidden>
-    <p class="lbl" id="clueLbl"></p>
-    <div class="clue" id="clueText"></div>
-        <div class="grid" id="clueGrid"></div>
-    <button class="ghost wide" id="hintBtn">Hint: who does this clue rule out?</button>
-    <button class="main wide mt" id="backRoadBtn">Back on the road</button>
-  </section>
-
-  <section id="fun" class="view" hidden>
-    <div class="hdr blue"><h2>🎵 Car challenge!</h2><p id="funSub">No clue at this stop, just fun</p></div>
-    <div class="clue big blue" id="funTask"></div>
-    <button class="ghost wide" id="funNewBtn">Another challenge</button>
-    <button class="main wide mt" id="funDoneBtn">Done! Back on the road</button>
-  </section>
-
   <section id="mission" class="view" hidden>
     <div class="timer"><span aria-hidden="true">⏱</span><div class="bar"><i id="mBar"></i></div><span id="mLeft"></span></div>
     <div id="mBody" style="display:flex;flex-direction:column;gap:12px"></div>
-    <div class="row"><button class="link" id="mNotes">🔍 Notebook</button><button class="link" id="mRoad">Back to the map</button></div>
+    <div class="row"><button class="link" id="mNotes">🔍 Suspects</button><button class="link" id="mRoad">Back to the map</button></div>
   </section>
 
   <section id="notes" class="view" hidden>
-    <h1>Detective notebook</h1>
-    <p class="hint" id="notesCount"></p>
+    <div class="hdr"><h2 id="notesTitle"></h2><p id="notesCount"></p></div>
+    <button class="main wide" id="notesBack">Back</button>
     <ol class="found" id="notesClues"></ol>
-    <div class="grid" id="notesGrid"></div>
-    <p class="hint">Key: 🥐 bakery · 🚉 station · 📚 library · 🌳 park · 🍎 apple · 🍪 biscuit · 🥪 sandwich · ✖ no snack</p>
-    <button class="main wide mt" id="notesBack">Back on the road</button>
+    <p class="hint">Tap a suspect to cross them out or bring them back.</p>
+    <div class="grid2" id="notesGrid"></div>
   </section>
 
-  <section id="vote" class="view" hidden>
-    <div class="hdr"><h2>🏁 We're here!</h2><p id="voteSub">Time to vote</p></div>
-    <div id="voteWho"></div>
-    <div class="grid" id="voteGrid"></div>
-    <div class="chips" id="voteChips"></div>
-    <button class="main wide mt" id="voteNext" disabled>Next</button>
+  <section id="solve" class="view" hidden>
+    <div class="hdr gold"><h2 id="solveTitle"></h2><p id="solveSub"></p></div>
+    <div id="solveBody" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
 
   <section id="solved" class="view" hidden>
-    <div class="hdr center"><h1 id="solvedTitle"></h1></div>
-    <div class="portrait" id="solvedPic"></div>
+    <div class="hdr center"><h1 id="solvedTitle">Trip complete!</h1></div>
     <div class="ill" id="illSolved" aria-hidden="true"></div>
-    <div class="box" id="solvedStory"></div>
-    <div class="box center"><p class="hint">Lead detective</p><div class="star" id="solvedLead"></div><p class="hint" id="solvedWho"></p></div>
-    <button class="main wide mt" id="againBtn">New case for the drive home</button>
+    <div class="box center"><p class="hint">Detective of the trip</p><div class="star" id="solvedLead"></div><p class="hint" id="solvedWho"></p></div>
+    <div class="box" id="solvedTable"></div>
+    <button class="main wide mt" id="againBtn">New trip for the drive home</button>
     <button class="link" id="homeBtn">Home</button>
   </section>
 </main>
@@ -147,17 +97,14 @@
 <div class="sheet" id="howSheet" hidden><div class="in">
   <h2>How to play</h2>
   <ol>
-    <li><b>One grown-up hosts</b> from the front seat and reads the phone out loud. Nothing to print: pass the phone to the back seat when the kids need to look. Pencils and paper are handy for notes and drawing missions. Turn on “Read aloud” in the Menu and the phone reads for you.</li>
-    <li><b>Plan the trip:</b> how long the drive is and who is in the car. The phone splits the drive into stops, about every 15 to 20 minutes.</li>
-    <li><b>Pick a case</b> and let the kids look very closely at the 8 suspects for a minute.</li>
-    <li><b>Between stops</b> the phone gives road missions to read out: detective riddles, a window race, a drawing mission, a car challenge, or guess &amp; count. Stars for whoever is first.</li>
-    <li><b>At a clue stop</b> the phone asks you to spot something out of the window. Whoever sees it first gets a star. Then open the clue.</li>
-    <li><b>Cross out</b> every suspect the clue rules out. Stuck? Tap the hint.</li>
-    <li><b>Car challenge stops</b> are just for fun, no clue.</li>
-    <li><b>When you arrive</b>, everyone votes on who did it. The phone tells the end of the story. Most stars = lead detective.</li>
+    <li><b>One grown-up hosts</b> from the front seat and reads the phone out loud. Pass the phone to the back seat when the kids need to look. Turn on “Read aloud” in the Menu and the phone reads for you.</li>
+    <li><b>Plan the trip:</b> how long the drive is, how tricky, and who is in the car. The phone splits the drive into parts of about 15 minutes. Each part has its own case.</li>
+    <li><b>New case:</b> the kids meet the suspects (3 easy, 4 medium, 5 hard) and look very closely.</li>
+    <li><b>Road games</b> fill the time: window races, riddles, drawing, guess &amp; count. Stars for whoever is first.</li>
+    <li><b>Clue hunts:</b> spot something out of the window and the phone opens the next clue. Cross out who it rules out.</li>
+    <li><b>At the stop</b> everyone points at the thief on 3. Reveal, and stars for everyone who got it right. Then a new case starts.</li>
   </ol>
-  <p><b>Stuck in traffic?</b> Tap “Traffic jam” and the stops move later. <b>Stopped for a break?</b> Tap Pause. <b>Arriving early?</b> Tap “We're nearly there” and the clues still to come open one after another.</p>
-  <p>The last clue always settles it, so the mystery lasts until you get there.</p>
+  <p><b>Long drive?</b> Choose “Easy to hard” and the cases get trickier as you go. <b>Traffic?</b> Tap “Traffic jam”. <b>Break?</b> Tap Pause. <b>Arriving early?</b> Tap “We're nearly there” and solve the case on the go.</p>
   <button class="main wide" id="howClose">Got it</button>
 </div></div>
 
@@ -171,19 +118,17 @@
   <button class="ghost wide" id="voiceBtn">🔊 Read aloud: off</button>
   <p></p>
   <button class="ghost wide" id="endTripBtn">End this trip and go home</button>
-  <p></p>
-  <button class="ghost wide" id="resetSolvedBtn">Clear the ✔ on solved cases</button>
   <p class="hint">Made by SurpriseGames. Our own characters and stories. Fonts: Bitter and DM Sans (SIL Open Font License).</p>
   <button class="main wide" id="setClose">Close</button>
 </div></div>
 
 <script src="../core/engine.js"></script>
 <script src="../core/app.js"></script>
-<script src="cases.js?v=12110815"></script>
-<script src="tasks.js?v=12110815"></script>
-<script src="ill.js?v=12110815"></script>
-<script src="chars.js?v=12110815"></script>
-<script src="trip-engine.js?v=12110815"></script>
-<script src="game.js?v=12110815"></script>
+<script src="tasks.js?v=12110900"></script>
+<script src="ill.js?v=12110900"></script>
+<script src="people.js?v=12110900"></script>
+<script src="case-gen.js?v=12110900"></script>
+<script src="trip-engine.js?v=12110900"></script>
+<script src="game.js?v=12110900"></script>
 </body>
 </html>
