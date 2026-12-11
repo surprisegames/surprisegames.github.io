@@ -282,7 +282,7 @@ const S = { mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0
 
 // ---------- missions ----------
 const MISSIONS = [
-  { kind: 'chase', col: '#e8383f', tag: 'HERO', title: 'Stop the getaway van', text: 'The bank on Palm Street was robbed! Catch the van with the red light and stay close so the police can stop it.', amt: 25 },
+  { kind: 'chase', col: '#e8383f', tag: 'HERO', title: 'Stop the getaway van', text: 'The bank on Palm Street was robbed! Catch the van with the red light. Bump into it or just stay close and the police will stop it.', amt: 25 },
   { kind: 'grandma', col: '#ff7a2f', tag: 'HELP', title: 'Help Grandma Lou across', text: 'Grandma Lou wants to cross the street. Park, get out and walk her across. Cars will wait.', amt: 15 },
   { kind: 'drive', col: '#ff2fa8', tag: 'DELIVERY', title: 'Flowers for Rosa', text: 'Drive to the pink light. Rosa’s café is waiting.', amt: 20 },
   { kind: 'foot', col: '#1f6fe0', tag: 'RUN', title: 'The beach run', text: 'Get out of the car and run to the blue light on the beach.', amt: 10 },
@@ -291,7 +291,7 @@ const MISSIONS = [
 let mi = 0, target = { x: 0, z: 0 }, saved = 0, busy = false;
 const beamMat = new THREE.MeshBasicMaterial({ color: '#ff2fa8', transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false, fog: false });
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 70, 24, 1, true), beamMat); scene.add(beam);
-const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, .2, 8, 32), new THREE.MeshBasicMaterial({ color: '#ff2fa8' })); ring.rotation.x = Math.PI / 2; scene.add(ring);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, .25, 8, 40), new THREE.MeshBasicMaterial({ color: '#ff2fa8' })); ring.rotation.x = Math.PI / 2; scene.add(ring);
 // arrow above you that always points at the goal
 const arrowGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(0, 1); sh.lineTo(.85, -.45); sh.lineTo(0, -.05); sh.lineTo(-.85, -.45); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: .18, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g; })();
 const arrow = new THREE.Group(); const arrowIn = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: '#ff2fa8', toneMapped: false })); arrowIn.rotation.x = .7; arrowIn.scale.setScalar(1.25); arrow.add(arrowIn); scene.add(arrow);
@@ -310,10 +310,10 @@ const M = { chase: null, gm: null };
 function lineNear(v) { let b = 0; for (let i = 1; i < LINES.length; i++) if (Math.abs(LINES[i] - v) < Math.abs(LINES[b] - v)) b = i; return b; }
 function setupChase(px, pz) {
   let best = null;
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const d = Math.hypot(LINES[i] - px, LINES[j] - pz); if (d > 55 && d < 110 && (!best || rnd() < .3)) best = { i, j }; }
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const d = Math.hypot(LINES[i] - px, LINES[j] - pz); if (d > 35 && d < 80 && (!best || rnd() < .3)) best = { i, j }; }
   if (!best) best = { i: lineNear(px), j: Math.max(0, lineNear(pz) - 2) };
   const axis = rnd() < .5 ? 'x' : 'z';
-  M.chase = { x: LINES[best.i], z: LINES[best.j], axis, dir: rnd() < .5 ? 1 : -1, v: 15, meter: 0, need: 7, caught: 0 };
+  M.chase = { x: LINES[best.i], z: LINES[best.j], axis, dir: rnd() < .5 ? 1 : -1, v: 10, meter: 0, need: 6, caught: 0, bumpT: 0 };
   van.visible = true;
 }
 function chaseStep(c, dt) {
@@ -574,7 +574,7 @@ function step(dt) {
     car.rotation.z = -ix * Math.min(1, Math.abs(S.v) / 20) * .04;
     if (Math.abs(S.v) < 4 !== (car.userData.slow)) { car.userData.slow = Math.abs(S.v) < 4; syncButtons(); }
   } else {
-    const spd = M.gm && M.gm.follow ? 3.2 : (S.run ? 10 : 5);
+    const spd = M.gm && M.gm.follow ? 4.5 : (S.run ? 10 : 5);
     const fx = -Math.sin(S.camYaw), fz = -Math.cos(S.camYaw), rx = Math.cos(S.camYaw), rz = -Math.sin(S.camYaw);
     let mx = fx * -iy + rx * ix, mz = fz * -iy + rz * ix; const ml = Math.hypot(mx, mz);
     if (ml > .08) {
@@ -610,11 +610,16 @@ function step(dt) {
   if (!busy && M.chase) {
     const c = M.chase; chaseStep(c, dt); target = { x: c.x, z: c.z };
     const d = Math.hypot(ax - c.x, az - c.z);
-    if (S.mode === 'car' && d < 4.2) { const dx = S.x - c.x, dz = S.z - c.z, L = Math.hypot(dx, dz) || 1; S.x = c.x + dx / L * 4.2; S.z = c.z + dz / L * 4.2; S.v *= .6; }
+    c.bumpT = Math.max(0, c.bumpT - dt);
+    if (S.mode === 'car' && d < 4.6) { // a bump counts a lot: 3 bumps and the police have them
+      const dx = S.x - c.x, dz = S.z - c.z, L = Math.hypot(dx, dz) || 1; S.x = c.x + dx / L * 4.6; S.z = c.z + dz / L * 4.6; S.v = Math.max(S.v * .7, 6);
+      if (!c.caught && c.bumpT <= 0) { c.meter = Math.min(c.need, c.meter + 2); c.bumpT = .8; S.hop = .25; }
+    }
     if (!c.caught) {
-      if (d < 16) c.meter = Math.min(c.need, c.meter + dt); else c.meter = Math.max(0, c.meter - dt * .4);
+      c.v = Math.max(5, 10 - c.meter * .8);                 // the van tires out the longer you chase it
+      if (d < 22) c.meter = Math.min(c.need, c.meter + dt * 1.5);   // never drops back: progress is kept
       const pct = Math.round(100 * c.meter / c.need), bars = Math.round(pct / 10);
-      setPop(d < 16 ? `Great, stay close! Police are on the way: ${'▮'.repeat(bars)}${'▯'.repeat(10 - bars)} ${pct}%` : `Catch up with the van (red light). ${Math.round(d)} m away. Police: ${pct}%`);
+      setPop(d < 22 ? `Great! Bump it or stay close. Police: ${'▮'.repeat(bars)}${'▯'.repeat(10 - bars)} ${pct}%` : `Catch the van (red light). ${Math.round(d)} m away. Police: ${pct}%`);
       if (c.meter >= c.need) { c.caught = total; c.v = 0; police.visible = true; police.position.set(c.x + (c.axis === 'x' ? -9 * c.dir : 3), 0, c.z + (c.axis === 'z' ? -9 * c.dir : 3)); police.rotation.y = van.rotation.y; setPop('Got them! The police are here.'); }
     } else if (total - c.caught > 1.8) finishMission('Caught! You\'re a hero.');
     if (police.visible) { const f = Math.sin(total * 18) > 0; sirenR.visible = f; sirenB.visible = !f; }
@@ -623,15 +628,15 @@ function step(dt) {
     if (!g.follow) {
       const d = Math.hypot(ax - g.x, az - g.z);
       if (S.mode === 'car' && d < 14) setPop('Park here and tap GET OUT to help her.');
-      if (S.mode === 'foot' && d < 2.6) { g.follow = true; target = { x: g.tx, z: g.tz }; ring.position.set(g.tx, .5, g.tz); setPop('Walk her slowly to the orange ring on the other side. Cars are waiting.'); }
+      if (S.mode === 'foot' && d < 4.5) { g.follow = true; target = { x: g.tx, z: g.tz }; ring.position.set(g.tx, .5, g.tz); setPop('Walk her slowly to the orange ring on the other side. Cars are waiting.'); }
     } else {
       const bx = S.px - Math.sin(S.ph) * 1.3, bz = S.pz - Math.cos(S.ph) * 1.3;
       const dx = bx - g.x, dz = bz - g.z, L = Math.hypot(dx, dz);
-      if (L > .2) { const st = Math.min(L, 3.4 * dt); g.x += dx / L * st; g.z += dz / L * st; grandma.rotation.y = Math.atan2(-dx, -dz); }
+      if (L > .2) { const st = Math.min(L, 5 * dt); g.x += dx / L * st; g.z += dz / L * st; grandma.rotation.y = Math.atan2(-dx, -dz); }
       grandma.position.set(g.x, ((g.x % CELL) > ROAD || g.x > SIZE ? .3 : 0) + Math.abs(Math.sin(total * 5)) * .04, g.z);
-      if (Math.hypot(g.x - g.tx, g.z - g.tz) < 2.6) finishMission('Thank you, dear!');
+      if (Math.hypot(g.x - g.tx, g.z - g.tz) < 4) finishMission('Thank you, dear!');
     }
-  } else if (!busy && Math.hypot(ax - target.x, az - target.z) < (S.mode === 'car' ? 6 : 4)) {
+  } else if (!busy && Math.hypot(ax - target.x, az - target.z) < (S.mode === 'car' ? 9 : 6)) {
     if (m.kind === 'foot' && S.mode === 'car') { $('popText').textContent = 'Nearly! This one is on foot: tap GET OUT and run.'; }
     else finishMission();
   }
