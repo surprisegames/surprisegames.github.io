@@ -278,7 +278,7 @@ const underGlow = new THREE.Mesh(beamGeo, glowMat('#ff2fa8', 0, 'glow')); underG
 const carLamp = new THREE.PointLight('#ffe6f4', 0, 14, 1.6); carLamp.position.set(0, 4.5, 1.5); car.add(carLamp);
 function carNight(k) { const n = k === 'night' ? 1 : 0; headBeam.material.opacity = .75 * n; underGlow.material.opacity = 1 * n; carLamp.intensity = k === 'night' ? 40 : k === 'sunset' ? 12 : 0; }
 const START = { x: N * CELL + ROAD / 2 + 3.3, z: SIZE - 20, h: 0 };
-const S = { mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0, pvy: 0, ph: 0, run: false, camYaw: 0 };
+const S = { sHold: 0, sDir: 0, idle: 1, mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0, pvy: 0, ph: 0, run: false, camYaw: 0 };
 
 // ---------- missions ----------
 const MISSIONS = [
@@ -534,18 +534,24 @@ function step(dt) {
   if (busy) { ix = iy = 0; }
   if (S.mode === 'car' && ctl === 'buttons') { ix = pad.steer || ix; iy = pad.gas ? -1 : pad.brake ? 1 : iy; }
   if (S.mode === 'car') {
-    S.steer = (S.steer || 0) + (ix - (S.steer || 0)) * Math.min(1, dt * 4.5); ix = S.steer;
+    // smooth steering: a tap turns gently, holding builds up to a full turn, letting go straightens quickly
+    const dir = Math.sign(ix);
+    if (dir && dir === S.sDir) S.sHold += dt; else { S.sHold = 0; S.sDir = dir; }
+    const ramp = Math.min(1, S.sHold / .7), want = ix * (.35 + .65 * ramp * ramp * (3 - 2 * ramp));
+    S.steer = (S.steer || 0) + (want - (S.steer || 0)) * Math.min(1, dt * (dir ? 5 : 7)); ix = S.steer;
+    S.idle = dir ? 0 : (S.idle || 0) + dt;
     const thr = -iy, MAX = 21, REV = 0;
     if (thr > .05) S.v += (S.v < 0 ? 30 : 8.5) * thr * dt;
     else if (thr < -.05) S.v += (S.v > 0 ? -34 : -10) * -thr * dt;
     else S.v -= Math.sign(S.v) * Math.min(Math.abs(S.v), 6 * dt);
     S.v = Math.max(-REV, Math.min(MAX, S.v));
     const grip = Math.min(1, Math.abs(S.v) / 7) * Math.sign(S.v);
-    S.h -= ix * 1.45 * grip * dt * (1 - Math.min(.45, Math.abs(S.v) / 50));
+    const yr = ix * 1.45 * grip * (1 - Math.min(.45, Math.abs(S.v) / 50));
+    S.yr = (S.yr || 0) + (yr - (S.yr || 0)) * Math.min(1, dt * 7); S.h -= S.yr * dt;   // turning has a little weight to it
     if (Math.abs(ix) > .3 && S.v > 12) S.v -= 5 * Math.abs(ix) * dt;   // ease off a little while turning
-    if (Math.abs(ix) < .05 && Math.abs(S.v) > 4) { // road assist: ease the car straight along the street
+    if (S.idle > .35 && Math.abs(S.v) > 4) { // road assist: gently ease the car straight along the street
       const axis = Math.round(S.h / (Math.PI / 2)) * (Math.PI / 2), d = S.h - axis;
-      if (Math.abs(d) < .3) S.h -= d * Math.min(1, dt * 2.2);
+      if (Math.abs(d) < .25) S.h -= d * Math.min(1, dt * 1.4);
     }
     let nx = S.x - Math.sin(S.h) * S.v * dt, nz = S.z - Math.cos(S.h) * S.v * dt;
     const ex = nx < 2 ? 1 : nx > PROM - 1 ? -1 : 0, ez = nz < -80 ? 1 : nz > SIZE + 80 ? -1 : 0; // town edge counts as a wall
@@ -654,7 +660,8 @@ function step(dt) {
   // camera
   let tx, tz, ty, lx, lz, ly, h;
   if (S.mode === 'car') {
-    h = S.h; const back = 10.5 + Math.abs(S.v) * .1, up = 5.6 + Math.abs(S.v) * .03;
+    if (S.ch === undefined) S.ch = S.h; { let d = S.h - S.ch; d = Math.atan2(Math.sin(d), Math.cos(d)); S.ch += d * Math.min(1, dt * 4); }
+    h = S.ch; const back = 10.5 + Math.abs(S.v) * .1, up = 5.6 + Math.abs(S.v) * .03;
     tx = S.x + Math.sin(h) * back; tz = S.z + Math.cos(h) * back; ty = up;
     lx = S.x - Math.sin(h) * 6; lz = S.z - Math.cos(h) * 6; ly = -.6;
   } else {
