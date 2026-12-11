@@ -14,7 +14,7 @@
     ['2-minute tidy race: how much can you put away?', 'tidy'], ['Find 3 lost things around the home', 'tidy'], ['Put the remote and chargers where they live', 'tidy'],
     ['Tidy the bathroom sink (put things back)', 'tidy'],
     ['Ask a grown-up "What can I help with?" and do it', 'help'], ['Help a grown-up for 10 minutes with whatever they\'re doing', 'help'],
-    ['Carry something for a grown-up', 'help'], ['Turn off lights nobody is using', 'help'], ['Put your cup and plate in the sink after you eat', 'help'],
+    ['Carry something for a grown-up', 'help'], ['Turn off lights nobody is using', 'help'], ['Take any cups lying around back to the kitchen', 'help'],
     ['Make a card or drawing for someone you love', 'kind'], ['Give someone at home a big compliment', 'kind'], ['Ask someone how their day was, and really listen', 'kind'],
     ['Do something kind without being asked', 'kind'], ['Write a thank-you note to someone', 'kind'], ['Play a game that someone else picks', 'kind'],
     ['Tell a grown-up 3 things you\'re thankful for', 'kind'], ['Read a story to someone (a toy counts!)', 'kind'], ['Share something of yours with someone', 'kind'],
