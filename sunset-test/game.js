@@ -182,14 +182,17 @@ scene.add(palmMesh);
 
 // ---------- vehicles & people ----------
 function carGeo(col) {
-  const p = [boxAt(2.1, .8, 4.4, 0, .75, 0, col), boxAt(1.8, .62, 1.9, 0, 1.46, .25, '#2a2f45'), boxAt(2, .12, .5, 0, 1.3, 2.05, col),
-    boxAt(.5, .22, .08, -.7, .85, 2.22, '#ff3355'), boxAt(.5, .22, .08, .7, .85, 2.22, '#ff3355'),
-    boxAt(.45, .2, .08, -.7, .8, -2.22, '#fff6c0'), boxAt(.45, .2, .08, .7, .8, -2.22, '#fff6c0')];
+  const p = [boxAt(2.1, .8, 4.4, 0, .75, 0, col), boxAt(1.84, .56, 1.95, 0, 1.43, .25, '#6f8cc4'), boxAt(1.9, .14, 1.85, 0, 1.76, .25, col), boxAt(2, .12, .5, 0, 1.3, 2.05, col),
+    boxAt(2.12, .1, 4.42, 0, .98, 0, '#ffffff')];
   for (const [x, z] of [[-1.05, 1.4], [1.05, 1.4], [-1.05, -1.4], [1.05, -1.4]]) { const w = new THREE.CylinderGeometry(.42, .42, .4, 10); w.rotateZ(Math.PI / 2); w.translate(x, .42, z); p.push(tint(w, '#151515')); }
   return mergeGeometries(p);
 }
+// head- and tail-lights glow by themselves, so the car is visible at night
+const lightGeo = mergeGeometries([boxAt(.55, .26, .1, -.7, .85, 2.23, '#ff2a4a'), boxAt(.55, .26, .1, .7, .85, 2.23, '#ff2a4a'),
+  boxAt(.5, .24, .1, -.7, .8, -2.23, '#fff6c8'), boxAt(.5, .24, .1, .7, .8, -2.23, '#fff6c8')]);
+const lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const carMat = flat({ roughness: .4, metalness: .35 });
-function makeCar(col) { const m = new THREE.Mesh(carGeo(col), carMat); m.castShadow = true; scene.add(m); return m; }
+function makeCar(col) { const m = new THREE.Mesh(carGeo(col), carMat); m.add(new THREE.Mesh(lightGeo, lightMat)); m.castShadow = true; scene.add(m); return m; }
 
 function personGeo(shirt, cap) {
   return mergeGeometries([boxAt(.66, .8, .36, 0, 1.3, 0, shirt), boxAt(.44, .1, .2, 0, .9, 0, '#2b3c6e'), (() => { const h = new THREE.SphereGeometry(.24, 10, 8); h.translate(0, 1.95, 0); return tint(h, '#c98a62'); })(), boxAt(.5, .12, .5, 0, 2.15, -.06, cap)]);
@@ -227,6 +230,20 @@ for (let k = 0; k < 18; k++) {
 // ---------- player ----------
 const car = makeCar('#ffcf3f');
 const me = makePlayer(); me.visible = false;
+function glowTex(kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  if (kind === 'beam') { // bright near the car, fading out and widening forward
+    const g = x.createLinearGradient(0, 128, 0, 0); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.beginPath(); x.moveTo(44, 128); x.lineTo(84, 128); x.lineTo(128, 0); x.lineTo(0, 0); x.closePath(); x.filter = 'blur(6px)'; x.fill();
+  } else { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  return new THREE.CanvasTexture(c);
+}
+const glowMat = (c, o, kind) => new THREE.MeshBasicMaterial({ color: c, map: glowTex(kind), transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const beamGeo = new THREE.PlaneGeometry(1, 1); beamGeo.rotateX(-Math.PI / 2);
+const headBeam = new THREE.Mesh(beamGeo, glowMat('#fff1c0', 0, 'beam')); headBeam.scale.set(4.6, 1, 13); headBeam.position.set(0, .06, -8.6); car.add(headBeam);
+const underGlow = new THREE.Mesh(beamGeo, glowMat('#ff2fa8', 0, 'glow')); underGlow.scale.set(5, 1, 7.5); underGlow.position.set(0, .05, 0); car.add(underGlow);
+const carLamp = new THREE.PointLight('#ffe6f4', 0, 14, 1.6); carLamp.position.set(0, 4.5, 1.5); car.add(carLamp);
+function carNight(k) { const n = k === 'night' ? 1 : 0; headBeam.material.opacity = .75 * n; underGlow.material.opacity = 1 * n; carLamp.intensity = k === 'night' ? 40 : k === 'sunset' ? 12 : 0; }
 const START = { x: N * CELL + ROAD / 2 + 3.3, z: SIZE - 20, h: 0 };
 const S = { mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0, pvy: 0, ph: 0, run: false, camYaw: 0 };
 
@@ -282,7 +299,7 @@ function setTod(k) {
   skyMat.uniforms.a.value.set(t.a); skyMat.uniforms.b.value.set(t.b); skyMat.uniforms.c.value.set(t.c);
   scene.fog.color.set(t.fog); sun.color.set(t.sun); sun.intensity = t.si;
   hemi.color.set(t.hemi[0]); hemi.groundColor.set(t.hemi[1]); hemi.intensity = t.hemi[2]; fill.intensity = t.fill;
-  seaMat.color.set(t.sea); bMat.emissiveIntensity = t.win; ren.toneMappingExposure = t.exp;
+  seaMat.color.set(t.sea); if (typeof carNight === 'function') carNight(k); bMat.emissiveIntensity = t.win; ren.toneMappingExposure = t.exp;
   skyMat.uniforms.ss.value = t.disk ? 1 : 0; if (t.disk) skyMat.uniforms.sc.value.set(t.disk);
   document.querySelectorAll('#todSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (k)));
 }
