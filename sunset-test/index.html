@@ -80,6 +80,20 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
 #actBtn{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.9);color:#22183a;font:800 13px DMS,sans-serif}
 .pop{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media (orientation:landscape) and (max-height:560px){#carBtn{top:calc(110px + env(safe-area-inset-top))}.steer button{width:72px;height:72px}#gasBtn{height:90px;width:80px}}
+
+/* after-mission screens */
+.after{text-align:center}.after h1{font-size:36px;margin:4px 0}.after .stars{font-size:30px;color:#ffcf3f;letter-spacing:4px}
+.after .amt{font:400 34px Anton,Impact,sans-serif;color:#ffcf3f!important;margin:10px 0 0}
+.after h2.job{color:#ffcf3f;font-size:26px;line-height:1.1;margin:6px 0}
+.after .small{font-size:13px;color:#b9a9e6!important;margin:8px 0 0}.after .gold{color:#ffcf3f!important}.after .story{font-size:17px;text-align:left}
+.big.ghost{background:transparent;border:2px solid #ffffff55;font-size:17px;min-height:46px}
+.pinDots{display:flex;gap:12px;justify-content:center;margin:12px 0 4px}.pinDots span{width:16px;height:16px;border-radius:50%;border:2px solid #ffcf3f}.pinDots span.on{background:#ffcf3f}
+.after .err{color:#ff8fc8!important;min-height:20px;font-size:14px;margin:2px 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto}
+.pad button{min-height:52px;border-radius:12px;border:0;background:#ffffff1c;color:#fff;font:400 24px Anton,Impact,sans-serif}.pad button:disabled{visibility:hidden}.pad button:active{background:#ff2fa866}
+.city{display:flex;gap:3px;align-items:flex-end;height:110px;margin:12px 0;padding:0 4px;border-bottom:2px solid #ffffff33}
+.city i{flex:1;background:#3a2a5e;border-radius:3px 3px 0 0}.city i.on{background:#ff2fa8;box-shadow:0 0 10px #ff2fa8aa}.city i.new{background:#ffcf3f;box-shadow:0 0 16px #ffcf3f;animation:lit 1s ease-out}
+@keyframes lit{from{background:#3a2a5e;box-shadow:none}}
 </style>
 </head>
 <body class="starting">
@@ -109,6 +123,9 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
 
 <div class="sheet" id="menuSheet" hidden><div class="card">
   <h2>Test menu</h2>
+  <p class="lbl">WHO'S PLAYING</p>
+  <div class="seg" id="whoSeg"><button data-v="family">Kid (Family)</button><button data-v="grown">Grown-up</button></div>
+  <button class="big" id="pendBtn" hidden style="background:#ffcf3f;color:#2a1240"></button>
   <p class="lbl">TIME OF DAY</p>
   <div class="seg" id="todSeg"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div>
   <p class="lbl">CONTROLS</p>
@@ -117,19 +134,14 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
   <div class="seg" id="qSeg"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Low</button></div>
   <p id="qInfo" style="font-size:14px;color:#5b5868"></p>
   <button class="big" id="respawnBtn" style="background:#1f6fe0">Back to the start</button>
+  <button class="big ghost" id="resetAfter">Reset test progress &amp; code</button>
   <button class="big" id="closeMenu">Close</button>
 </div></div>
 
-<div class="sheet" id="doneSheet" hidden><div class="card" style="text-align:center">
-  <p class="k" id="doneTag"></p>
-  <h1 id="doneTitle" style="font-size:36px"></h1>
-  <p id="doneText"></p>
-  <p style="font-family:Anton,Impact,sans-serif;font-size:44px;color:#1d1b26" id="doneAmt"></p>
-  <p style="font-size:14px;color:#5b5868">In the real game you'd put this aside now and tap “I saved it”.</p>
-  <button class="big" id="nextBtn">Next mission</button>
-</div></div>
+<div class="sheet" id="doneSheet" hidden><div class="card after" id="doneBody"></div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script type="module" src="game.js?v=7"></script>
+<script src="after.js?v=1"></script>
+<script type="module" src="game.js?v=8"></script>
 </body>
 </html>

@@ -369,15 +369,17 @@ function placeMission() {
   $('pop').style.background = m.col; $('popTag').textContent = `${m.tag} · TODAY'S DROP: SURPRISE`;
   setPop(m.text, m.title);
   if (m.kind === 'night') setTod('night');
+  mt = 0; const d0 = Math.hypot(target.x - px, target.z - pz);
+  par = m.kind === 'chase' ? 75 : m.kind === 'grandma' ? 55 + d0 * .35 : 25 + d0 * .3;
 }
+let mt = 0, par = 60;   // mission clock (only runs while you play) and the Hero Pass time
+function addSaved(a) { saved = Math.min(600, saved + a); $('savedLbl').textContent = `Saved ${saved} of 600 (test)`; $('barFill').style.width = (saved / 6) + '%'; }
 function finishMission(line) {
   busy = true; const m = curM();
-  $('doneTag').textContent = m.tag + ' · ★★☆'; $('doneTitle').textContent = line || 'Done!';
-  $('doneText').textContent = `${m.title}: complete. Today's drop:`; $('doneAmt').textContent = m.amt;
-  saved = Math.min(600, saved + m.amt); $('savedLbl').textContent = `Saved ${saved} of 600 (test)`; $('barFill').style.width = (saved / 6) + '%';
-  $('doneSheet').hidden = false;
+  window.SBAfter.show({ m, line: line || 'Done!', amt: m.amt, secs: mt, par, onSaved: addSaved, onNext: nextMission });
 }
-$('nextBtn').onclick = () => { $('doneSheet').hidden = true; mi++; busy = false; if (MISSIONS[(mi - 1) % MISSIONS.length].kind === 'night') setTod(tod); placeMission(); };
+function nextMission() { mi++; busy = false; if (MISSIONS[(mi - 1) % MISSIONS.length].kind === 'night') setTod(tod); placeMission(); }
+window.SBAfter.init({ onSaved: addSaved, onReset: () => { saved = 0; addSaved(0); } });
 
 // ---------- time of day ----------
 const TOD = {
@@ -605,6 +607,7 @@ function step(dt) {
     p.m.position.set(p.fixed, .3 + Math.abs(Math.sin(total * 6 + p.ph)) * .06, p.t); p.m.rotation.y = p.dir > 0 ? Math.PI : 0;
   }
   // mission check
+  if (!busy && started && $('menuSheet').hidden) mt += dt;
   const ax = S.mode === 'car' ? S.x : S.px, az = S.mode === 'car' ? S.z : S.pz;
   const m = curM();
   if (!busy && M.chase) {
