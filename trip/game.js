@@ -419,7 +419,9 @@
     if (v.id === "road") {
       if (E.due(st, now()) || E.readyToArrive(st, now())) return route();
       if (maybeStartMission()) return missionView();
+      const y = window.scrollY;   // refresh in place: never move the page under the reader's finger
       if (Date.now() % 5000 < 1000) road(); else missionCard();
+      if (window.scrollY !== y) window.scrollTo(0, y);
     } else if (v.id === "notes" && E.due(st, now())) route();
   }
   setInterval(onTick, 1000);

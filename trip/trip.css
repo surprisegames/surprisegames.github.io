@@ -142,3 +142,8 @@ input[type=text]:focus{outline:none;border-color:#0f7a5c}
 .ill:empty{display:none}
 .ill svg{display:block;width:100%;height:auto}
 :focus-visible{outline-color:#1d5fbf}
+
+/* Matt 11.12: no bounce, no double-tap zoom, buttons right under the content */
+html,body{overscroll-behavior-y:none;touch-action:manipulation}
+button,a,.bs,.srow,.kids button,input{touch-action:manipulation}
+.mt{margin-top:16px}
