@@ -77,7 +77,7 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
 #gasBtn{width:min(86px,21vw);height:108px;border-radius:24px;background:#ff2fa8;color:#fff;font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em}
 #brakeBtn{width:min(68px,17vw);height:72px;border-radius:20px;background:rgba(22,14,44,.72);color:#fff;border:2px solid #ffffff55;font:400 16px Anton,Impact,sans-serif}
 #gasBtn.on{background:#ffcf3f;color:#22183a}#brakeBtn.on{background:#fff;color:#22183a}
-#actBtn{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.9);color:#22183a;font:800 13px DMS,sans-serif}
+#actBtn{width:min(80px,19vw);height:min(80px,19vw);border-radius:50%;background:rgba(255,255,255,.9);color:#22183a;font:800 13px DMS,sans-serif}
 .pop{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media (orientation:landscape) and (max-height:560px){#carBtn{top:calc(110px + env(safe-area-inset-top))}.steer button{width:72px;height:72px}#gasBtn{height:90px;width:80px}}
 
@@ -142,6 +142,6 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script src="after.js?v=3"></script>
-<script type="module" src="game.js?v=9"></script>
+<script type="module" src="game.js?v=12"></script>
 </body>
 </html>

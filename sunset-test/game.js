@@ -149,11 +149,12 @@ addMerged(neonGeos, neonMat, false);
 const beachGeos = [];
 for (let z = 30; z < SIZE; z += 120) {
   beachGeos.push(boxAt(.4, 3, .4, BEACH - 22, 1.5, z), boxAt(.4, 3, .4, BEACH - 19, 1.5, z), boxAt(.4, 3, .4, BEACH - 22, 1.5, z + 3), boxAt(.4, 3, .4, BEACH - 19, 1.5, z + 3));
+  circles.push({ x: BEACH - 20.5, z: z + 1.5, r: 2.4 });
   beachGeos.push(boxAt(4.2, 2.2, 4.2, BEACH - 20.5, 4, z + 1.5, '#ff4f5a'), boxAt(4.8, .4, 4.8, BEACH - 20.5, 5.3, z + 1.5, '#ffffff'));
 }
 for (let i = 0; i < 26; i++) {
   const x = PROM + 6 + rnd() * 18, z = rnd() * SIZE, c = pick(['#ff2fa8', '#2ad4c4', '#ffcf3f', '#ffffff']);
-  beachGeos.push(boxAt(.15, 2.4, .15, x, 1.2, z, '#ffffff'));
+  beachGeos.push(boxAt(.15, 2.4, .15, x, 1.2, z, '#ffffff')); circles.push({ x, z, r: .35 });
   const cone = new THREE.ConeGeometry(1.8, .9, 8); cone.translate(x, 2.6, z); beachGeos.push(tint(cone, c));
   beachGeos.push(boxAt(1.2, .1, 2.2, x + 1.6, .25, z, pick(['#ffffff', '#ff8fab', '#8ad6c9'])));
 }
@@ -307,6 +308,10 @@ const sirenR = new THREE.Mesh(new THREE.BoxGeometry(.6, .25, .4), new THREE.Mesh
 const sirenB = new THREE.Mesh(new THREE.BoxGeometry(.6, .25, .4), new THREE.MeshBasicMaterial({ color: '#2a6aff', toneMapped: false })); sirenB.position.set(.35, 1.95, .25); police.add(sirenB);
 const grandma = new THREE.Mesh(personGeo('#b48ad6', '#f4f4f4'), flat()); grandma.scale.setScalar(.88); grandma.castShadow = true; grandma.visible = false; scene.add(grandma);
 const M = { chase: null, gm: null };
+const helpSign = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#ff7a2f'; g.beginPath(); g.roundRect(8, 8, 240, 88, 44); g.fill(); g.beginPath(); g.moveTo(108, 94); g.lineTo(128, 122); g.lineTo(148, 94); g.fill();
+  g.fillStyle = '#fff'; g.font = '700 60px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HELP!', 128, 54);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, toneMapped: false })); sp.scale.set(3.2, 1.6, 1); sp.renderOrder = 5; sp.visible = false; scene.add(sp); return sp; })();
 function lineNear(v) { let b = 0; for (let i = 1; i < LINES.length; i++) if (Math.abs(LINES[i] - v) < Math.abs(LINES[b] - v)) b = i; return b; }
 function setupChase(px, pz) {
   let best = null;
@@ -336,14 +341,17 @@ function chaseStep(c, dt) {
 function setupGrandma(px, pz) {
   let best = null;
   for (let i = 1; i <= N; i++) for (let j = 0; j < N; j++) {
-    const gx = i * CELL - 1.1, gz = LINES[j] + ROAD / 2 + 14 + rnd() * 10; const d = Math.hypot(gx - px, gz - pz);
-    if (d > 40 && d < 120 && (!best || rnd() < .35)) best = { gx, gz, tx: i * CELL + ROAD + 1.4 };
+    const gx = i * CELL - .7, gz = j * CELL + ROAD + 10 + rnd() * 24; const d = Math.hypot(gx - px, gz - pz);
+    if (i < N && d > 40 && d < 120 && clearSpot(gx, gz, .8) && clearSpot(i * CELL + ROAD + .7, gz, .8) && (!best || rnd() < .35)) best = { gx, gz, tx: i * CELL + ROAD + .7 };
   }
-  if (!best) { const i = Math.min(N, Math.max(1, lineNear(px))); best = { gx: i * CELL - 1.1, gz: LINES[1] + 20, tx: i * CELL + ROAD + 1.4 }; }
+  if (!best) { const i = Math.min(N - 1, Math.max(1, lineNear(px))); best = { gx: i * CELL - .7, gz: CELL + ROAD + 22, tx: i * CELL + ROAD + .7 }; }
   M.gm = { x: best.gx, z: best.gz, tx: best.tx, tz: best.gz, follow: false };
   grandma.visible = true; grandma.position.set(best.gx, .3, best.gz); grandma.rotation.y = -Math.PI / 2;
+  zebra.visible = true; zebra.position.set(best.gx + ROAD / 2 + .7, .02, best.gz);
 }
-function clearActors() { M.chase = null; M.gm = null; van.visible = false; police.visible = false; grandma.visible = false; }
+function clearActors() { M.chase = null; M.gm = null; van.visible = false; police.visible = false; grandma.visible = false; zebra.visible = false; helpSign.visible = false; }
+function clearSpot(x, z, r) { const c = collide(x, z, r); return !c.hit; }
+const zebra = (() => { const parts = []; for (let k = -2; k <= 2; k++) parts.push(boxAt(ROAD - 1, .04, .7, 0, 0, k * 1.4, '#ffffff')); const m = new THREE.Mesh(mergeGeometries(parts.map(ni)), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .85 })); m.visible = false; scene.add(m); return m; })();
 function curM() { return MISSIONS[mi % MISSIONS.length]; }
 function setPop(text, title) { $('popText').textContent = text; if (title) $('popTitle').textContent = title; }
 function placeMission() {
@@ -356,7 +364,7 @@ function placeMission() {
     let best = null;
     for (let tries = 0; tries < 40; tries++) {
       let x, z;
-      if (m.kind === 'foot') { x = PROM + 10 + rnd() * 20; z = 20 + rnd() * (SIZE - 40); }
+      if (m.kind === 'foot') { x = PROM + 10 + rnd() * 20; z = 20 + rnd() * (SIZE - 40); if (!clearSpot(x, z, 2.5)) continue; }
       else { x = LINES[Math.floor(rnd() * (N + 1))]; z = LINES[Math.floor(rnd() * (N + 1))]; }
       const d = Math.hypot(x - px, z - pz);
       if (d > 90 && d < 260) { best = { x, z }; break; }
@@ -422,7 +430,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 const stick = $('stick'), knob = $('knob');
 function isUi(el) { return el.closest('button,.sheet,#steerPad'); }
 addEventListener('pointerdown', e => {
-  if (isUi(e.target) || inp.active || e.clientX > innerWidth * .62 || (ctl === 'buttons' && S.mode === 'car')) return;
+  if (isUi(e.target) || inp.active || e.clientX > innerWidth * .62 || ctl === 'buttons') return;
   inp.active = true; inp.id = e.pointerId; inp.ox = e.clientX; inp.oy = e.clientY;
   stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; stick.hidden = false; $('hintL').hidden = true; $('pop').classList.add('dim');
 });
@@ -464,9 +472,10 @@ function syncButtons() {
   $('actBtn').hidden = S.mode === 'car';
   $('actBtn').textContent = S.run ? 'RUNNING' : 'RUN';
   $('actBtn').classList.toggle('on', S.run);
-  const btnCar = S.mode === 'car' && ctl === 'buttons';
-  $('steerPad').hidden = !btnCar; $('gasBtn').hidden = !btnCar; $('brakeBtn').hidden = !btnCar;
-  $('hintL').hidden = btnCar;
+  const btn = ctl === 'buttons';
+  $('steerPad').hidden = !btn; $('gasBtn').hidden = !btn; $('brakeBtn').hidden = !btn || S.mode !== 'car';
+  $('gasBtn').textContent = S.mode === 'car' ? 'GAS' : 'WALK';
+  $('hintL').hidden = btn;
   $('hintL').textContent = S.mode === 'car' ? 'Put your thumb anywhere here and slide to drive' : 'Slide your thumb here to walk. RUN to go faster, double-tap it to jump';
   document.querySelectorAll('#ctlSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === ctl));
 }
@@ -533,6 +542,7 @@ function step(dt) {
   if (keys.ArrowUp || keys.KeyW) iy = -1; if (keys.ArrowDown || keys.KeyS) iy = 1;
   if (busy) { ix = iy = 0; }
   if (S.mode === 'car' && ctl === 'buttons') { ix = pad.steer || ix; iy = pad.gas ? -1 : pad.brake ? 1 : iy; }
+  if (S.mode === 'foot' && ctl === 'buttons' && !busy) { ix = pad.steer || ix; iy = pad.gas ? -1 : iy; }
   if (S.mode === 'car') {
     // smooth steering: a tap turns gently, holding builds up to a full turn, letting go straightens quickly
     const dir = Math.sign(ix);
@@ -582,17 +592,26 @@ function step(dt) {
     car.rotation.z = -ix * Math.min(1, Math.abs(S.v) / 20) * .04;
     if (Math.abs(S.v) < 4 !== (car.userData.slow)) { car.userData.slow = Math.abs(S.v) < 4; syncButtons(); }
   } else {
-    const spd = M.gm && M.gm.follow ? 4.5 : (S.run ? 10 : 5);
-    const fx = -Math.sin(S.camYaw), fz = -Math.cos(S.camYaw), rx = Math.cos(S.camYaw), rz = -Math.sin(S.camYaw);
-    let mx = fx * -iy + rx * ix, mz = fz * -iy + rz * ix; const ml = Math.hypot(mx, mz);
+    const spd = M.gm && M.gm.follow ? 4.5 : (S.run ? 11 : 6);
+    let mx, mz;
+    if (ctl === 'buttons') { // same feel as the car: ◀ ▶ turn, WALK moves forward, camera stays behind you
+      S.fs = (S.fs || 0) + (ix - (S.fs || 0)) * Math.min(1, dt * 8);
+      S.ph -= S.fs * 2.6 * dt;
+      const go = Math.max(0, -iy); mx = -Math.sin(S.ph) * go; mz = -Math.cos(S.ph) * go;
+      let c = S.ph - S.camYaw; c = Math.atan2(Math.sin(c), Math.cos(c)); S.camYaw += c * Math.min(1, dt * 5);
+    } else {
+      const fx = -Math.sin(S.camYaw), fz = -Math.cos(S.camYaw), rx = Math.cos(S.camYaw), rz = -Math.sin(S.camYaw);
+      mx = fx * -iy + rx * ix; mz = fz * -iy + rz * ix;
+    }
+    const ml = Math.hypot(mx, mz);
     if (ml > .08) {
       const k = Math.min(1, ml); mx /= ml; mz /= ml;
       let nx = S.px + mx * spd * k * dt, nz = S.pz + mz * spd * k * dt;
       nx = Math.max(1, Math.min(BEACH + 6, nx)); nz = Math.max(-80, Math.min(SIZE + 80, nz));
       const r = collide(nx, nz, .45); S.px = r.x; S.pz = r.z;
-      const want = Math.atan2(-mx, -mz); let d = want - S.ph; d = Math.atan2(Math.sin(d), Math.cos(d)); S.ph += d * Math.min(1, dt * 12);
-      // camera slowly swings behind the runner unless running backwards
-      if (-iy > -.3) { let c = S.ph - S.camYaw; c = Math.atan2(Math.sin(c), Math.cos(c)); S.camYaw += c * Math.min(1, dt * 1.6); }
+      if (ctl !== 'buttons') { const want = Math.atan2(-mx, -mz); let d = want - S.ph; d = Math.atan2(Math.sin(d), Math.cos(d)); S.ph += d * Math.min(1, dt * 12); }
+      // joystick: camera slowly swings behind the runner unless running backwards
+      if (ctl !== 'buttons' && -iy > -.3) { let c = S.ph - S.camYaw; c = Math.atan2(Math.sin(c), Math.cos(c)); S.camYaw += c * Math.min(1, dt * 1.6); }
       const sw = Math.sin(total * (S.run ? 14 : 9)) * (S.run ? .9 : .55) * k;
       me.userData.legs[0].rotation.x = sw; me.userData.legs[1].rotation.x = -sw; me.userData.arms[0].rotation.x = -sw; me.userData.arms[1].rotation.x = sw;
     } else { me.userData.legs.forEach(l => l.rotation.x *= .8); me.userData.arms.forEach(l => l.rotation.x *= .8); }
@@ -636,12 +655,14 @@ function step(dt) {
     const g = M.gm;
     if (!g.follow) {
       const d = Math.hypot(ax - g.x, az - g.z);
+      helpSign.visible = true; helpSign.position.set(g.x, 3.4 + Math.sin(total * 4) * .15, g.z);
       if (S.mode === 'car' && d < 14) setPop('Park here and tap GET OUT to help her.');
-      if (S.mode === 'foot' && d < 4.5) { g.follow = true; target = { x: g.tx, z: g.tz }; ring.position.set(g.tx, .5, g.tz); setPop('Walk her slowly to the orange ring on the other side. Cars are waiting.'); }
+      if (S.mode === 'foot' && d < 4.5) { g.follow = true; target = { x: g.tx, z: g.tz }; setPop('Walk her slowly to the orange ring on the other side. Cars are waiting.'); }
     } else {
       const bx = S.px - Math.sin(S.ph) * 1.3, bz = S.pz - Math.cos(S.ph) * 1.3;
       const dx = bx - g.x, dz = bz - g.z, L = Math.hypot(dx, dz);
       if (L > .2) { const st = Math.min(L, 5 * dt); g.x += dx / L * st; g.z += dz / L * st; grandma.rotation.y = Math.atan2(-dx, -dz); }
+      helpSign.visible = false;
       grandma.position.set(g.x, ((g.x % CELL) > ROAD || g.x > SIZE ? .3 : 0) + Math.abs(Math.sin(total * 5)) * .04, g.z);
       if (Math.hypot(g.x - g.tx, g.z - g.tz) < 4) finishMission('Thank you, dear!');
     }
@@ -650,7 +671,7 @@ function step(dt) {
     else finishMission();
   }
   if (!M.chase || !police.visible) { beam.visible = true; beam.position.set(target.x, 35, target.z); }
-  if (!M.gm || M.gm.follow) ring.position.set(target.x, .5, target.z);
+  ring.position.set(target.x, .5, target.z);
   // floating arrow
   const tdx = target.x - ax, tdz = target.z - az, tdist = Math.hypot(tdx, tdz);
   arrow.visible = tdist > 12 && !busy;
@@ -661,12 +682,18 @@ function step(dt) {
   let tx, tz, ty, lx, lz, ly, h;
   if (S.mode === 'car') {
     if (S.ch === undefined) S.ch = S.h; { let d = S.h - S.ch; d = Math.atan2(Math.sin(d), Math.cos(d)); S.ch += d * Math.min(1, dt * 4); }
-    h = S.ch; const back = 10.5 + Math.abs(S.v) * .1, up = 5.6 + Math.abs(S.v) * .03;
+    h = S.ch; const back = 13.5 + Math.abs(S.v) * .12, up = 7.4 + Math.abs(S.v) * .04;
     tx = S.x + Math.sin(h) * back; tz = S.z + Math.cos(h) * back; ty = up;
-    lx = S.x - Math.sin(h) * 6; lz = S.z - Math.cos(h) * 6; ly = -.6;
+    lx = S.x - Math.sin(h) * 8; lz = S.z - Math.cos(h) * 8; ly = -.2;
   } else {
-    h = S.camYaw; tx = S.px + Math.sin(h) * 6.5; tz = S.pz + Math.cos(h) * 6.5; ty = 3.6 + S.py * .5;
-    lx = S.px - Math.sin(h) * 5; lz = S.pz - Math.cos(h) * 5; ly = 1.3 + S.py * .6;
+    h = S.camYaw; tx = S.px + Math.sin(h) * 13.5; tz = S.pz + Math.cos(h) * 13.5; ty = 8.4 + S.py * .5;
+    lx = S.px - Math.sin(h) * 6; lz = S.pz - Math.cos(h) * 6; ly = .6 + S.py * .6;
+  }
+  { // keep the camera out of buildings: pull it in front of any wall between you and the camera
+    const fx0 = S.mode === 'car' ? S.x : S.px, fz0 = S.mode === 'car' ? S.z : S.pz;
+    const inWall = (x, z) => solids.some(b => x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3);
+    let safe = 1; for (let i = 1; i <= 14; i++) { const t = i / 14; if (inWall(fx0 + (tx - fx0) * t, fz0 + (tz - fz0) * t)) { safe = (i - 1) / 14; break; } }
+    if (safe < 1) { const k2 = Math.max(.25, safe); tx = fx0 + (tx - fx0) * k2; tz = fz0 + (tz - fz0) * k2; ty += (1 - k2) * 7; }
   }
   const k = Math.min(1, dt * 5);
   camPos.lerp(new THREE.Vector3(tx, ty, tz), started ? k : 1); camLook.lerp(new THREE.Vector3(lx, ly, lz), started ? k * 1.4 : 1);
@@ -704,4 +731,4 @@ $('goBtn').onclick = () => { $('startSheet').hidden = true; document.body.classL
 markQ(); setTod(tod); applyQuality(); syncButtons(); placeMission();
 car.position.set(S.x, 0, S.z);
 loop();
-window.__sb = { S, ren, scene, solids, get target() { return target; } };
+window.__sb = { S, ren, scene, solids, get target() { return target; }, dbg: { placeMission, collide, M, MISSIONS, ring, arrow, grandma, START, SIZE, PROM, BEACH, CELL, ROAD, N, get mi() { return mi; }, set mi(v) { mi = v; } } };
