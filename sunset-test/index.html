@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2a1a5e">
+<meta name="robots" content="noindex">
+<title>Sunset Bay · test drive · SurpriseGames</title>
+<style>
+@font-face{font-family:Anton;src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
+@font-face{font-family:DMS;src:url(fonts/DMSans.woff) format("woff");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#2a1a5e;font-family:DMS,system-ui,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));max-width:460px;background:rgba(22,14,44,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:9px 13px;pointer-events:none}
+.hud .r{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;opacity:.85}
+.hud .g{font-family:Anton,Impact,sans-serif;font-size:24px;color:#ffcf3f;text-transform:uppercase;margin-top:2px;line-height:1.1}
+.bar{height:9px;border-radius:5px;background:#ffffff2a;margin-top:5px}.bar i{display:block;height:100%;width:0;border-radius:5px;background:#ffcf3f;transition:width .6s}
+.hud .s{font-size:13px;margin-top:4px;opacity:.9}
+#mapc{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(124px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:#2c2140;pointer-events:none}
+#menuBtn{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(124px + env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(22,14,44,.78);color:#fff;font:700 15px DMS,sans-serif}
+#fps{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(174px + env(safe-area-inset-top));font-size:12px;opacity:.75;pointer-events:none}
+.pop{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));max-width:460px;bottom:calc(150px + env(safe-area-inset-bottom));border-radius:16px;padding:11px 14px;font-size:16px;line-height:1.35;pointer-events:none;transition:background .4s}
+.pop b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:21px;letter-spacing:.02em;display:block}
+.pop .tag{font-size:11px;letter-spacing:.14em;opacity:.9;display:block}
+.ctl{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-end}
+.ctl button{width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#22183a;font:800 13px DMS,sans-serif;line-height:1.1}
+.ctl button.on{background:#ffcf3f}
+.stick{position:fixed;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.7);pointer-events:none;transform:translate(-50%,-50%)}
+.stick i{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9)}
+.hintL{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));font-size:14px;opacity:.85;pointer-events:none;max-width:44%}
+.sheet{position:fixed;inset:0;background:rgba(20,12,40,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet[hidden]{display:none}
+.card{background:#fff;color:#1d1b26;border-radius:20px;padding:22px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.card h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:1;text-transform:uppercase;color:#ff2fa8}
+.card h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;text-transform:uppercase}
+.card .k{font-size:12px;letter-spacing:.14em;color:#8a8597;margin-bottom:6px}
+.card p{font-size:16px;line-height:1.45;margin:10px 0}
+.card ul{font-size:16px;line-height:1.45;margin:8px 0 8px 20px}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:#ff2fa8;color:#fff;font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin-top:14px}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:2px solid #d9d4e6;background:#fff;font:700 15px DMS,sans-serif;color:#1d1b26}
+.seg button.on{border-color:#ff2fa8;background:#ffe3f2}
+.pop.dim{opacity:.55}
+@media (orientation:landscape) and (max-height:560px){
+ .hud{max-width:340px;padding:7px 12px}.hud .g{font-size:20px}
+ #menuBtn{top:calc(104px + env(safe-area-inset-top))}#fps{top:calc(152px + env(safe-area-inset-top))}
+ #mapc{top:calc(10px + env(safe-area-inset-top))}
+ .pop{left:50%;right:auto;width:min(380px,46vw);transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 12px;font-size:14px}
+ .pop b{font-size:18px}.hintL{max-width:24%}
+}
+.lbl{font-size:13px;font-weight:800;letter-spacing:.08em;color:#8a8597;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud"><div class="r"><span>SURPRISEGAMES</span><span>TEST DRIVE</span></div><div class="g">Dream trip · 600</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Saved 0 of 600</div></div>
+<canvas id="mapc" width="184" height="184"></canvas>
+<button id="menuBtn">☰ Menu</button>
+<div id="fps"></div>
+<div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
+<div class="hintL" id="hintL">Put your thumb anywhere here and slide to drive</div>
+<div class="stick" id="stick" hidden><i id="knob"></i></div>
+<div class="ctl"><button id="actBtn">RUN</button><button id="carBtn">GET OUT</button></div>
+
+<div class="sheet" id="startSheet"><div class="card">
+  <p class="k">SURPRISEGAMES · TEST BUILD</p>
+  <h1>Sunset Bay</h1>
+  <p style="font-weight:700;margin-top:4px">Savings Run · test drive</p>
+  <p>This is only a test of how the 3D city feels on your phone. Drive, get out and run, follow the coloured light.</p>
+  <ul><li><b>Left thumb:</b> slide up to go, down to brake, left/right to steer.</li><li><b>Get out / Get in</b> to swap car and running.</li><li>On a computer: arrow keys or WASD, E to get out, Shift to run.</li></ul>
+  <p style="font-size:14px;color:#5b5868">No money is tracked in this test.</p>
+  <button class="big" id="goBtn">Start driving</button>
+</div></div>
+
+<div class="sheet" id="menuSheet" hidden><div class="card">
+  <h2>Test menu</h2>
+  <p class="lbl">TIME OF DAY</p>
+  <div class="seg" id="todSeg"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div>
+  <p class="lbl">QUALITY</p>
+  <div class="seg" id="qSeg"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Low</button></div>
+  <p id="qInfo" style="font-size:14px;color:#5b5868"></p>
+  <button class="big" id="respawnBtn" style="background:#1f6fe0">Back to the start</button>
+  <button class="big" id="closeMenu">Close</button>
+</div></div>
+
+<div class="sheet" id="doneSheet" hidden><div class="card" style="text-align:center">
+  <p class="k" id="doneTag"></p>
+  <h1 id="doneTitle" style="font-size:36px"></h1>
+  <p id="doneText"></p>
+  <p style="font-family:Anton,Impact,sans-serif;font-size:44px;color:#1d1b26" id="doneAmt"></p>
+  <p style="font-size:14px;color:#5b5868">In the real game you'd put this aside now and tap “I saved it”.</p>
+  <button class="big" id="nextBtn">Next mission</button>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="game.js?v=1"></script>
+</body>
+</html>
