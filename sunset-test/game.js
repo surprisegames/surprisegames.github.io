@@ -509,8 +509,43 @@ function routeTo(x, z, sparks = true, golden = true) {
 
 // ---------- missions ----------
 function setPop(text, title, tag) { $('popText').textContent = text; if (title !== undefined) $('popTitle').textContent = title; if (tag !== undefined) $('popTag').textContent = tag; }
+// ---------- free drive: lost stars to find around the bay ----------
+const STARN = 10;
+const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .48 : 1.15, a = i / 10 * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .1, bevelThickness: .1, bevelSegments: 1 }); g.translate(0, 0, -.15); return g; })();
+const starMesh = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: '#ffcf3f', emissive: '#ffa800', emissiveIntensity: 1.1, roughness: .3, metalness: .4 }), STARN);
+starMesh.visible = false; starMesh.frustumCulled = false; scene.add(starMesh);
+const stars = []; let starsTotal = +(localStorage.getItem('sb-stars') || 0), cruiseText = '', cruiseCarHint = false, cruiseT = 0, lastCruisePop = '';
+function spawnStars() {
+  stars.length = 0; const px = px_(), pz = pz_();
+  for (let t = 0; t < 600 && stars.length < STARN; t++) {
+    const prom = stars.length < 2, p = prom ? { x: SIZE + 3, z: 20 + rnd() * (SIZE - 40) } : midAway(px, pz, 25, 420);
+    if (!p) continue; if (!prom) { const along = Math.abs((p.x - 7) % CELL) < 1; if (along) p.z += (rnd() - .5) * 20; else p.x += (rnd() - .5) * 20; }
+    if (stars.every(o => Math.hypot(o.x - p.x, o.z - p.z) > 45) && Math.hypot(p.x - px, p.z - pz) > 20) stars.push({ x: p.x, z: p.z, on: true });
+  }
+  starMesh.count = stars.length; starMesh.visible = true;
+}
+function cruiseStep(dt, ax, az) {
+  cruiseT += dt;
+  const R = S.mode === 'car' ? 4.2 : 2.4;
+  stars.forEach((st, i) => {
+    if (st.on && Math.hypot(ax - st.x, az - st.z) < R) {
+      st.on = false; starsTotal++; localStorage.setItem('sb-stars', starsTotal); window.SBFeel.gold(); FW.show(st.x, 6, st.z, 30, 5);
+      const left = stars.filter(o => o.on).length;
+      if (!left) { flashMsg(`All ${STARN} lost stars found!`); FW.show(st.x, 14, st.z, 90, 14); setTimeout(() => { if (cruising) spawnStars(); }, 3000); } else flashMsg(`★ Lost star! ${STARN - left} of ${STARN}`);
+    }
+    tmpM.compose(tmpP.set(st.x, 2 + Math.sin(total * 2 + i) * .3, st.z), tmpQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), total * 1.8 + i), tmpS.setScalar(st.on ? 1 : 0)); starMesh.setMatrixAt(i, tmpM);
+  });
+  starMesh.instanceMatrix.needsUpdate = true;
+  // the day's message stays until you're in your car (or a few seconds), then only the stars
+  if (cruiseText && (cruiseCarHint ? S.mode === 'car' && S.veh === 'car' : cruiseT > 6)) cruiseText = '';
+  target = cruiseText && cruiseCarHint ? { x: S.x, z: S.z } : null;   // point the way to your car
+  const got = stars.filter(o => !o.on).length;
+  const t = cruiseText && cruiseCarHint ? cruiseText : `${cruiseText ? cruiseText + ' ' : ''}Find the ${stars.length} lost stars around the bay (see the map): ${got} of ${stars.length}. ${starsTotal} found so far.`;
+  if (t !== lastCruisePop) { setPop(t); lastCruisePop = t; }
+}
 function clearActors() {
-  M.chase = null; M.gm = null; [van, police, grandma, zebra, helpSign, npc, dog, paws, lanterns, lamps.post, lamps.head, bay].forEach(o => o.visible = false);
+  M.chase = null; M.gm = null; [van, police, grandma, zebra, helpSign, npc, dog, paws, lanterns, lamps.post, lamps.head, bay, starMesh].forEach(o => o.visible = false);
   RT.hide(); RT.clearSparks(); target = null;
 }
 function px_() { return S.mode === 'car' ? S.x : S.px; }
@@ -821,7 +856,8 @@ function startMission(def, cb) {
 }
 function cruise(text) {
   clearActors(); MS = null; cruising = true; busy = false;
-  $('pop').style.background = '#3a2a6e'; setPop(text || 'Cruise the bay. Your lights stay on.', 'FREE DRIVE', 'TODAY IS DONE');
+  cruiseText = text || 'Cruise the bay. Your lights stay on.'; cruiseCarHint = /GET IN/.test(cruiseText) && !(S.mode === 'car' && S.veh === 'car'); cruiseT = 0; lastCruisePop = '';
+  $('pop').style.background = '#3a2a6e'; setPop(cruiseText, 'FREE DRIVE', 'TODAY IS DONE'); spawnStars();
   syncButtons(); hud();
 }
 function missionStep(dt, ax, az) {
@@ -995,6 +1031,7 @@ function drawMap(px, pz, heading) {
   const lim = W / 2 / z - 8, clampP = (x, y) => { const L = Math.hypot(x, y); return L > lim ? [x * lim / L, y * lim / L] : [x, y]; };
   // landmarks: gold when lit, grey when dark
   for (const L of LMK.list) { const [x, y] = clampP((L.o.x - px) * MS_, (L.o.z - pz) * MS_); mctx.fillStyle = L.complete ? '#ffcf3f' : L.lit > 0 ? '#ff9fd0' : '#6b6280'; mctx.beginPath(); mctx.arc(x, y, 5, 0, 7); mctx.fill(); }
+  if (cruising) for (const st of stars) if (st.on) { const [x, y] = clampP((st.x - px) * MS_, (st.z - pz) * MS_); mctx.fillStyle = '#ffe9a0'; mctx.strokeStyle = '#ff8a00'; mctx.lineWidth = 2; mctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.6 : 6, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? mctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : mctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } mctx.closePath(); mctx.fill(); mctx.stroke(); }
   for (const g of RT.golds) if (g.on) { const [x, y] = clampP((g.x - px) * MS_, (g.z - pz) * MS_); mctx.fillStyle = '#ffcf3f'; mctx.strokeStyle = '#2a1240'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(x, y, 5, 0, 7); mctx.fill(); mctx.stroke(); }
   if (target) {
     const [tx, tz] = clampP((target.x - px) * MS_, (target.z - pz) * MS_);
@@ -1172,6 +1209,7 @@ function step(dt) {
   // re-plan the glowing route if you wander off it
   if (MS && RT.pts.length && !MS.noReplan && target) { if (RT.distTo(ax, az) > 18) { S.off = (S.off || 0) + dt; if (S.off > 1.2) { S.off = 0; const r = RT.plan({ x: ax, z: az }, target, S.mode === 'car' ? S.h : undefined); RT.show(r.pts, MS.col); } } else S.off = 0; }
   if (started) missionStep(dt, ax, az);
+  if (cruising && !busy && !CIN) cruiseStep(dt, ax, az);
   const showT = target && !busy && !CIN;
   beam.visible = !!showT && !(M.chase && police.visible); ring.visible = !!showT && !M.chase && !(MS && MS.type === 'parking');
   if (target) { beam.position.set(target.x, 35, target.z); ring.position.set(target.x, .5, target.z); }
@@ -1270,5 +1308,5 @@ window.SBGame = {
   get busy() { return busy; }, set busy(v) { busy = v; },
   landmarks: LMK.list.map(L => ({ name: L.name, district: L.district })), SEGS, TOTAL: LMK.TOTAL, DISTRICTS
 };
-window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, get CIN() { return CIN; } } };
+window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, get CIN() { return CIN; } } };
 if (window.SBFlow) window.SBFlow.boot(window.SBGame);

@@ -173,7 +173,7 @@
     const r = E().newGame({ mode: draft.who === 'family' ? 'family' : 'grown', days: draft.days, goal: draft.amt, name: draft.name });
     if (!r.ok) { setup(3); return; }
     Object.assign(G, { setup: true, st: r.st, who: draft.who, pin: draft.pin || null, cur: draft.cur, started: today() }); save(); hudSync();
-    showCode('Your backup code', 'Phones sometimes clear a game\'s memory if it isn\'t opened for a week or so. Keep this code somewhere safe (a photo or a note) to bring your progress back.', () => firstDrop());
+    firstDrop();   // the backup code lives in the menu
   }
   function firstDrop() {
     const v = E().view(G.st), kid = G.who === 'family';
@@ -256,11 +256,9 @@
       <div class="meter"><i style="width:${v.pct}%"></i></div><p class="small">${v.pct}% of ${esc(G.st.name)} · ${info ? info.name.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) + ' ' + (info.complete ? 'is back' : info.pct + '% lit') : ''}</p>
       <p class="teaser">${teaser}</p>
       ${done ? btn('eFin', 'Drive the Festival parade') : ''}
-      ${district ? btn('eCode', 'Update your backup code', true) : ''}
       ${G.st.day === 1 ? btn('eRem', 'Add a daily reminder', true) : ''}
       ${btn('eGo', done ? 'Later' : 'Cruise the bay', !!done)}`);
     if ($('eFin')) $('eFin').onclick = () => { close(); game.endScene(); finale(); };
-    if ($('eCode')) $('eCode').onclick = () => showCode('Backup code', 'Your progress so far. Keep the newest one.', () => dayEnd(info, district));
     if ($('eRem')) $('eRem').onclick = reminder;
     $('eGo').onclick = () => { close(); game.endScene(); game.cruise(done ? 'Come back any time for the Festival parade.' : G.st.day === 1 ? 'Your yellow car is waiting on the promenade. Walk to it and tap GET IN, then cruise the bay!' : 'Today\'s light is on. Cruise the bay and come back tomorrow!'); };
   }
@@ -401,7 +399,7 @@
       $('pendBtn').onclick = tickPending;
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
-      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); location.reload(); } };
+      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sb-stars'); location.reload(); } };
       title(); hudSync();
     },
     menuOpen,
