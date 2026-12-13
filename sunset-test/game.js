@@ -258,7 +258,7 @@ for (let bi = 0; bi < N; bi++) for (let bj = 0; bj < N; bj++) {
 }
 // promenade + palms along the beach road
 walkGeos.push(boxAt(PROM - SIZE + 1, .3, SIZE + 200, (SIZE + PROM) / 2, .15, SIZE / 2, '#f6e3d3'));
-for (let z = -60; z < SIZE + 80; z += 13) if (Math.abs(z - 290) > 16 && Math.abs(z - 178) > 16 && Math.abs(z - 365) > 14) palms.push([SIZE + 3, z, 1.15]);   // gaps where the light-up cameras look out
+for (let z = -60; z < SIZE + 80; z += 13) if (Math.abs(z - 290) > 16 && Math.abs(z - 178) > 16 && Math.abs(z - 365) > 14) palms.push([PROM + 1.4, z, 1.15]);   // gaps where the light-up cameras look out
 for (let z = 6; z < SIZE; z += 26) { const pz = z + rnd() * 8, px = BEACH - 16 + rnd() * 10; if (Math.abs(pz - 335) > 34 && Math.abs(pz - 160) > 26 && Math.abs(pz - 280) > 18) palms.push([px, pz, 1.05]); }
 const bMesh = addMerged(bGeos, bMat);
 const shopTex = lit => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -1249,14 +1249,19 @@ function step(dt) {
     if (ex || ez) { const ax = (r.hit ? r.nx : 0) + ex, az = (r.hit ? r.nz : 0) + ez, al = Math.hypot(ax, az) || 1; r.hit = true; r.nx = ax / al; r.nz = az / al; }
     if (r.hit && (S.bounceT || 0) <= 0) {
       const fx = -Math.sin(S.h), fz = -Math.cos(S.h), dot = fx * r.nx + fz * r.nz;
-      if (dot < -.05 && S.v > 0) {
+      const imp = -dot * S.v;   // how hard we hit, not just whether we touched
+      if (dot < -.05 && S.v > 0 && imp < 5.5) {   // a graze: slide along the wall, no crash
+        const t1x = -r.nz, t1z = r.nx, pk = t1x * fx + t1z * fz, tx = pk >= 0 ? t1x : -t1x, tz = pk >= 0 ? t1z : -t1z;
+        let d = Math.atan2(-tx, -tz) - S.h; d = Math.atan2(Math.sin(d), Math.cos(d)); S.h += d * Math.min(1, dt * 6);
+        S.v *= 1 - Math.min(.5, dt * 2.5 * -dot); r.x += r.nx * .15; r.z += r.nz * .15;
+      } else if (dot < -.05 && S.v > 0) {
         const st = S.steer || 0, wx = -Math.sin(S.h - st * .8), wz = -Math.cos(S.h - st * .8);
         const t1x = -r.nz, t1z = r.nx;
         const pk = (t1x * wx + t1z * wz) + (Math.abs(st) < .1 ? (t1x * fx + t1z * fz) * .5 : 0);
         const tx = pk >= 0 ? t1x : -t1x, tz = pk >= 0 ? t1z : -t1z;
         const dx = tx * .9 + r.nx * .45, dz = tz * .9 + r.nz * .45;
         S.bounceH = Math.atan2(-dx, -dz); S.bounceT = .35;
-        S.v = Math.max(S.v * (dot < -.7 ? .6 : .85), S.stopping ? 0 : 7);
+        S.v = Math.max(S.v * (dot < -.7 ? .6 : .85), S.stopping ? 0 : Math.min(S.v, 7));
         r.x += r.nx * .7; r.z += r.nz * .7;
         S.hop = .25; S.trauma = Math.min(1, (S.trauma || 0) + .35); window.SBFeel.wall();
       }
