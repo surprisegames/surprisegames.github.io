@@ -411,8 +411,8 @@ const inp = { x: 0, y: 0, active: false, id: null, ox: 0, oy: 0 };
 let ctl = localStorage.getItem('sbt-ctl') || 'buttons';
 const pad = { steer: 0, gas: false, brake: false };
 function holdBtn(el, on, off) {
-  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); on(e); el.classList.add('on'); });
-  const end = () => { off(); el.classList.remove('on'); };
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; e.preventDefault(); el.setPointerCapture(e.pointerId); on(e); el.classList.add('on'); });
+  const end = e => { if (e.pointerType === 'touch') return; off(); el.classList.remove('on'); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
 }
 holdBtn($('gasBtn'), () => pad.gas = true, () => pad.gas = false);
@@ -420,10 +420,26 @@ holdBtn($('brakeBtn'), () => pad.brake = true, () => pad.brake = false);
 // one steering pad: left half steers left, right half steers right, slide across without lifting
 const sp = $('steerPad');
 function steerFrom(e) { const r = sp.getBoundingClientRect(); pad.steer = e.clientX < r.left + r.width / 2 ? -1 : 1; $('lBtn').classList.toggle('on', pad.steer < 0); $('rBtn').classList.toggle('on', pad.steer > 0); }
-sp.addEventListener('pointerdown', e => { e.preventDefault(); sp.setPointerCapture(e.pointerId); steerFrom(e); });
-sp.addEventListener('pointermove', e => { if (sp.hasPointerCapture(e.pointerId)) steerFrom(e); });
-const steerEnd = () => { pad.steer = 0; $('lBtn').classList.remove('on'); $('rBtn').classList.remove('on'); };
+sp.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; e.preventDefault(); sp.setPointerCapture(e.pointerId); steerFrom(e); });
+sp.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && sp.hasPointerCapture(e.pointerId)) steerFrom(e); });
+const steerEnd = e => { if (e && e.pointerType === 'touch') return; pad.steer = 0; $('lBtn').classList.remove('on'); $('rBtn').classList.remove('on'); };
 sp.addEventListener('pointerup', steerEnd); sp.addEventListener('pointercancel', steerEnd); sp.addEventListener('lostpointercapture', steerEnd);
+function touchCtl(e) {
+  const box = el => { if (el.hidden || el.closest('[hidden]')) return null; const r = el.getBoundingClientRect(); return r.width ? r : null; };
+  const inB = (r, t, p) => r && t.clientX >= r.left - p && t.clientX <= r.right + p && t.clientY >= r.top - p && t.clientY <= r.bottom + p;
+  const rs = box(sp), rg = box($('gasBtn')), rb = box($('brakeBtn'));
+  let steer = 0, gas = false, brake = false;
+  for (const t of e.touches) {
+    if (inB(rs, t, 14)) steer = t.clientX < rs.left + rs.width / 2 ? -1 : 1;
+    else if (inB(rg, t, 14)) gas = true;
+    else if (inB(rb, t, 10)) brake = true;
+  }
+  pad.steer = steer; pad.gas = gas; pad.brake = brake;
+  $('lBtn').classList.toggle('on', steer < 0); $('rBtn').classList.toggle('on', steer > 0);
+  $('gasBtn').classList.toggle('on', gas); $('brakeBtn').classList.toggle('on', brake);
+  if (e.type !== 'touchend' && e.type !== 'touchcancel' && e.cancelable && [...e.changedTouches].some(t => inB(rs, t, 14) || inB(rg, t, 14) || inB(rb, t, 10))) e.preventDefault();
+}
+['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => document.addEventListener(n, touchCtl, { passive: false }));
 const keys = {};
 addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyE') toggleCar(); if (e.code === 'Space') jump(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
