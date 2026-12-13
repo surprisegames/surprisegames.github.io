@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
 import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=1';
 import { makeRoute } from './route.js?v=2';
+import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
+import { RenderPass } from './addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './addons/postprocessing/OutputPass.js';
 
 const $ = id => document.getElementById(id);
 
@@ -22,11 +26,14 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(62, 1, 0.3, 520);
 
 let quality = 'auto', autoLevel = 2; // 2 high, 1 mid, 0 low
+// glow on the bright lights (windows, bulbs, neon), only on phones fast enough for it
+let composer = null, bloom = null, useBloom = false;
+function render() { if (useBloom && composer) composer.render(); else ren.render(scene, cam); }
 function applyQuality() {
   const lvl = quality === 'high' ? 2 : quality === 'low' ? 0 : autoLevel;
   const dpr = Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][lvl]);
   ren.setPixelRatio(dpr);
-  ren.shadowMap.enabled = lvl > 0; sun.castShadow = lvl > 0;
+  ren.shadowMap.enabled = lvl > 0; sun.castShadow = lvl > 0; useBloom = lvl === 2;
   scene.fog.far = [170, 230, 300][lvl]; cam.far = scene.fog.far + 40; cam.updateProjectionMatrix();
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   resize();
@@ -34,6 +41,7 @@ function applyQuality() {
 function resize() {
   const w = innerWidth, h = innerHeight;
   ren.setSize(w, h, false); cam.aspect = w / h;
+  if (composer) { composer.setPixelRatio(Math.min(ren.getPixelRatio(), 1.5)); composer.setSize(w, h); }
   cam.fov = w > h ? 55 : 64; cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -65,6 +73,13 @@ sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 300 });
 sun.shadow.bias = -0.0008;
 const fill = new THREE.DirectionalLight('#ffe6f0', 1.1); scene.add(fill);
+// reflections: cars, the boat and glass pick up the colours of the sky (rebuilt when the time of day changes)
+const pmrem = new THREE.PMREMGenerator(ren), envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
+let envRT = null;
+function updateEnv() { const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; if (old) old.dispose(); }
+scene.environmentIntensity = .5;
+composer = new EffectComposer(ren); composer.addPass(new RenderPass(scene, cam));
+bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .3, .35, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
 
 
 // ---------- ground, roads, sea ----------
@@ -84,7 +99,39 @@ const asphaltMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughnes
 addMerged(ground, asphaltMat, false);
 addMerged(lanes, new THREE.MeshBasicMaterial({ vertexColors: true }), false);
 addMerged(sandGeo, flat(), false);
-const seaMat = new THREE.MeshStandardMaterial({ color: '#2fb3d6', roughness: .2, metalness: .35 });
+// the sea: moving waves, a glittering path under the sun, turquoise shallows and white foam on the sand
+const seaMat = new THREE.ShaderMaterial({
+  fog: true,
+  uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, deep: { value: new THREE.Color('#2fb3d6') }, shallow: { value: new THREE.Color('#5fe3d4') }, skyc: { value: new THREE.Color('#ffb36b') }, sunc: { value: new THREE.Color('#ffe08a') }, sd: { value: new THREE.Vector3(.85, .1, -.42).normalize() }, shore: { value: 0 } }]),
+  vertexShader: `#include <fog_pars_vertex>
+varying vec3 wp; void main(){ vec4 w = modelMatrix * vec4(position, 1.); wp = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`,
+  fragmentShader: `uniform float uT, shore; uniform vec3 deep, shallow, skyc, sunc, sd; varying vec3 wp;
+#include <fog_pars_fragment>
+void main(){
+  vec2 p = wp.xz; float t = uT;
+  float dx = .09 * cos(p.x * .21 + t * 1.3) + .05 * cos(p.x * .53 + p.y * .31 - t * 1.9) * 1.7 + .035 * cos(dot(p, vec2(1.1, 1.7)) + t * 2.7) * 2.;
+  float dz = .07 * cos(p.y * .17 - t * 1.1) + .05 * cos(p.x * .53 + p.y * .31 - t * 1.9) + .035 * cos(dot(p, vec2(1.1, 1.7)) + t * 2.7) * 3.4 + .03 * cos(p.y * .9 + p.x * .2 + t * 3.1) * 2.;
+  float far = 1. / (1. + length(cameraPosition.xz - p) * .025);   // calmer far away: no shimmering stripes
+  vec3 n = normalize(vec3(-dx * far, 1., -dz * far));
+  vec3 V = normalize(cameraPosition - wp);
+  float fres = pow(1. - max(dot(n, V), 0.), 3.);
+  float d = wp.x - shore;
+  vec3 col = mix(shallow, deep, smoothstep(2., 70., d));
+  col = mix(col, skyc, .06 + fres * .4);
+  vec3 Rf = reflect(-V, n); float s = max(dot(Rf, sd), 0.);
+  col += sunc * (pow(s, 220.) * 3. + pow(s, 14.) * .22);
+  float edge = 2.2 + .9 * sin(p.y * .13 + t * 1.1) + .5 * sin(p.y * .41 - t * 1.7);
+  float foam = smoothstep(edge, edge - 1.6, d) + smoothstep(edge + 5.5, edge + 4.6, d) * smoothstep(edge + 3.4, edge + 4.4, d) * (.5 + .5 * sin(t * 1.3 + p.y * .07));
+  col = mix(col, vec3(1.), clamp(foam, 0., 1.) * .85);
+  gl_FragColor = vec4(col, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`
+});
+seaMat.uniforms.shore.value = BEACH; seaMat.uniforms.sd.value = skyMat.uniforms.sd.value;
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 1400), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(BEACH + 450, .12, SIZE / 2); scene.add(sea);
 
 // ---------- window textures ----------
@@ -194,7 +241,7 @@ function carGeo(col) {
 const lightGeo = mergeGeometries([boxAt(.55, .26, .1, -.7, .85, 2.23, '#ff2a4a'), boxAt(.55, .26, .1, .7, .85, 2.23, '#ff2a4a'),
   boxAt(.5, .24, .1, -.7, .8, -2.23, '#fff6c8'), boxAt(.5, .24, .1, .7, .8, -2.23, '#fff6c8')]);
 const lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-const carMat = flat({ roughness: .4, metalness: .35 });
+const carMat = flat({ roughness: .38, metalness: .12 });
 function makeCar(col) { const m = new THREE.Mesh(carGeo(col), carMat); m.add(new THREE.Mesh(lightGeo, lightMat)); m.castShadow = true; scene.add(m); return m; }
 
 function personGeo(shirt, cap) {
@@ -282,7 +329,7 @@ const carLamp = new THREE.PointLight('#ffe6f4', 0, 14, 1.6); carLamp.position.se
 function carNight(k) { const n = k === 'night' || k === 'dusk' ? 1 : 0; headBeam.material.opacity = .75 * n; underGlow.material.opacity = 1 * n; carLamp.intensity = k === 'night' || k === 'dusk' ? 40 : k === 'sunset' ? 12 : 0; }
 
 // ---------- mission rides: the yellow supercar plus a boat, a red sports car, Rosa's motorbike, the lamp van, a beach buggy and a seaplane ----------
-const ride = new THREE.Group(); scene.add(ride);
+const ride = new THREE.Group(); ride.rotation.order = 'YXZ'; scene.add(ride);
 scene.remove(car); ride.add(car); car.remove(headBeam); car.remove(underGlow); car.remove(carLamp); ride.add(headBeam); ride.add(underGlow); ride.add(carLamp);
 function riderGeo(shirt, y, z) { // a seated rider, for the open vehicles
   const h = new THREE.SphereGeometry(.26, 10, 8); h.translate(0, y + 1.05, z);
@@ -309,16 +356,28 @@ const RIDE_GEO = {
     ...[[-.8, -.3], [.8, -.3], [-.8, 1.1], [.8, 1.1]].map(([x, z]) => boxAt(.1, 1.5, .1, x, 1.7, z, '#2ad4c4')), boxAt(1.7, .1, .1, 0, 2.45, -.3, '#2ad4c4'), boxAt(1.7, .1, .1, 0, 2.45, 1.1, '#2ad4c4'),
     boxAt(.1, .1, 1.5, -.8, 2.45, .4, '#2ad4c4'), boxAt(.1, .1, 1.5, .8, 2.45, .4, '#2ad4c4'),
     wheel(-1.05, .6, -1.15, .6, .5), wheel(1.05, .6, -1.15, .6, .5), wheel(-1.05, .6, 1.2, .62, .55), wheel(1.05, .6, 1.2, .62, .55), ...riderGeo('#ff2fa8', 1.2, .35)],
-  boat: () => {
-    const hull = (w, len, h, y, col) => { const sh = new THREE.Shape(); sh.moveTo(0, len * .55); sh.quadraticCurveTo(w * .5, len * .3, w * .5, -len * .1); sh.lineTo(w * .45, -len * .45); sh.lineTo(-w * .45, -len * .45); sh.lineTo(-w * .5, -len * .1); sh.quadraticCurveTo(-w * .5, len * .3, 0, len * .55);
-      const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 6 }); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return tint(g, col); };
-    return [hull(2.8, 6.2, .9, 0, '#ffffff'), hull(2.86, 6.3, .22, .55, '#2ad4c4'), hull(2.5, 5.6, .12, .9, '#d9b48a'),
-      boxAt(1.7, 1.1, 1.6, 0, 1.55, .5, '#ffffff'), boxAt(1.6, .5, .1, 0, 1.85, -.32, '#7f9fd8'), boxAt(1.9, .12, 1.9, 0, 2.15, .5, '#ff6f91'),
-      boxAt(.08, 2.2, .08, 0, 3.2, 1.2, '#d8d4e6'), boxAt(.9, .5, .05, .45, 4, 1.2, '#ff2fa8'), ...riderGeo('#ff2fa8', 1.05, -.9)];
+  boat: () => { // the speedboat: deep-V hull, raked windscreen, twin outboards, chrome rails, racing stripes
+    const plan = (w, len) => { const sh = new THREE.Shape(); sh.moveTo(0, len * .58); sh.bezierCurveTo(w * .22, len * .5, w * .5, len * .22, w * .5, -len * .05); sh.lineTo(w * .47, -len * .42); sh.lineTo(-w * .47, -len * .42); sh.lineTo(-w * .5, -len * .05); sh.bezierCurveTo(-w * .5, len * .22, -w * .22, len * .5, 0, len * .58); return sh; };
+    const hull = (w, len, h, y, col, vee = 0) => { const g = new THREE.ExtrudeGeometry(plan(w, len), { depth: h, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
+      if (vee) { const P = g.attributes.position; for (let k = 0; k < P.count; k++) if (P.getY(k) < y + .01) { P.setX(k, P.getX(k) * vee); P.setY(k, P.getY(k) - .25 * (1 - Math.min(1, Math.abs(P.getZ(k)) / len))); } g.computeVertexNormals(); }
+      return tint(g, col); };
+    const tilt = (w, h, d, x, y, z, a, col) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(a); g.translate(x, y, z); return tint(g, col); };
+    const rail = (x0, z0, x1, z1, y) => { const L = Math.hypot(x1 - x0, z1 - z0), g = new THREE.CylinderGeometry(.045, .045, L, 6); g.rotateX(Math.PI / 2); g.rotateY(Math.atan2(x1 - x0, z1 - z0)); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); return tint(g, '#e8ecf4'); };
+    const W = 2.7, LEN = 7.6;
+    return [hull(W, LEN, .85, -.25, '#ffffff', .3), hull(W * 1.01, LEN * 1.01, .14, .08, '#1d2a5c'), hull(W * 1.015, LEN * 1.012, .2, .3, '#ff2fa8'), hull(W * 1.016, LEN * 1.013, .07, .52, '#2ad4c4'),
+      hull(W * .94, LEN * .95, .12, .62, '#ffffff'), boxAt(W * .78, .1, 3.2, 0, .72, .95, '#c98f5a'),
+      ...[-1.1, -.55, 0, .55, 1.1, 1.65, 2.2].map(z => boxAt(W * .78, .02, .03, 0, .78, z, '#8a5a34')),
+      boxAt(W * .84, .5, .9, 0, .95, -.95, '#f4f2fa'), tilt(W * .8, .06, 1.0, 0, 1.45, -1.25, -.75, '#7fd0ff'), tilt(W * .82, .08, .08, 0, 1.78, -.92, 0, '#e8ecf4'),
+      boxAt(.62, .55, .6, -.48, 1.0, .25, '#ff2fa8'), boxAt(.62, .7, .14, -.48, 1.3, .55, '#ff2fa8'), boxAt(.62, .55, .6, .48, 1.0, .25, '#2a1f4a'), boxAt(.62, .7, .14, .48, 1.3, .55, '#2a1f4a'),
+      boxAt(.5, .32, .18, -.48, 1.28, -.6, '#14121c'), (() => { const g = new THREE.TorusGeometry(.2, .04, 6, 14); g.rotateX(-.9); g.translate(-.48, 1.5, -.48); return tint(g, '#14121c'); })(),
+      ...[-.62, .62].flatMap(x => [boxAt(.5, .95, .6, x, .8, 3.15, '#1a1a2a'), boxAt(.52, .14, .62, x, 1.12, 3.15, '#ff2fa8'), boxAt(.22, .9, .22, x, .12, 3.3, '#2a2a3a'), boxAt(.4, .14, .5, x, -.35, 3.35, '#2a2a3a')]),
+      rail(-W * .4, -2.2, -W * .44, 1.6, 1.0), rail(W * .4, -2.2, W * .44, 1.6, 1.0), rail(-W * .4, -2.2, 0, -3.9, 1.0), rail(W * .4, -2.2, 0, -3.9, 1.0),
+      boxAt(.12, .12, .12, -W * .5, .72, -1.6, '#ff3b4e'), boxAt(.12, .12, .12, W * .5, .72, -1.6, '#3bff8a'), boxAt(.08, .9, .08, 0, 1.25, 2.5, '#e8ecf4'), boxAt(.5, .3, .03, .25, 1.6, 2.5, '#ff2fa8'),
+      ...riderGeo('#2ad4c4', .82, .2).map(g => g.translate(-.48, 0, 0))];
   }
 };
 const RIDES = { car };
-for (const k of Object.keys(RIDE_GEO)) { const m = new THREE.Mesh(mergeGeometries(RIDE_GEO[k]().map(ni)), flat({ roughness: .55 })); m.castShadow = true; m.visible = false;
+for (const k of Object.keys(RIDE_GEO)) { const m = new THREE.Mesh(mergeGeometries(RIDE_GEO[k]().map(ni)), flat(k === 'boat' || k === 'plane' ? { roughness: .32, metalness: .12, flatShading: false } : { roughness: .55 })); m.castShadow = true; m.visible = false;
   if (k !== 'boat' && k !== 'plane') { const l = new THREE.Mesh(lightGeo, lightMat); l.scale.set(k === 'bike' ? .3 : 1, 1, k === 'van' ? 1.2 : k === 'bike' ? .4 : .75); m.add(l); }
   ride.add(m); RIDES[k] = m; }
 // Mia's red sports car: the same shape as yours, in red
@@ -331,11 +390,31 @@ const VEH = {
   plane: { name: 'Captain Jo\'s seaplane', max: 32, acc: 7, turn: .95, r: 3, air: true },
   van: { name: 'the lamp van', max: 16, acc: 6.5, turn: 1.2, r: 2.1 },
   buggy: { name: 'Kai\'s beach buggy', max: 18, acc: 9, turn: 1.65, r: 1.6, sand: true },
-  boat: { name: 'the little boat', max: 15, acc: 6, turn: 1.05, r: 2.4, water: true }
+  boat: { name: 'the speedboat', max: 24, acc: 10, turn: 1.25, r: 2.6, water: true }
 };
 // a wake behind the boat
-const wake = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-wake.position.set(0, .02, 7); wake.scale.set(3, 1, 9); ride.add(wake);
+const foamTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+  for (let i = 0; i < 1400; i++) { const y = Math.pow(Math.random(), 1.6) * 256, a = Math.pow(1 - y / 256, 1.5) * (.15 + Math.random() * .45); x.fillStyle = `rgba(255,255,255,${a})`; x.beginPath(); x.ellipse(Math.random() * 64, y, 1 + Math.random() * 3, .6 + Math.random() * 1.4, 0, 0, 7); x.fill(); }
+  const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.25, 'rgba(0,0,0,0)'); g.addColorStop(.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(0, 0, 64, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; return t; })();
+const wakeMat = new THREE.MeshBasicMaterial({ map: foamTex, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+const wake = new THREE.Group(); ride.add(wake);
+for (const [a, x, w] of [[.42, -1.0, 1.6], [-.42, 1.0, 1.6], [0, 0, 2.0]]) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(0, 0, .5); const m = new THREE.Mesh(g, wakeMat); m.position.set(x, .05, 3.0); m.rotation.y = a; m.scale.set(w, 1, 18); wake.add(m); }
+// bow spray: a small pool of white droplets
+const SPN = 70, spray = { p: new Float32Array(SPN * 3), v: new Float32Array(SPN * 3), life: new Float32Array(SPN), i: 0 };
+const sprayGeo = new THREE.BufferGeometry(); sprayGeo.setAttribute('position', new THREE.BufferAttribute(spray.p, 3));
+const sprayPts = new THREE.Points(sprayGeo, new THREE.PointsMaterial({ color: '#f2fbff', size: .26, transparent: true, opacity: .9, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16, 16, 1, 16, 16, 15); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })() })); sprayPts.frustumCulled = false; scene.add(sprayPts);
+for (let k = 0; k < SPN; k++) spray.p[k * 3 + 1] = -99;
+function sprayStep(dt, on, sp) {
+  if (on) for (let n = 0; n < (sp > 14 ? 3 : 1); n++) { const k = spray.i = (spray.i + 1) % SPN, side = n % 2 ? 1 : -1, ch = Math.cos(S.h), sh = Math.sin(S.h);
+    const lx = side * 1.2, lz = -1.6; spray.p[k * 3] = S.x + lx * ch + lz * sh; spray.p[k * 3 + 1] = .3; spray.p[k * 3 + 2] = S.z - lx * sh + lz * ch;
+    const out = 2 + Math.random() * 2.5; spray.v[k * 3] = side * out * ch - sh * sp * .3; spray.v[k * 3 + 1] = 2.5 + Math.random() * 2.5; spray.v[k * 3 + 2] = -side * out * sh - ch * sp * .3; spray.life[k] = .55; }
+  for (let k = 0; k < SPN; k++) { if (spray.life[k] <= 0) { spray.p[k * 3 + 1] = -99; continue; } spray.life[k] -= dt; spray.v[k * 3 + 1] -= 14 * dt; for (let a = 0; a < 3; a++) spray.p[k * 3 + a] += spray.v[k * 3 + a] * dt; }
+  sprayGeo.attributes.position.needsUpdate = true;
+}
+// the seaplane's shadow on the ground when it flies
+const planeShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(20,10,40,.55)'); g.addColorStop(1, 'rgba(20,10,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false }));
+planeShadow.visible = false; scene.add(planeShadow);
 // the yellow car waits, parked, while you ride something else
 const parked = new THREE.Mesh(car.geometry, carMat); parked.add(new THREE.Mesh(sportsLights, lightMat)); parked.castShadow = true; parked.visible = false; scene.add(parked);
 const START = { x: N * CELL + ROAD / 2 + 3.3, z: SIZE - 20, h: 0 };
@@ -786,7 +865,9 @@ function setTod(k) {
   skyMat.uniforms.a.value.set(t.a); skyMat.uniforms.b.value.set(t.b); skyMat.uniforms.c.value.set(t.c);
   scene.fog.color.set(t.fog); sun.color.set(t.sun); sun.intensity = t.si;
   hemi.color.set(t.hemi[0]); hemi.groundColor.set(t.hemi[1]); hemi.intensity = t.hemi[2]; fill.intensity = t.fill;
-  seaMat.color.set(t.sea); carNight(k); bMat.emissiveIntensity = t.win; ren.toneMappingExposure = t.exp;
+  const su = seaMat.uniforms; su.deep.value.set(t.sea).multiplyScalar(.62); su.shallow.value.set(t.sea).lerp(new THREE.Color('#2fd6c4'), t.n > .5 ? .2 : .5); su.skyc.value.set(t.c); su.sunc.value.set(t.disk || t.sun).multiplyScalar(t.disk ? 1 - .6 * t.n : .6);
+  if (bloom) { bloom.strength = .12 + .3 * t.n; bloom.threshold = 1.05 - .22 * t.n; }
+  updateEnv(); carNight(k); bMat.emissiveIntensity = t.win; ren.toneMappingExposure = t.exp;
   skyMat.uniforms.ss.value = t.disk ? 1 : 0; if (t.disk) skyMat.uniforms.sc.value.set(t.disk);
 }
 function worldTod() { setTod(todMode === 'auto' ? clockTod() : todMode); document.querySelectorAll('#todSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === todMode)); }
@@ -992,7 +1073,7 @@ function worldTodIfFree() { if (!CIN) worldTod(); }
 const clock = new THREE.Clock(); let fpsT = 0, fpsN = 0, autoT = 0, autoFrames = 0, started = false, total = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV1 = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 function step(dt) {
-  total += dt;
+  total += dt; seaMat.uniforms.uT.value = total;
   let ix = 0, iy = 0;
   if (keys.ArrowLeft || keys.KeyA) ix = -1; if (keys.ArrowRight || keys.KeyD) ix = 1;
   if (keys.ArrowUp || keys.KeyW) iy = -1; if (keys.ArrowDown || keys.KeyS) iy = 1;
@@ -1048,8 +1129,10 @@ function step(dt) {
     S.hop = Math.max(0, (S.hop || 0) - dt);
     ride.position.set(S.x, S.cy + S.alt + Math.sin(S.hop / .25 * Math.PI) * .25, S.z); ride.rotation.y = S.h;
     ride.rotation.z = -ix * Math.min(1, Math.abs(S.v) / 20) * (air ? .5 : wet ? .1 : S.veh === 'bike' ? .2 : .04);
-    ride.rotation.x = air ? (S.alt < ALT - 1 ? .13 : 0) : wet ? -Math.min(1, S.v / V.max) * .07 + Math.sin(total * 1.3) * .025 : 0;
-    wake.material.opacity = wet ? Math.min(.55, S.v / V.max * .6) : 0; wake.scale.z = 4 + S.v * .5; wake.position.z = 3.2 + wake.scale.z / 2;
+    ride.rotation.x = air ? (S.alt < ALT - 1 ? .13 : 0) : wet ? Math.min(1, S.v / V.max) * .085 + Math.sin(total * 1.3) * .02 : 0;
+    wakeMat.opacity = wet ? Math.min(.7, S.v / 14) : 0; wake.visible = wakeMat.opacity > .01; wake.position.y = .13 - ride.position.y; wake.rotation.x = -ride.rotation.x;
+    sprayStep(dt, wet && S.v > 7, S.v);
+    planeShadow.visible = air; if (air) { const sc = 9 - S.alt * .06; planeShadow.position.set(S.x + S.alt * .35, S.x > BEACH ? .2 : .25, S.z + S.alt * .15); planeShadow.scale.set(sc * 1.3, 1, sc); planeShadow.rotation.y = S.h; }
   } else {
     // ◀ ▶ turn, WALK goes forward; keep holding and you speed up into a run
     S.fs = (S.fs || 0) + (ix - (S.fs || 0)) * Math.min(1, dt * 8);
@@ -1144,7 +1227,7 @@ function flashMsg(t) { const f = $('flashMsg'); f.textContent = t; f.hidden = fa
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 1 / 20);
-  step(dt); ren.render(scene, cam);
+  step(dt); render();
   if (S.snap && MS) { // the photo mission: a postcard shot of the nearest landmark from the lookout
     S.snap = false; let url = null;
     const L = LMK.list.reduce((a, b) => Math.hypot(b.center.x - target.x, b.center.z - target.z) < Math.hypot(a.center.x - target.x, a.center.z - target.z) ? b : a);
@@ -1152,7 +1235,7 @@ function loop() {
     const W0 = ren.domElement.width, H0 = ren.domElement.height, pr = ren.getPixelRatio();
     ren.setPixelRatio(1); ren.setSize(640, 480, false); sky.position.copy(pc.position); ren.render(scene, pc); sky.position.copy(cam.position);
     try { url = ren.domElement.toDataURL('image/jpeg', .8); } catch (e) {}
-    ren.setPixelRatio(pr); ren.setSize(innerWidth, innerHeight, false); ren.render(scene, cam);
+    ren.setPixelRatio(pr); ren.setSize(innerWidth, innerHeight, false); render();
     MS.photoOf = L.name;
     const f = $('camFlash'); f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); setTimeout(() => f.hidden = true, 700);
     window.SBFeel.snap && window.SBFeel.snap(); finish(url);
