@@ -156,8 +156,8 @@ export function makeRoute(scene, W) {
       const d = Math.hypot(px - g.x, pz - g.z);
       if (d < MAG + 1) { const k = Math.min(1, dt * 7); g.x += (px - g.x) * k; g.z += (pz - g.z) * k; }
       if (d < R + .8) { g.on = false; gotG++; g1++; }
-      sc.setScalar(1 + Math.sin(t * 5) * .1); m4.compose(v.set(g.x, 1.9 + Math.sin(t * 2.5 + i) * .35, g.z), q, sc); golds.setMatrixAt(i, m4);
-      sc.setScalar(1); m4.compose(v.set(g.x, 0, g.z), new THREE.Quaternion(), sc); pillars.setMatrixAt(i, m4);
+      sc.setScalar(1 + Math.sin(t * 5) * .1); m4.compose(v.set(g.x, 1.9 + Math.sin(t * 2.5 + i) * .35 + py, g.z), q, sc); golds.setMatrixAt(i, m4);
+      sc.set(1, 1 + py / 26, 1); m4.compose(v.set(g.x, 0, g.z), new THREE.Quaternion(), sc); pillars.setMatrixAt(i, m4);
     }
     golds.instanceMatrix.needsUpdate = true; pillars.instanceMatrix.needsUpdate = true;
     chev.offset.y = (chev.offset.y - dt * .9) % 1;

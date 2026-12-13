@@ -19,29 +19,29 @@
   const money = n => cur().p + num(n) + cur().s;
 
   // ---------- missions: who asks, what for ----------
-  const WELCOME = { type: 'welcome', col: '#ff2fa8', tag: 'WELCOME TO SUNSET BAY', title: 'The pier is dark', who: 'Rosa',
-    lines: ['Rosa: "The pier lights went out! Stop by the pink ring, then flip the big switch."', 'Hold WALK, turn with ◀ ▶. Flip the big switch on the sand!'] };
+  const WELCOME = { type: 'arrival', veh: 'boat', col: '#ff2fa8', tag: 'WELCOME TO SUNSET BAY', title: 'Arriving at sunset', who: 'Rosa',
+    lines: ['Rosa, on the beach: "Welcome! The whole bay has gone dark… even the pier. Come ashore by the pink ring!"', 'Hold WALK, turn with ◀ ▶. Flip the big pier switch on the sand!'] };
   const MIS = {
     escort: { who: 'Grandma Lou', col: '#ff7a2f', tag: 'HELP', title: 'Help Grandma Lou across', theme: 'kind', thanks: '"Thank you, dear. You have a kind heart."',
       lines: ['Grandma Lou: "The crossing lights went out. Could you walk me over, dear?"'], teaser: 'Grandma Lou\'s crossing has gone dark…' },
-    delivery: { who: 'Rosa', col: '#ff2fa8', tag: 'DELIVERY', title: 'Flowers for Rosa', theme: 'help', thanks: '"Beautiful! The café will look lovely tonight."',
-      lines: ['Rosa: "Could you bring the flowers to my friend\'s stall? Follow the glowing arrows!"'], teaser: 'Rosa needs a delivery for Palm Café…' },
-    follow: { who: 'Officer Mia', col: '#e8383f', tag: 'HERO', title: 'Stop the getaway van', theme: 'tidy', thanks: '"Great driving! Sunset Bay is safe again."',
-      lines: ['Officer Mia: "The bank on Palm Street was robbed! Catch the van with the red light. Bump it or stay close."'], teaser: 'Officer Mia needs a fast driver…' },
+    delivery: { who: 'Rosa', veh: 'bike', col: '#ff2fa8', tag: 'DELIVERY · ROSA\'S MOTORBIKE', title: 'Flowers for Rosa', theme: 'help', thanks: '"Beautiful! The café will look lovely tonight."',
+      lines: ['Rosa: "Take my fast motorbike and rush these flowers to my friend\'s stall. Follow the glowing arrows!"'], teaser: 'Rosa needs a delivery for Palm Café…' },
+    follow: { who: 'Officer Mia', veh: 'sports', col: '#e8383f', tag: 'HERO · RED SPORTS CAR', title: 'Stop the getaway van', theme: 'tidy', thanks: '"Great driving! Sunset Bay is safe again."',
+      lines: ['Officer Mia: "The bank on Palm Street was robbed! Borrow my red sports car and catch the van with the red light. Bump it or stay close."'], teaser: 'Officer Mia needs a fast driver…' },
     find: { who: 'Dot', col: '#d9a066', tag: 'FIND', title: 'Where is Biscuit?', theme: 'kind', thanks: '"Biscuit! You found him! Thank you so much!"',
       lines: ['Dot: "Biscuit ran off when the lights went out! Drive to the crossing, then follow his paw prints."'], teaser: 'A little dog is lost in the dark…' },
-    lamprun: { who: 'Mr Ade', col: '#ffb000', tag: 'LAMP RUN', title: 'The lamp run', theme: 'ready', thanks: '"Look at them glow! Street by street, we\'re getting there."',
-      lines: ['Mr Ade the lamp keeper: "Six street lamps are out. Drive past each one to switch it on."', 'Drive past the dark lamps.'], teaser: 'Mr Ade has six dark street lamps…' },
-    gather: { who: 'Nell', col: '#ff8a3d', tag: 'GATHER', title: 'Festival lanterns', theme: 'tidy', thanks: '"All my lanterns! The festival is getting closer."',
-      lines: ['Nell: "The wind blew my festival lanterns all over town. Could you gather them?"', 'Collect the lanterns.'], teaser: 'Nell\'s lanterns are scattered across town…' },
+    lamprun: { who: 'Mr Ade', veh: 'van', col: '#ffb000', tag: 'LAMP RUN · THE LAMP VAN', title: 'The lamp run', theme: 'ready', thanks: '"Look at them glow! Street by street, we\'re getting there."',
+      lines: ['Mr Ade the lamp keeper: "Hop in my lamp van! Six street lamps are out. Drive past each one to switch it on."', 'Drive past the dark lamps.'], teaser: 'Mr Ade has six dark street lamps…' },
+    gather: { who: 'Nell', veh: 'plane', col: '#ff8a3d', tag: 'GATHER · SEAPLANE', title: 'Sky lanterns', theme: 'tidy', thanks: '"All my lanterns! The festival is getting closer."',
+      lines: ['Nell: "The wind lifted my festival sky lanterns over the town! Captain Jo lends you the seaplane. Fly through them to bring them home."', 'Fly through the sky lanterns.'], teaser: 'Nell\'s lanterns are drifting into the sky…' },
     passenger: { who: 'Nell', col: '#2ad4c4', tag: 'RIDE', title: 'A ride for Nell', theme: 'learn', thanks: '"Thanks for the ride. Now you know my little secret."',
       lines: ['Nell is waiting by the road. Pick her up!'],
       talk: ['"When I was little, Sunset Bay had a Festival of Lights every summer."', '"Then one year the lights went out, and nobody could pay to fix them."', '"So I started saving. One coin, every single day."', '"A coin a day doesn\'t look like much. But look how far it goes!"', '"Don\'t tell anyone yet. The festival is coming back!"'],
       teaser: 'Nell wants to tell you a secret…' },
     parking: { who: 'Benny', col: '#8f6bff', tag: 'PARKING', title: 'Benny\'s delivery bay', theme: 'help', thanks: '"Perfect parking! The new games are in."',
       lines: ['Benny: "New arcade games are coming! Stop in my delivery box so they can unload."'], teaser: 'Benny needs a careful driver…' },
-    photo: { who: 'Kai', col: '#1f6fe0', tag: 'PHOTO', title: 'Kai\'s festival photo', theme: 'learn', thanks: '"What a shot! That\'s going on the festival poster."',
-      lines: ['Kai the lifeguard: "Can you take a photo for the festival poster? Drive to the lookout and stop."'], teaser: 'Kai needs a photographer…' },
+    photo: { who: 'Kai', veh: 'buggy', col: '#1f6fe0', tag: 'PHOTO · BEACH BUGGY', title: 'Kai\'s festival photo', theme: 'learn', thanks: '"What a shot! That\'s going on the festival poster."',
+      lines: ['Kai the lifeguard: "Borrow my beach buggy! Drive out on the sand and take a photo for the festival poster."'], teaser: 'Kai needs a photographer…' },
     foot: { who: 'Kai', col: '#1f6fe0', tag: 'ON FOOT', title: 'The beach run', theme: 'ready', thanks: '"You found the festival bulb! Fast feet!"',
       lines: ['Kai: "A festival bulb is shining on the beach. Park by the sand, then run and grab it!"', 'Hold WALK: you speed up into a run.'], teaser: 'Something is shining on the beach…' }
   };
@@ -262,7 +262,7 @@
     if ($('eFin')) $('eFin').onclick = () => { close(); game.endScene(); finale(); };
     if ($('eCode')) $('eCode').onclick = () => showCode('Backup code', 'Your progress so far. Keep the newest one.', () => dayEnd(info, district));
     if ($('eRem')) $('eRem').onclick = reminder;
-    $('eGo').onclick = () => { close(); game.endScene(); game.cruise(done ? 'Come back any time for the Festival parade.' : 'Today\'s light is on. Cruise the bay and come back tomorrow!'); };
+    $('eGo').onclick = () => { close(); game.endScene(); game.cruise(done ? 'Come back any time for the Festival parade.' : G.st.day === 1 ? 'Your yellow car is waiting on the promenade. Walk to it and tap GET IN, then cruise the bay!' : 'Today\'s light is on. Cruise the bay and come back tomorrow!'); };
   }
 
   // ---------- the grown-up's 4-digit code ----------

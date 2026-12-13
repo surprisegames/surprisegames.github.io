@@ -130,7 +130,8 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 .coin{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#ffcf3f 45%,#d99a00);box-shadow:0 0 14px #ffcf3f;transition:transform .42s cubic-bezier(.4,-.3,.6,1),opacity .42s}
 .flashMsg{position:fixed;left:50%;top:calc(132px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffcf3f;color:#2a1240;font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;padding:8px 18px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .flashMsg[hidden],.camFlash[hidden]{display:none}.flashMsg.go{animation:fm 1.8s ease-out forwards}@keyframes fm{0%{transform:translate(-50%,10px) scale(.8);opacity:0}12%{transform:translate(-50%,0) scale(1.06);opacity:1}80%{opacity:1}100%{opacity:0}}
-.camFlash{position:fixed;inset:0;background:#fff;pointer-events:none}.camFlash.go{animation:cf .7s ease-out forwards}@keyframes cf{from{opacity:1}to{opacity:0}}
+.camFlash{position:fixed;inset:0;background:#fff;pointer-events:none}
+.fade{position:fixed;inset:0;background:#140a24;opacity:0;transition:opacity .35s;pointer-events:none;z-index:4}.fade.on{opacity:1}.fade[hidden]{display:none}.camFlash.go{animation:cf .7s ease-out forwards}@keyframes cf{from{opacity:1}to{opacity:0}}
 @media (orientation:landscape) and (max-height:560px){.luAmt{bottom:110px}.luNote{bottom:84px}.jar{transform:scale(.75);bottom:8px}}
 </style>
 </head>
@@ -143,6 +144,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
 <div class="flashMsg" id="flashMsg" hidden></div>
 <div class="camFlash" id="camFlash" hidden></div>
+<div class="fade" id="fade" hidden></div>
 <button id="carBtn">GET OUT</button>
 <div class="steer" id="steerPad"><button id="lBtn" tabindex="-1" aria-label="Steer left">◀</button><button id="rBtn" tabindex="-1" aria-label="Steer right">▶</button></div>
 <div class="ctl"><button id="gasBtn">GAS</button></div>
@@ -183,7 +185,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script src="sunset-engine.js?v=2"></script>
 <script src="feel.js?v=2"></script>
-<script src="flow.js?v=1"></script>
-<script type="module" src="game.js?v=15"></script>
+<script src="flow.js?v=3"></script>
+<script type="module" src="game.js?v=17"></script>
 </body>
 </html>
