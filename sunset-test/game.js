@@ -381,9 +381,9 @@ function placeMission() {
   par = m.kind === 'chase' ? 75 : m.kind === 'grandma' ? 55 + d0 * .35 : 25 + d0 * .3;
 }
 let mt = 0, par = 60;   // mission clock (only runs while you play) and the Hero Pass time
-function addSaved(a) { saved = Math.min(600, saved + a); $('savedLbl').textContent = `Saved ${saved} of 600 (test)`; $('barFill').style.width = (saved / 6) + '%'; }
+function addSaved(a) { if (a > 0) window.SBFeel.coin(); saved = Math.min(600, saved + a); $('savedLbl').textContent = `Saved ${saved} of 600 (test)`; $('barFill').style.width = (saved / 6) + '%'; }
 function finishMission(line) {
-  busy = true; const m = curM();
+  busy = true; window.SBFeel.done(); const m = curM();
   window.SBAfter.show({ m, line: line || 'Done!', amt: m.amt, secs: mt, par, onSaved: addSaved, onNext: nextMission });
 }
 function nextMission() { mi++; busy = false; if (MISSIONS[(mi - 1) % MISSIONS.length].kind === 'night') setTod(tod); placeMission(); }
@@ -441,6 +441,10 @@ function touchCtl(e) {
 }
 ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => document.addEventListener(n, touchCtl, { passive: false }));
 const keys = {};
+function releaseAll() { pad.steer = 0; pad.gas = false; pad.brake = false; for (const k in keys) keys[k] = false; inp.active = false; inp.x = inp.y = 0;
+  ['lBtn', 'rBtn', 'gasBtn', 'brakeBtn'].forEach(i => $(i).classList.remove('on')); if ($('stick')) $('stick').hidden = true; }
+addEventListener('blur', releaseAll); addEventListener('pagehide', releaseAll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); window.SBFeel.pause(); } else { window.SBFeel.resume(); clock.getDelta(); } });
 addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyE') toggleCar(); if (e.code === 'Space') jump(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const stick = $('stick'), knob = $('knob');
@@ -550,7 +554,7 @@ function drawMap(px, pz, heading) {
 
 // ---------- loop ----------
 const clock = new THREE.Clock(); let fpsT = 0, fpsN = 0, autoT = 0, autoFrames = 0, started = false, total = 0;
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV1 = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 function step(dt) {
   total += dt;
   let ix = inp.x, iy = inp.y;
@@ -595,11 +599,11 @@ function step(dt) {
         S.bounceH = Math.atan2(-dx, -dz); S.bounceT = .35;
         S.v = Math.max(S.v * (dot < -.7 ? .6 : .85), 7);
         r.x += r.nx * .7; r.z += r.nz * .7;
-        S.hop = .25;
+        S.hop = .25; S.trauma = Math.min(1, (S.trauma || 0) + .35); window.SBFeel.wall();
       }
     }
     if ((S.bounceT || 0) > 0) { S.bounceT -= dt; let d = S.bounceH - S.h; d = Math.atan2(Math.sin(d), Math.cos(d)); S.h += d * Math.min(1, dt * 14); }
-    for (const t of traffic) { const dx = r.x - t.m.position.x, dz = r.z - t.m.position.z, d = Math.hypot(dx, dz); if (d < 4 && d > .01) { r.x = t.m.position.x + dx / d * 4; r.z = t.m.position.z + dz / d * 4; S.v *= .5; } }
+    for (const t of traffic) { const dx = r.x - t.m.position.x, dz = r.z - t.m.position.z, d = Math.hypot(dx, dz); if (d < 4 && d > .01) { r.x = t.m.position.x + dx / d * 4; r.z = t.m.position.z + dz / d * 4; S.v *= .5; if ((S.tHit || 0) < total) { S.tHit = total + .6; S.trauma = Math.min(1, (S.trauma || 0) + .3); window.SBFeel.wall(); } } }
     S.x = r.x; S.z = r.z;
     const curb = (S.x > SIZE - .5 || ((S.x % CELL) > ROAD && (S.z % CELL) > ROAD)) ? .3 : 0;
     S.cy = (S.cy || 0) + (curb - (S.cy || 0)) * Math.min(1, dt * 12);
@@ -657,7 +661,7 @@ function step(dt) {
     c.bumpT = Math.max(0, c.bumpT - dt);
     if (S.mode === 'car' && d < 4.6) { // a bump counts a lot: 3 bumps and the police have them
       const dx = S.x - c.x, dz = S.z - c.z, L = Math.hypot(dx, dz) || 1; S.x = c.x + dx / L * 4.6; S.z = c.z + dz / L * 4.6; S.v = Math.max(S.v * .7, 6);
-      if (!c.caught && c.bumpT <= 0) { c.meter = Math.min(c.need, c.meter + 2); c.bumpT = .8; S.hop = .25; }
+      if (!c.caught && c.bumpT <= 0) { c.meter = Math.min(c.need, c.meter + 2); c.bumpT = .8; S.hop = .25; S.trauma = Math.min(1, (S.trauma || 0) + .5); window.SBFeel.bump(); }
     }
     if (!c.caught) {
       c.v = Math.max(5, 10 - c.meter * .8);                 // the van tires out the longer you chase it
@@ -711,9 +715,19 @@ function step(dt) {
     let safe = 1; for (let i = 1; i <= 14; i++) { const t = i / 14; if (inWall(fx0 + (tx - fx0) * t, fz0 + (tz - fz0) * t)) { safe = (i - 1) / 14; break; } }
     if (safe < 1) { const k2 = Math.max(.25, safe); tx = fx0 + (tx - fx0) * k2; tz = fz0 + (tz - fz0) * k2; ty += (1 - k2) * 7; }
   }
-  const k = Math.min(1, dt * 5);
-  camPos.lerp(new THREE.Vector3(tx, ty, tz), started ? k : 1); camLook.lerp(new THREE.Vector3(lx, ly, lz), started ? k * 1.4 : 1);
-  cam.position.copy(camPos); cam.lookAt(camLook);
+  const cut = !started || S.camCut; S.camCut = false;
+  const k = cut ? 1 : 1 - Math.exp(-5 * dt), k2 = cut ? 1 : 1 - Math.exp(-7 * dt);
+  camPos.lerp(tmpV1.set(tx, ty, tz), k); camLook.lerp(tmpV2.set(lx, ly, lz), k2);
+  cam.position.copy(camPos);
+  S.trauma = Math.max(0, (S.trauma || 0) - dt * 1.8);
+  if (S.trauma > 0 && window.SBFeel.shake) { // smooth decaying shake on the camera only, never the car
+    const sh = S.trauma * S.trauma * .45, q = total * 32;
+    cam.position.x += Math.sin(q * 1.7) * sh; cam.position.y += Math.sin(q * 2.3) * sh * .6; cam.position.z += Math.sin(q * 1.3) * sh;
+  }
+  cam.lookAt(camLook);
+  const fovBase = innerWidth > innerHeight ? 55 : 64, fovWant = fovBase + (S.mode === 'car' ? Math.min(1, Math.abs(S.v) / 21) * 6 : 0);
+  if (Math.abs(cam.fov - fovWant) > .05) { cam.fov += (fovWant - cam.fov) * (1 - Math.exp(-3 * dt)); cam.updateProjectionMatrix(); }
+  window.SBFeel.engine(S.mode === 'car' ? S.v : 0, S.mode === 'car' && started && !busy);
   // sun follows the player so shadows stay sharp
   sun.position.set(ax + 70, 60, az - 90); sun.target.position.set(ax, 0, az);
   fill.position.set(cam.position.x, 30, cam.position.z + 20);
@@ -736,15 +750,19 @@ function loop() {
 // ---------- menu ----------
 $('menuBtn').onclick = () => { $('menuSheet').hidden = false; };
 $('closeMenu').onclick = () => { $('menuSheet').hidden = true; };
+function markFeel() { document.querySelectorAll('#sndSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === window.SBFeel.sound)); document.querySelectorAll('#shkSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'on') === window.SBFeel.shake)); }
+$('sndSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; window.SBFeel.unlock(); window.SBFeel.setSound(v === 'on'); markFeel(); };
+$('shkSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; window.SBFeel.setShake(v === 'on'); markFeel(); };
+markFeel();
 $('todSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; tod = v; localStorage.setItem('sbt-tod', v); setTod(v); };
 $('qSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; quality = v; localStorage.setItem('sbt-q', v); if (v === 'auto') autoLevel = 2; markQ(); applyQuality(); };
 function markQ() { document.querySelectorAll('#qSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === quality)); }
 $('ctlSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; ctl = v; localStorage.setItem('sbt-ctl', v); syncButtons(); };
-$('respawnBtn').onclick = () => { Object.assign(S, { mode: 'car', x: START.x, z: START.z, h: 0, v: 0 }); me.visible = false; syncButtons(); $('menuSheet').hidden = true; placeMission(); };
-$('goBtn').onclick = () => { $('startSheet').hidden = true; document.body.classList.remove('starting'); started = true; clock.getDelta(); };
+$('respawnBtn').onclick = () => { Object.assign(S, { mode: 'car', x: START.x, z: START.z, h: 0, v: 0, ch: 0, yr: 0, steer: 0, camCut: true }); me.visible = false; syncButtons(); $('menuSheet').hidden = true; placeMission(); };
+$('goBtn').onclick = () => { window.SBFeel.unlock(); $('startSheet').hidden = true; document.body.classList.remove('starting'); started = true; clock.getDelta(); };
 
 // ---------- go ----------
 markQ(); setTod(tod); applyQuality(); syncButtons(); placeMission();
 car.position.set(S.x, 0, S.z);
 loop();
-window.__sb = { S, ren, scene, solids, get target() { return target; }, dbg: { placeMission, collide, M, MISSIONS, ring, arrow, grandma, START, SIZE, PROM, BEACH, CELL, ROAD, N, get mi() { return mi; }, set mi(v) { mi = v; } } };
+window.__sb = { S, ren, scene, solids, get target() { return target; }, dbg: { pad, toggleCar, get mt() { return mt; }, get par() { return par; }, get busy() { return busy; }, placeMission, collide, M, MISSIONS, ring, arrow, grandma, START, SIZE, PROM, BEACH, CELL, ROAD, N, get mi() { return mi; }, set mi(v) { mi = v; } } };
