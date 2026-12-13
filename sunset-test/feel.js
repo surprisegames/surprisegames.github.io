@@ -48,6 +48,13 @@
     wall() { buzz(25); if (ready()) thud(.35, 600); },
     bump() { buzz(45); if (ready()) { thud(.5, 900); tone(330, ac.currentTime + .02, .12, .08, 'square'); } },
     done() { buzz([30, 60, 30]); if (ready()) { const t = ac.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .09, .35, .12, 'triangle')); } },
+    // sparks: a soft ping that climbs as you collect a run of them
+    spark(n) { buzz(8); if (ready()) { const t = ac.currentTime, f = 880 * Math.pow(2, ((n % 12) / 12)); tone(f, t, .14, .05, 'triangle'); } },
+    gold() { buzz([20, 30, 20]); if (ready()) { const t = ac.currentTime; [784, 1175, 1568].forEach((f, i) => tone(f, t + i * .06, .3, .09, 'triangle')); } },
+    tick(k) { if (ready()) tone(600 + k * 700, ac.currentTime, .05, .05, 'square'); },
+    light(k) { buzz(12); if (ready()) { const t = ac.currentTime, f = 523 * Math.pow(2, Math.round(k * 12) / 12); tone(f, t, .5, .1, 'sine'); tone(f * 2, t + .03, .4, .04, 'triangle'); } },
+    pop() { if (ready()) { thud(.18, 2400); tone(1400 + Math.random() * 600, ac.currentTime + .02, .25, .03, 'sine'); } },
+    snap() { buzz(30); if (ready()) { thud(.3, 5000); tone(2000, ac.currentTime, .06, .05, 'square'); } },
     coin() { if (ready()) { const t = ac.currentTime; tone(988, t, .12, .12, 'square'); tone(1319, t + .08, .4, .12, 'square'); } },
     pause() { if (ac && ac.state === 'running') ac.suspend(); },
     resume() { if (ac && ac.state === 'suspended') ac.resume(); }

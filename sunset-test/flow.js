@@ -1,0 +1,410 @@
+/* Sunset Bay · the savings flow around the game.
+   Day 1: play first (the pier), then the grown-up sets up the goal, then the first drop lights the city.
+   Every day: one mission → (kid) Hero Pass for 3 golden sparks or a helper job, ticked with the grown-up's code
+   (grown-up) a story episode → the day's coins fly into a landmark at dusk → see you tomorrow, cruise the bay.
+   At the goal: the Festival parade and a certificate. Progress is paced by % saved, so 14, 30 and 60 days all work. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const KEY = 'sb-save';
+  let G = null, game = null, ctx = {};
+  const draft = {};
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
+  const E = () => window.SunsetEngine;
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CUR = [{ p: '£', s: '' }, { p: '$', s: '' }, { p: '€', s: '' }, { p: '', s: ' zł' }, { p: '', s: '' }];
+  const cur = () => CUR[G && G.cur !== undefined ? G.cur : draft.cur !== undefined ? draft.cur : 0];
+  const num = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('en-GB', Number.isInteger(r) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  const money = n => cur().p + num(n) + cur().s;
+
+  // ---------- missions: who asks, what for ----------
+  const WELCOME = { type: 'welcome', col: '#ff2fa8', tag: 'WELCOME TO SUNSET BAY', title: 'The pier is dark', who: 'Rosa',
+    lines: ['Rosa: "The pier lights went out! Stop by the pink ring, then flip the big switch."', 'Hold WALK, turn with ◀ ▶. Flip the big switch on the sand!'] };
+  const MIS = {
+    escort: { who: 'Grandma Lou', col: '#ff7a2f', tag: 'HELP', title: 'Help Grandma Lou across', theme: 'kind', thanks: '"Thank you, dear. You have a kind heart."',
+      lines: ['Grandma Lou: "The crossing lights went out. Could you walk me over, dear?"'], teaser: 'Grandma Lou\'s crossing has gone dark…' },
+    delivery: { who: 'Rosa', col: '#ff2fa8', tag: 'DELIVERY', title: 'Flowers for Rosa', theme: 'help', thanks: '"Beautiful! The café will look lovely tonight."',
+      lines: ['Rosa: "Could you bring the flowers to my friend\'s stall? Follow the glowing arrows!"'], teaser: 'Rosa needs a delivery for Palm Café…' },
+    follow: { who: 'Officer Mia', col: '#e8383f', tag: 'HERO', title: 'Stop the getaway van', theme: 'tidy', thanks: '"Great driving! Sunset Bay is safe again."',
+      lines: ['Officer Mia: "The bank on Palm Street was robbed! Catch the van with the red light. Bump it or stay close."'], teaser: 'Officer Mia needs a fast driver…' },
+    find: { who: 'Dot', col: '#d9a066', tag: 'FIND', title: 'Where is Biscuit?', theme: 'kind', thanks: '"Biscuit! You found him! Thank you so much!"',
+      lines: ['Dot: "Biscuit ran off when the lights went out! Drive to the crossing, then follow his paw prints."'], teaser: 'A little dog is lost in the dark…' },
+    lamprun: { who: 'Mr Ade', col: '#ffb000', tag: 'LAMP RUN', title: 'The lamp run', theme: 'ready', thanks: '"Look at them glow! Street by street, we\'re getting there."',
+      lines: ['Mr Ade the lamp keeper: "Six street lamps are out. Drive past each one to switch it on."', 'Drive past the dark lamps.'], teaser: 'Mr Ade has six dark street lamps…' },
+    gather: { who: 'Nell', col: '#ff8a3d', tag: 'GATHER', title: 'Festival lanterns', theme: 'tidy', thanks: '"All my lanterns! The festival is getting closer."',
+      lines: ['Nell: "The wind blew my festival lanterns all over town. Could you gather them?"', 'Collect the lanterns.'], teaser: 'Nell\'s lanterns are scattered across town…' },
+    passenger: { who: 'Nell', col: '#2ad4c4', tag: 'RIDE', title: 'A ride for Nell', theme: 'learn', thanks: '"Thanks for the ride. Now you know my little secret."',
+      lines: ['Nell is waiting by the road. Pick her up!'],
+      talk: ['"When I was little, Sunset Bay had a Festival of Lights every summer."', '"Then one year the lights went out, and nobody could pay to fix them."', '"So I started saving. One coin, every single day."', '"A coin a day doesn\'t look like much. But look how far it goes!"', '"Don\'t tell anyone yet. The festival is coming back!"'],
+      teaser: 'Nell wants to tell you a secret…' },
+    parking: { who: 'Benny', col: '#8f6bff', tag: 'PARKING', title: 'Benny\'s delivery bay', theme: 'help', thanks: '"Perfect parking! The new games are in."',
+      lines: ['Benny: "New arcade games are coming! Stop in my delivery box so they can unload."'], teaser: 'Benny needs a careful driver…' },
+    photo: { who: 'Kai', col: '#1f6fe0', tag: 'PHOTO', title: 'Kai\'s festival photo', theme: 'learn', thanks: '"What a shot! That\'s going on the festival poster."',
+      lines: ['Kai the lifeguard: "Can you take a photo for the festival poster? Drive to the lookout and stop."'], teaser: 'Kai needs a photographer…' },
+    foot: { who: 'Kai', col: '#1f6fe0', tag: 'ON FOOT', title: 'The beach run', theme: 'ready', thanks: '"You found the festival bulb! Fast feet!"',
+      lines: ['Kai: "A festival bulb is shining on the beach. Park by the sand, then run and grab it!"', 'Hold WALK: you speed up into a run.'], teaser: 'Something is shining on the beach…' }
+  };
+  const ORDER = ['escort', 'delivery', 'follow', 'find', 'lamprun', 'gather', 'passenger', 'parking', 'photo', 'foot'];
+  const missionFor = day => ORDER[(day - 2 + ORDER.length * 10) % ORDER.length];
+
+  // helper jobs: work in any home, safe for 7+ (no cooking, no sharp things, no cleaning sprays)
+  const JOBS = [
+    ['Tidy your toys for 5 minutes', 'tidy'], ['Put 5 things back where they belong', 'tidy'], ['Tidy the shoes by the door', 'tidy'],
+    ['Make your bed (or make it look neat)', 'tidy'], ['Put your dirty clothes in the wash basket', 'tidy'], ['Tidy one shelf or one drawer', 'tidy'],
+    ['Pick up everything on your bedroom floor', 'tidy'], ['Straighten the cushions on the sofa', 'tidy'], ['Put your books back on the shelf', 'tidy'],
+    ['Put your pens and pencils back in their box', 'tidy'], ['Wipe a table with a damp cloth', 'tidy'], ['Tidy the coats and bags by the door', 'tidy'],
+    ['2-minute tidy race: how much can you put away?', 'tidy'], ['Find 3 lost things around the home', 'tidy'], ['Put the remote and chargers where they live', 'tidy'],
+    ['Tidy the bathroom sink (put things back)', 'tidy'],
+    ['Ask a grown-up "What can I help with?" and do it', 'help'], ['Help a grown-up for 10 minutes with whatever they\'re doing', 'help'],
+    ['Carry something for a grown-up', 'help'], ['Turn off lights nobody is using', 'help'], ['Take any cups lying around back to the kitchen', 'help'],
+    ['Make a card or drawing for someone you love', 'kind'], ['Give someone at home a big compliment', 'kind'], ['Ask someone how their day was, and really listen', 'kind'],
+    ['Do something kind without being asked', 'kind'], ['Write a thank-you note to someone', 'kind'], ['Play a game that someone else picks', 'kind'],
+    ['Tell a grown-up 3 things you\'re thankful for', 'kind'], ['Read a story to someone (a toy counts!)', 'kind'], ['Share something of yours with someone', 'kind'],
+    ['Get your clothes ready for tomorrow', 'ready'], ['Pack your bag for tomorrow', 'ready'], ['Brush your teeth without being asked', 'ready'],
+    ['Get ready for bed with no reminders', 'ready'], ['Drink a glass of water, then put the cup away', 'ready'],
+    ['Count the coins in your jar and tell a grown-up the total', 'learn'], ['Practise something for 10 minutes (reading, spelling, music)', 'learn'],
+    ['Learn one new word and use it today', 'learn'], ['Draw a map of your street or your dream city', 'learn'], ['Do 20 star jumps with someone', 'learn'],
+    ['Say what you\'d save up for and why, to a grown-up', 'learn'], ['Learn a fact and teach it to someone at home', 'learn']
+  ];
+  function jobList(theme) {
+    const recent = G.recent || [], seed = (G.st ? G.st.log.length : 0) * 7919 + theme.length;
+    const order = JOBS.map((j, i) => [j, (i * 2654435761 + seed * 40503) % 1000]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    const fresh = order.filter(j => !recent.includes(j[0])), pool = fresh.length >= 10 ? fresh : order;
+    return [...pool.filter(j => j[1] === theme), ...pool.filter(j => j[1] !== theme)].map(j => j[0]);
+  }
+  const rememberJob = j => { if (!j) return; G.recent = [j, ...(G.recent || []).filter(x => x !== j)].slice(0, 14); };
+
+  // grown-up story, paced by % saved (so 14 days keeps the main clues, 60 days gets side stories)
+  const STORY = [
+    ['THE PIER GOES DARK', 'The night you arrive, the pier lights flicker and die. Rosa shrugs: "Third blackout this month. Nobody knows why."'],
+    ['GRANDMA LOU REMEMBERS', '"It happened once before," Grandma Lou says. "The summer of 1989. The year of the last Festival of Lights."'],
+    ['A JAR OF OLD COINS', 'Rosa lowers her voice: "Someone is buying every light bulb in town. Pays in old coins. Some of them are from 1989."'],
+    ['THE LIGHTHOUSE WAKES', 'For the first time in thirty years, a light moves inside the old lighthouse. Kai saw it from Tower 3.'],
+    ['THE COIN TRAIL', 'Old coins turn up at the café, the arcade, the hardware shop. Always counted out exactly. Always one at a time.'],
+    ['A TORN POSTER', 'In the bin behind the arcade: half a poster. "FESTIVAL OF LIGHTS · SUNSET BAY". The date is torn off.'],
+    ['THE PHOTO ALBUM', 'Grandma Lou\'s album: the 1989 festival, the whole bay glowing. In the corner of one photo, a young girl holding a jar.'],
+    ['BENNY AND THE CABLES', 'Benny from the arcade is seen at midnight carrying a coil of cable. Kai is sure: "It\'s him. It has to be."'],
+    ['THE WRONG MAN', 'Benny goes red. "I was fixing my own neon sign!" He\'s sorry for the fuss. "But I saw who took the cables. Nell."'],
+    ['NELL\'S NOTEBOOK', 'Nell\'s notebook falls open: one line a day, one coin a day, since 1989. Thousands of lines.'],
+    ['THE TESTS', 'The blackouts were Nell testing old wiring, street by street. "I\'m not stealing the lights," she says. "I\'m bringing them back."'],
+    ['NELL ASKS FOR HELP', '"I can\'t finish it alone," Nell says. "Will you help me bring the festival back?" You already know the answer.'],
+    ['ROSA\'S LANTERNS', 'Rosa starts sewing lanterns. Benny promises neon. Kai builds a stage on the beach. The town is waking up.'],
+    ['THE OLD SWITCH', 'Grandma Lou finds the festival switch in her shed, wrapped in a 1989 newspaper. "I kept it, just in case."'],
+    ['GETTING READY', 'Every street you\'ve lit is buzzing. People stop to look up. "Tomorrow," Nell says, "if we\'ve saved enough…"']
+  ];
+  const SIDE = ['Rosa\'s café is holding a lantern contest. Grandma Lou is the judge, and she takes it very seriously.', 'Kai pulls a swimmer\'s lost sandal from the waves and returns it like a trophy.', 'Benny\'s high-score board has a new name at the top: Grandma Lou.', 'A kid on a scooter asks if you\'re "the one who brings the lights back". You might be.'];
+
+  // ---------- money, lights ----------
+  const LM0 = 6, LMREST = 54; // the pier is the welcome gift, the other 9 places share the goal
+  function savedU() { return G.st ? G.st.log.reduce((a, e) => a + e.u, 0) : 0; }
+  function pendU() { const n = (G.pend || []).length; return n ? G.st.log.slice(-n).reduce((a, e) => a + e.u, 0) : 0; }
+  // pending are always the latest drops; when ticked they turn gold in order
+  function units() { if (!G || !G.setup) return G && G.welcome ? LM0 : 0; return LM0 + LMREST * savedU() / G.st.goalU; }
+  function readyUnits() { return G && G.setup ? LMREST * pendU() / G.st.goalU : 0; }
+  function applyLights() { game.setLights(units(), readyUnits()); }
+  function hudSync() {
+    if (!G || !G.setup) { game.setHud({ name: 'Sunset Bay', saved: 0, goal: 0 }); return; }
+    const v = E().view(G.st);
+    game.setHud({ name: G.st.name, saved: v.saved, goal: v.goal, wait: E().fromSteps(pendU(), G.st.step), day: G.last === today() ? G.st.day : G.st.day + 1, days: G.st.days, unit: cur().p, unitS: cur().s });
+  }
+
+  // ---------- screens ----------
+  let body, sheet;
+  function open(html, cls = '') { body.className = 'card after ' + cls; body.innerHTML = html; sheet.hidden = false; body.scrollTop = 0; }
+  function close() { sheet.hidden = true; }
+  const btn = (id, label, ghost) => `<button class="big${ghost ? ' ghost' : ''}" id="${id}">${label}</button>`;
+  const week = () => { const d = new Date(), j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7); };
+  const passesLeft = () => { const p = G.passes; return 2 - (p && p.w === week() ? p.n : 0); };
+  const usePass = () => { const p = G.passes, w = week(); G.passes = { w, n: (p && p.w === w ? p.n : 0) + 1 }; };
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  // ---------- day 1: play first ----------
+  function startWelcome() {
+    G = G || { v: 1, welcome: false, setup: false, recent: [], pend: [], lmDay: {} }; save();
+    game.begin(); hudSync(); applyLights();
+    game.startMission(WELCOME, () => {
+      game.lightUp({ from: 0, to: LM0, welcome: true, note: 'Every day you save, a piece of Sunset Bay comes back.' }).then(() => {
+        G.welcome = true; G.lmDay[0] = 1; save();
+        open(`<p class="k">THE PIER IS BACK</p><h1>Now, a grown-up!</h1><p>Sunset Bay has 9 more places to light up. Your savings switch them on, one coin at a time.</p>
+          <p>Hand the phone to a grown-up for a 1-minute setup.</p>${btn('hGo', 'I\'m the grown-up')}`);
+        $('hGo').onclick = () => setup(1);
+      });
+    });
+  }
+
+  // ---------- setup (4 screens, grown-up) ----------
+  function setup(n) {
+    const step = `<p class="k">FOR GROWN-UPS · ${n} OF 4</p>`;
+    if (n === 1) {
+      const ci = draft.cur !== undefined ? draft.cur : (navigator.language || '').startsWith('pl') ? 3 : (navigator.language || '') === 'en-US' ? 1 : 0;
+      open(`${step}<h1>What are we saving for?</h1>
+        <label class="lbl" for="gName">THE GOAL</label><input id="gName" class="inp" maxlength="24" placeholder="A new bike" value="${esc(draft.name || '')}">
+        <label class="lbl" for="gAmt">HOW MUCH</label><input id="gAmt" class="inp" inputmode="decimal" placeholder="60" value="${draft.amt || ''}">
+        <div class="seg" id="curSeg">${CUR.map((c, i) => `<button data-v="${i}" class="${i === ci ? 'on' : ''}">${c.p || c.s.trim() || 'none'}</button>`).join('')}</div>
+        <p class="err" id="sErr"></p>${btn('sNext', 'Next')}`);
+      let cIdx = ci; $('curSeg').onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; cIdx = +v; $('curSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
+      $('sNext').onclick = () => {
+        const name = $('gName').value.trim() || 'My goal', amt = Number(String($('gAmt').value).replace(',', '.'));
+        if (!(amt >= 7)) { $('sErr').textContent = 'Type an amount of 7 or more.'; return; }
+        Object.assign(draft, { name, amt, cur: cIdx }); setup(2);
+      };
+    } else if (n === 2) {
+      open(`${step}<h1>Who's playing?</h1>
+        <button class="choice" data-v="family"><b>A child (7+)</b><span>Whole amounts. After each mission: a helper job at home, or a Hero Pass for finding all 3 golden sparks. You tick it with a code.</span></button>
+        <button class="choice" data-v="grown"><b>A grown-up</b><span>Amounts can include halves. After each mission: the next part of the Sunset Bay mystery.</span></button>
+        ${btn('sBack', 'Back', true)}`);
+      body.querySelectorAll('.choice').forEach(b => b.onclick = () => { draft.who = b.dataset.v; setup(3); });
+      $('sBack').onclick = () => setup(1);
+    } else if (n === 3) {
+      const mode = draft.who === 'family' ? 'family' : 'grown';
+      const opts = [14, 30, 60].map(d => { const ok = draft.amt >= E().minGoal(mode, d) && Math.abs(Math.round(draft.amt / E().MODES[mode].step) * E().MODES[mode].step - draft.amt) < 1e-9; return { d, ok, per: draft.amt / d }; });
+      open(`${step}<h1>How long?</h1><p>Every day has a different surprise amount. It always adds up to exactly ${money(draft.amt)}.</p>
+        ${opts.map(o => `<button class="choice" data-v="${o.d}" ${o.ok ? '' : 'disabled'}><b>${o.d} days</b><span>${o.ok ? `about ${money(o.per)} a day` : (draft.who === 'family' ? 'needs a whole amount of at least ' + o.d : 'needs at least ' + o.d / 2)}</span></button>`).join('')}
+        ${btn('sBack', 'Back', true)}`);
+      body.querySelectorAll('.choice').forEach(b => b.onclick = () => { draft.days = +b.dataset.v; if (draft.who === 'family') setup(4); else finishSetup(); });
+      $('sBack').onclick = () => setup(2);
+    } else if (n === 4) {
+      pinPad({ title: 'Pick a code', text: 'A 4-digit code only you know. You\'ll use it to add each day\'s money, so the jar stays honest.', setting: true, kStep: step,
+        ok: code => { draft.pin = code; finishSetup(); }, back: () => setup(3) });
+    }
+  }
+  function finishSetup() {
+    const r = E().newGame({ mode: draft.who === 'family' ? 'family' : 'grown', days: draft.days, goal: draft.amt, name: draft.name });
+    if (!r.ok) { setup(3); return; }
+    Object.assign(G, { setup: true, st: r.st, who: draft.who, pin: draft.pin || null, cur: draft.cur, started: today() }); save(); hudSync();
+    showCode('Your backup code', 'Phones sometimes clear a game\'s memory if it isn\'t opened for a week or so. Keep this code somewhere safe (a photo or a note) to bring your progress back.', () => firstDrop());
+  }
+  function firstDrop() {
+    const v = E().view(G.st), kid = G.who === 'family';
+    open(`<p class="k">DAY 1 OF ${G.st.days}</p><h1>${kid ? 'Welcome pass!' : 'Your first drop'}</h1>
+      ${kid ? '<p>Day 1 is a gift: <b>no helper job today.</b></p>' : ''}
+      <p>Grown-up: put this in the jar, then tap.</p><p class="amt">${money(v.today)}</p>${btn('dGo', 'It\'s in the jar')}`);
+    $('dGo').onclick = () => drop({ ready: false });
+  }
+
+  // ---------- each day ----------
+  function startDay() {
+    const day = G.st.day + 1, type = missionFor(day), m = Object.assign({ type }, MIS[type]);
+    ctx = { day, type, m };
+    game.startMission(m, missionDone);
+  }
+  function missionDone(res) {
+    ctx.res = res; ctx.jobs = null; ctx.jobPick = 0;
+    if (G.who === 'grown') return story();
+    const m = ctx.m, all3 = res.goldTotal >= 3 && res.gold >= res.goldTotal;
+    const photo = res.photo ? `<img class="snap" src="${res.photo}" alt="Your photo">` : '';
+    const head = `<p class="k">${m.title.toUpperCase()}</p>${photo}<p class="quote">${m.who}: ${m.thanks}</p>
+      <div class="tally"><span>✦ ${res.sparks} sparks</span><span class="${all3 ? 'win' : ''}">★ ${res.gold} of ${res.goldTotal} golden</span></div>`;
+    if (all3 && passesLeft() > 0) {
+      open(`${head}<h1>Hero Pass!</h1><p>You found all 3 golden sparks, so <b>no helper job today</b>. Show this screen to your grown-up.</p>
+        ${btn('aGo', 'My grown-up is here')}<p class="small">Hero Passes left this week: ${passesLeft() - 1} of 2</p>`);
+      $('aGo').onclick = () => pinPad({ title: 'Hero Pass', text: `Put <b>${money(E().view(G.st).today)}</b> in the jar, then enter your code.`,
+        ok: () => { usePass(); drop({ ready: false }); }, back: () => missionDone(res) });
+    } else jobScreen(head, all3);
+  }
+  function jobScreen(head, all3) {
+    const m = ctx.m; ctx.jobs = ctx.jobs || jobList(m.theme); const job = ctx.jobs[ctx.jobPick % ctx.jobs.length]; ctx.job = job;
+    const why = all3 ? 'This week\'s 2 Hero Passes are used up.' : 'Find all 3 golden ★ sparks for a Hero Pass: no job that day!';
+    open(`${head}<h1>Mission done!</h1><p>${m.who} says: heroes help at home too. Today's helper job:</p>
+      <h2 class="job">${job}</h2>${btn('aGo', 'Ask my grown-up')}${btn('aSwap', 'Swap the job', true)}<p class="small">${why}</p>`);
+    $('aSwap').onclick = () => { ctx.jobPick++; jobScreen(head, all3); };
+    $('aGo').onclick = () => pinPad({ title: 'Job done?', text: `<b>${job}</b><br>When it's done, put <b>${money(E().view(G.st).today)}</b> in the jar and enter your code.`,
+      ok: () => { rememberJob(job); drop({ ready: false }); },
+      later: () => { rememberJob(job); drop({ ready: true, job }); }, back: () => jobScreen(head, all3) });
+  }
+  function story() {
+    const res = ctx.res, v0 = E().view(G.st), pctAfter = (savedU() + G.st.plan[G.st.day] + G.st.carry) / G.st.goalU;
+    let ep = Math.min(STORY.length - 1, Math.floor(pctAfter * STORY.length - 1e-9));
+    let title, text;
+    if (ep <= (G.lastEp === undefined ? -1 : G.lastEp)) { title = 'MEANWHILE IN SUNSET BAY'; text = SIDE[(G.st.day) % SIDE.length]; ep = G.lastEp; }
+    else { [title, text] = STORY[ep]; }
+    ctx.ep = ep;
+    const best = G.best && G.best[ctx.type], newBest = !best || res.secs < best;
+    if (newBest) { G.best = G.best || {}; G.best[ctx.type] = res.secs; save(); }
+    const photo = res.photo ? `<img class="snap" src="${res.photo}" alt="Your photo">` : '';
+    open(`<p class="k">DAY ${G.st.day + 1} OF ${G.st.days} · ✦ ${res.sparks} · ★ ${res.gold}/${res.goldTotal} · ${fmt(res.secs)}${newBest ? ' · NEW BEST' : ''}</p>${photo}
+      <h1>${title}</h1><p class="story">${text}</p>
+      <p class="small">Today's drop</p><p class="amt">${money(v0.today)}</p>${btn('aGo', `I saved ${money(v0.today)}`)}<p class="small">Put the money aside first, then tap.</p>`);
+    $('aGo').onclick = () => { G.lastEp = ctx.ep; drop({ ready: false }); };
+  }
+
+  // the money goes in and the city lights up
+  function drop({ ready, job }) {
+    close();
+    const from = units(), fromReady = readyUnits(), amtNow = E().view(G.st).today, dayNo = G.st.day + 1;
+    const before = game.landmarks.map((_, i) => from >= (i + 1) * game.SEGS - 1e-6);
+    E().save(G.st, 'full'); G.last = today();
+    if (ready) G.pend = [...(G.pend || []), { job, day: dayNo }];
+    save(); hudSync();
+    const to = units(), rdy = readyUnits();
+    const note = ready ? 'Your grown-up can tick the job later. Your light is ready and waiting.' : '';
+    game.lightUp({ from, to, ready: rdy, amt: amtNow, note }).then(info => {
+      const after = game.landmarks.map((_, i) => to >= (i + 1) * game.SEGS - 1e-6);
+      let district = null;
+      after.forEach((c, i) => { if (c && !before[i]) { G.lmDay[i] = dayNo; const d = game.landmarks[i].district; if (game.landmarks.every((L, k) => L.district !== d || after[k])) district = d; } });
+      save();
+      dayEnd(info, district);
+    });
+  }
+  function dayEnd(info, district) {
+    const v = E().view(G.st), done = G.st.done;
+    const nextType = missionFor(G.st.day + 1), teaser = done ? 'The Festival of Lights is ready!' : `Tomorrow: ${MIS[nextType].teaser}`;
+    const dn = district ? game.DISTRICTS.find(d => d.id === district).name : '';
+    open(`<p class="k">DAY ${G.st.day} OF ${G.st.days} · ${money(v.saved)} OF ${money(v.goal)}</p>
+      <h1>${done ? 'You did it!' : district ? dn + ' is glowing!' : 'See you tomorrow!'}</h1>
+      <div class="meter"><i style="width:${v.pct}%"></i></div><p class="small">${v.pct}% of ${esc(G.st.name)} · ${info ? info.name.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) + ' ' + (info.complete ? 'is back' : info.pct + '% lit') : ''}</p>
+      <p class="teaser">${teaser}</p>
+      ${done ? btn('eFin', 'Drive the Festival parade') : ''}
+      ${district ? btn('eCode', 'Update your backup code', true) : ''}
+      ${G.st.day === 1 ? btn('eRem', 'Add a daily reminder', true) : ''}
+      ${btn('eGo', done ? 'Later' : 'Cruise the bay', !!done)}`);
+    if ($('eFin')) $('eFin').onclick = () => { close(); game.endScene(); finale(); };
+    if ($('eCode')) $('eCode').onclick = () => showCode('Backup code', 'Your progress so far. Keep the newest one.', () => dayEnd(info, district));
+    if ($('eRem')) $('eRem').onclick = reminder;
+    $('eGo').onclick = () => { close(); game.endScene(); game.cruise(done ? 'Come back any time for the Festival parade.' : 'Today\'s light is on. Cruise the bay and come back tomorrow!'); };
+  }
+
+  // ---------- the grown-up's 4-digit code ----------
+  function pinPad({ title, text, setting, ok, later, back, kStep }) {
+    let typed = '';
+    open(`${kStep || '<p class="k">FOR GROWN-UPS</p>'}<h1>${title}</h1><p>${text}</p>
+      <div class="pinDots" id="pDots"><span></span><span></span><span></span><span></span></div><p class="err" id="pErr"></p>
+      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => `<button data-k="${k}"${k === '' ? ' disabled' : ''}>${k}</button>`).join('')}</div>
+      ${later ? btn('pLater', 'Not yet, tick it later', true) : ''}${back ? btn('pBack', 'Back', true) : ''}`);
+    const dots = () => [...$('pDots').children].forEach((s, i) => s.classList.toggle('on', i < typed.length));
+    body.querySelector('.pad').onclick = e => {
+      const k = e.target.dataset && e.target.dataset.k; if (k === undefined || k === '') return;
+      if (k === '⌫') typed = typed.slice(0, -1); else if (typed.length < 4) typed += k;
+      dots(); $('pErr').textContent = '';
+      if (typed.length === 4) {
+        if (setting) setTimeout(() => ok(typed), 200);
+        else if (typed === G.pin) setTimeout(() => ok(typed), 200);
+        else { $('pErr').textContent = 'That code isn\'t right. Try again.'; typed = ''; setTimeout(dots, 300); }
+      }
+    };
+    if (later) $('pLater').onclick = later;
+    if (back) $('pBack').onclick = back;
+  }
+
+  // ---------- backup code ----------
+  function codeOf() {
+    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '' };
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    let h = 7; for (const ch of b) h = (h * 31 + ch.charCodeAt(0)) % 1679616; // 4-char check, so typos are caught
+    return 'SB1-' + b + '-' + h.toString(36).toUpperCase().padStart(4, '0');
+  }
+  function fromCode(code) {
+    const m = String(code).replace(/\s+/g, '').match(/^SB1-([A-Za-z0-9_-]+)-([A-Z0-9]{4})$/); if (!m) return null;
+    let h = 7; for (const ch of m[1]) h = (h * 31 + ch.charCodeAt(0)) % 1679616; if (h.toString(36).toUpperCase().padStart(4, '0') !== m[2]) return null;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+      const step = E().MODES[o.m].step, r = E().newGame({ mode: o.m, days: o.d, goal: E().fromSteps(o.g, step), name: o.n, seed: o.s }); if (!r.ok) return null;
+      for (let i = 0; i < o.k; i++) E().save(r.st, 'full');
+      const g = { v: 1, welcome: true, setup: true, st: r.st, who: o.w, pin: o.p || null, cur: o.c, pend: Array.from({ length: o.q }, () => ({ job: 'A helper job' })), finale: !!o.f, recent: [], lmDay: {}, started: o.t, lastEp: o.e < 0 ? undefined : o.e };
+      const u = LM0 + LMREST * r.st.log.reduce((a, e) => a + e.u, 0) / r.st.goalU; game.landmarks.forEach((_, i) => { if (u >= (i + 1) * game.SEGS - 1e-6) g.lmDay[i] = 0; });
+      return g;
+    } catch (e) { return null; }
+  }
+  function showCode(title, text, next) {
+    const code = codeOf();
+    open(`<p class="k">FOR GROWN-UPS</p><h1>${title}</h1><p>${text}</p><div class="code" id="cTxt">${code}</div>
+      ${btn('cCopy', 'Copy the code')}${navigator.share ? btn('cShare', 'Send it to myself', true) : ''}${btn('cNext', 'Done', true)}`);
+    $('cCopy').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { $('cCopy').textContent = 'Copied!'; }).catch(() => { const r = document.createRange(); r.selectNodeContents($('cTxt')); getSelection().removeAllRanges(); getSelection().addRange(r); $('cCopy').textContent = 'Selected: copy it now'; }); };
+    if ($('cShare')) $('cShare').onclick = () => navigator.share({ title: 'Sunset Bay backup code', text: code }).catch(() => {});
+    $('cNext').onclick = next;
+  }
+  function restore() {
+    open(`<p class="k">RESTORE</p><h1>Bring your city back</h1><p>Paste the backup code you saved.</p>
+      <textarea id="rTxt" class="inp code" rows="4" placeholder="SB1-…"></textarea><p class="err" id="rErr"></p>${btn('rGo', 'Restore')}${btn('rBack', 'Back', true)}`);
+    $('rGo').onclick = () => { const g = fromCode($('rTxt').value); if (!g) { $('rErr').textContent = 'That code doesn\'t look right. Check every character.'; return; } G = g; save(); close(); title(); };
+    $('rBack').onclick = () => close();
+  }
+
+  // ---------- daily reminder (a calendar file) ----------
+  function reminder() {
+    const d = new Date(), p = n => String(n).padStart(2, '0'), ymd = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate() + 1 > 28 ? d.getDate() : d.getDate())}`;
+    const tomorrow = new Date(d.getTime() + 864e5), ds = `${tomorrow.getFullYear()}${p(tomorrow.getMonth() + 1)}${p(tomorrow.getDate())}`;
+    const left = Math.max(1, G.st.days - G.st.day);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SurpriseGames//Sunset Bay//EN', 'BEGIN:VEVENT', `UID:sunsetbay-${G.st.seed}@surprisegames`, `DTSTAMP:${ymd}T120000Z`,
+      `DTSTART:${ds}T180000`, `DTEND:${ds}T181500`, `RRULE:FREQ=DAILY;COUNT=${left}`, 'SUMMARY:Sunset Bay: light up today\'s place', `DESCRIPTION:One mission, one saving. ${location.href.split('#')[0]}`,
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Sunset Bay', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'sunset-bay-reminder.ics'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // ---------- finale ----------
+  function finale() {
+    const labels = game.landmarks.map((L, i) => G.lmDay[i] ? `${L.name} · DAY ${G.lmDay[i]}` : L.name);
+    game.startMission({ type: 'finale', col: '#ffcf3f', tag: 'FESTIVAL OF LIGHTS', title: 'The parade', lmLabels: labels, lines: ['Nell: "Tonight we drive the whole route. Every place you lit!"'] }, () => {
+      G.finale = true; save();
+      game.lightUp({ from: units(), to: units(), amt: E().view(G.st).saved, party: true, title: `${G.st.name.toUpperCase()}!`, note: `Nell: "One coin a day. That's how you light a city. And look at you: you did it too."` }).then(certificate);
+    });
+  }
+  function certificate() {
+    const v = E().view(G.st), c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#2a1a5e'); g.addColorStop(.6, '#7b2f8f'); g.addColorStop(1, '#ff7a6b'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    x.strokeStyle = '#ffcf3f'; x.lineWidth = 14; x.strokeRect(40, 40, 1000, 1270); x.lineWidth = 3; x.strokeRect(66, 66, 948, 1218);
+    for (let i = 0; i < 60; i++) { x.fillStyle = ['#ffe08a', '#ff9fd0', '#a6e3ff'][i % 3]; x.beginPath(); x.arc(110 + (i % 15) * 61, i < 30 ? 120 + Math.floor(i / 15) * 34 : 1150 + Math.floor((i - 30) / 15) * 34, 7, 0, 7); x.fill(); }
+    x.textAlign = 'center'; x.fillStyle = '#ffe08a'; x.font = '120px Anton, Impact, sans-serif'; x.fillText('SUNSET BAY', 540, 360);
+    x.font = '44px Anton, Impact, sans-serif'; x.fillText('CERTIFICATE OF LIGHTS', 540, 430);
+    x.fillStyle = '#ffffff'; x.font = '40px DMS, sans-serif'; x.fillText('This certifies that the saver of', 540, 560);
+    x.fillStyle = '#ffcf3f'; x.font = '110px Anton, Impact, sans-serif'; x.fillText(G.st.name.toUpperCase().slice(0, 18), 540, 700);
+    x.fillStyle = '#ffffff'; x.font = '44px DMS, sans-serif'; x.fillText(`saved ${money(v.saved)} in ${G.st.log.length} saving days`, 540, 800);
+    x.fillText('and lit up all 10 places in Sunset Bay.', 540, 860);
+    x.font = '34px DMS, sans-serif'; x.fillStyle = '#ffe9f4'; x.fillText(`${G.started || ''} → ${today()}`, 540, 960);
+    x.fillStyle = '#ffffffaa'; x.font = '28px DMS, sans-serif'; x.fillText('SurpriseGames · Sunset Bay Savings Run', 540, 1260);
+    const url = c.toDataURL('image/png');
+    open(`<p class="k">FESTIVAL OF LIGHTS</p><h1>All of Sunset Bay is lit!</h1><img class="cert" src="${url}" alt="Your certificate">
+      <a class="big" id="cSave" href="${url}" download="sunset-bay-certificate.png">Save the certificate</a>${btn('cGo', 'Cruise your city', true)}`);
+    $('cGo').onclick = () => { close(); game.endScene(); game.cruise('Your city, fully lit. Cruise as long as you like.'); };
+  }
+
+  // ---------- title screen ----------
+  function title() {
+    const s = $('startSheet'); s.hidden = false; document.body.classList.add('starting');
+    const has = G && G.setup, v = has ? E().view(G.st) : null;
+    $('goBtn').textContent = !G || !G.welcome ? 'Play' : !has ? 'Continue setup' : G.st.done ? (G.finale ? 'Cruise your city' : 'The Festival of Lights') : `Continue · Day ${Math.min(G.st.days, G.last === today() ? G.st.day : G.st.day + 1)} of ${G.st.days}`;
+    $('startInfo').innerHTML = has ? `<b>${esc(G.st.name)}</b> · ${money(v.saved)} of ${money(v.goal)} saved` : 'Drive, help your neighbours and light up the city with your savings.';
+    $('restoreBtn').hidden = !!has;
+    if (game) applyLights();
+  }
+  function go() {
+    $('startSheet').hidden = true;
+    if (!G || !G.welcome) return startWelcome();
+    game.begin(); applyLights(); hudSync();
+    if (!G.setup) { game.cruise('Setting up…'); return setup(1); }
+    if (G.st.done) return G.finale ? game.cruise('Your city, fully lit. Cruise as long as you like.') : finale();
+    if (G.last === today()) return game.cruise('Today\'s light is on. Cruise the bay and come back tomorrow!');
+    startDay();
+  }
+
+  // ---------- menu ----------
+  function menuOpen() {
+    const n = (G && G.pend || []).length, b = $('pendBtn'); b.hidden = !n; b.textContent = `Grown-up: tick waiting job${n > 1 ? 's' : ''} (${n})`;
+    $('codeBtn').hidden = !(G && G.setup);
+    $('skipBtn').hidden = !(G && G.setup && !G.st.done);
+  }
+  function tickPending() {
+    $('menuSheet').hidden = true;
+    const p = G.pend[0];
+    pinPad({ title: 'Job done?', text: `<b>${esc(p.job || 'A helper job')}</b><br>Enter your code to turn its lights gold.`, ok: () => {
+      G.pend.shift(); save(); applyLights(); hudSync();
+      open(`<p class="k">THANK YOU</p><h1>Lights are gold!</h1><p>The job is ticked. Those lights are fully on now.</p>${btn('tOk', 'Great')}`); $('tOk').onclick = close;
+    }, back: close });
+  }
+
+  window.SBFlow = {
+    boot(g) {
+      game = g; sheet = $('doneSheet'); body = $('doneBody'); G = load();
+      if (G && G.setup && !G.st) G = null;
+      $('goBtn').onclick = go; $('restoreBtn').onclick = restore;
+      $('pendBtn').onclick = tickPending;
+      $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
+      $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
+      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); location.reload(); } };
+      title(); hudSync();
+    },
+    menuOpen,
+    get state() { return G; }, codeOf, fromCode
+  };
+})();

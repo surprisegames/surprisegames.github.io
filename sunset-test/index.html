@@ -73,7 +73,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .steer button.on{background:#ff2fa8;border-color:#ff2fa8}
 .steer[hidden],.ctl button[hidden]{display:none}
 .ctl{gap:8px!important;right:calc(12px + env(safe-area-inset-right))!important}
-body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps,body.starting .pop,body.starting .ctl,body.starting .steer,body.starting #carBtn,body.starting .hintL{visibility:hidden}
+body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps,body.starting .pop,body.starting .ctl,body.starting .steer,body.starting #carBtn,body.cine .hud,body.cine #mapc,body.cine #menuBtn,body.cine #fps,body.cine .pop,body.cine .ctl,body.cine .steer,body.cine #carBtn{visibility:hidden}
 #gasBtn{width:min(86px,21vw);height:108px;border-radius:24px;background:#ff2fa8;color:#fff;font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em}
 #brakeBtn{width:min(68px,17vw);height:72px;border-radius:20px;background:rgba(22,14,44,.72);color:#fff;border:2px solid #ffffff55;font:400 16px Anton,Impact,sans-serif}
 #gasBtn.on{background:#ffcf3f;color:#22183a}#brakeBtn.on{background:#fff;color:#22183a}
@@ -94,59 +94,96 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting #fps
 .city{display:flex;gap:3px;align-items:flex-end;height:110px;margin:12px 0;padding:0 4px;border-bottom:2px solid #ffffff33}
 .city i{flex:1;background:#3a2a5e;border-radius:3px 3px 0 0}.city i.on{background:#ff2fa8;box-shadow:0 0 10px #ff2fa8aa}.city i.new{background:#ffcf3f;box-shadow:0 0 16px #ffcf3f;animation:lit 1s ease-out}
 @keyframes lit{from{background:#3a2a5e;box-shadow:none}}
+
+/* redesign */
+.hud .r span:last-child{color:#ffcf3f;font-weight:800;letter-spacing:.08em}
+#gasBtn{height:118px!important;width:min(92px,23vw)!important}
+.startBtns{margin-top:auto;padding-top:24px}.startBtns .big{min-height:64px;font-size:28px;box-shadow:0 8px 24px rgba(255,47,168,.45)}
+.linkBtn{display:block;margin:14px auto 0;background:none;border:0;color:#fff;opacity:.85;font:600 15px DMS,sans-serif;text-decoration:underline;min-height:44px}
+.linkBtn[hidden]{display:none}
+.inp{display:block;width:100%;min-height:50px;border-radius:12px;border:2px solid #ffffff40;background:#ffffff12;color:#fff;font:600 20px DMS,sans-serif;padding:10px 14px;margin:6px 0 10px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.inp:focus{outline:none;border-color:#ff2fa8}
+.choice{display:block;width:100%;text-align:left;border-radius:14px;border:2px solid #ffffff40;background:#ffffff0d;color:#fff;padding:14px 16px;margin:10px 0;font:15px/1.4 DMS,sans-serif}
+.choice b{display:block;font:400 22px Anton,Impact,sans-serif;color:#ffcf3f;letter-spacing:.02em}.choice span{opacity:.9}
+.choice:active{border-color:#ff2fa8}.choice:disabled{opacity:.4}
+.code{font:700 15px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;background:#ffffff12;border:2px dashed #ffcf3f88;border-radius:12px;padding:12px;margin:10px 0;-webkit-user-select:all;user-select:all;color:#ffe08a}
+textarea.code{-webkit-user-select:text;user-select:text;width:100%}
+.after .quote{font-size:17px;font-style:italic;color:#ffe9f4!important}
+.tally{display:flex;justify-content:center;gap:14px;font-weight:800;font-size:16px;margin:6px 0}.tally span{background:#ffffff14;border-radius:999px;padding:6px 12px}.tally .win{background:#ffcf3f;color:#2a1240}
+.snap{display:block;width:100%;border-radius:12px;border:6px solid #fff;margin:6px 0 10px;transform:rotate(-1.5deg)}
+.meter{height:12px;border-radius:6px;background:#ffffff22;margin:12px 0 4px}.meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ff2fa8,#ffcf3f)}
+.teaser{font-size:17px;color:#ffe08a!important;margin-top:14px!important}
+.cert{display:block;width:100%;border-radius:10px;margin:10px 0}
+a.big{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.choice:focus-visible,.big:focus-visible,.seg button:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+.testTools{margin-top:16px;padding-top:6px;border-top:1px dashed #ffffff33}
+/* light-up scene */
+.lu{position:fixed;inset:0;pointer-events:none;text-align:center;z-index:5}
+.lu[hidden]{display:none}.lu.done .jar,.lu.done .luAmt,.lu.done .luNote{display:none}
+.luTitle{position:absolute;left:0;right:0;top:calc(40px + env(safe-area-inset-top));font:400 clamp(30px,8vw,52px)/1 Anton,Impact,sans-serif;color:#ffe08a;text-shadow:0 0 18px rgba(255,47,168,.8),3px 3px 0 #2a1240;padding:0 16px}
+.luAmt{position:absolute;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom));font:400 clamp(56px,16vw,92px)/1 Anton,Impact,sans-serif;color:#ffcf3f;text-shadow:0 0 24px rgba(255,207,63,.7),4px 4px 0 #2a1240}
+.luAmt.pop{animation:luPop .5s ease-out}@keyframes luPop{40%{transform:scale(1.18)}}
+.luNote{position:absolute;left:16px;right:16px;bottom:calc(130px + env(safe-area-inset-bottom));font-size:17px;text-shadow:0 2px 6px #000}
+.jar{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:86px;margin-left:-37px;border-radius:14px 14px 22px 22px;border:4px solid #ffffffcc;background:rgba(255,255,255,.12)}
+.jar::before{content:'';position:absolute;left:8px;right:8px;top:-12px;height:10px;border-radius:4px;background:#ffcf3f}
+.jar i{position:absolute;left:6px;right:6px;bottom:6px;height:40%;border-radius:6px 6px 14px 14px;background:linear-gradient(#ffe08a,#ffb000)}
+.coin{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#ffcf3f 45%,#d99a00);box-shadow:0 0 14px #ffcf3f;transition:transform .42s cubic-bezier(.4,-.3,.6,1),opacity .42s}
+.flashMsg{position:fixed;left:50%;top:calc(132px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffcf3f;color:#2a1240;font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;padding:8px 18px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.flashMsg[hidden],.camFlash[hidden]{display:none}.flashMsg.go{animation:fm 1.8s ease-out forwards}@keyframes fm{0%{transform:translate(-50%,10px) scale(.8);opacity:0}12%{transform:translate(-50%,0) scale(1.06);opacity:1}80%{opacity:1}100%{opacity:0}}
+.camFlash{position:fixed;inset:0;background:#fff;pointer-events:none}.camFlash.go{animation:cf .7s ease-out forwards}@keyframes cf{from{opacity:1}to{opacity:0}}
+@media (orientation:landscape) and (max-height:560px){.luAmt{bottom:110px}.luNote{bottom:84px}.jar{transform:scale(.75);bottom:8px}}
 </style>
 </head>
 <body class="starting">
 <canvas id="gl"></canvas>
-<div class="hud"><div class="r"><span>SURPRISEGAMES</span><span>TEST DRIVE</span></div><div class="g">Dream trip · 600</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Saved 0 of 600</div></div>
+<div class="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div></div>
 <canvas id="mapc" width="184" height="184"></canvas>
 <button id="menuBtn">☰ Menu</button>
 <div id="fps"></div>
 <div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
-<div class="hintL" id="hintL">Put your thumb anywhere here and slide to drive</div>
-<div class="stick" id="stick" hidden><i id="knob"></i></div>
+<div class="flashMsg" id="flashMsg" hidden></div>
+<div class="camFlash" id="camFlash" hidden></div>
 <button id="carBtn">GET OUT</button>
 <div class="steer" id="steerPad"><button id="lBtn" tabindex="-1" aria-label="Steer left">◀</button><button id="rBtn" tabindex="-1" aria-label="Steer right">▶</button></div>
-<div class="ctl"><button id="actBtn">RUN</button><button id="brakeBtn">BRAKE</button><button id="gasBtn">GAS</button></div>
+<div class="ctl"><button id="gasBtn">GAS</button></div>
+
+<div class="lu" id="lu" hidden><p class="luTitle" id="luTitle"></p><p class="luAmt" id="luAmt"></p><p class="luNote" id="luNote"></p><div class="jar" id="luJar"><i></i></div></div>
 
 <div class="sheet start" id="startSheet"><div class="startIn">
   <p class="brandS">SURPRISEGAMES · TEST BUILD</p>
   <div class="logo"><b>SUNSET BAY</b><i>SAVINGS RUN</i></div>
-  <p class="tagS">Save for your dream. One mission a day.</p>
-  <div class="glass">
-    <p class="k">TEST DRIVE</p>
-    <ul><li><b>Driving:</b> ◀ ▶ on the left to steer, GAS and BRAKE on the right.</li><li><b>On foot:</b> GET OUT, then slide your thumb on the left to walk. RUN to go faster.</li><li>Follow the arrow above you. Today: stop a getaway van and help Grandma Lou across the street.</li></ul>
-    <p class="small">No money is tracked in this test.</p>
-    <button class="big" id="goBtn">Start driving</button>
+  <p class="tagS" id="startInfo">Drive, help your neighbours and light up the city with your savings.</p>
+  <div class="startBtns">
+    <button class="big" id="goBtn">Play</button>
+    <button class="linkBtn" id="restoreBtn">Have a backup code? Restore</button>
   </div>
 </div></div>
 
 <div class="sheet" id="menuSheet" hidden><div class="card">
-  <h2>Test menu</h2>
-  <p class="lbl">WHO'S PLAYING</p>
-  <div class="seg" id="whoSeg"><button data-v="family">Kid (Family)</button><button data-v="grown">Grown-up</button></div>
+  <h2>Menu</h2>
   <button class="big" id="pendBtn" hidden style="background:#ffcf3f;color:#2a1240"></button>
   <p class="lbl">SOUND</p>
   <div class="seg" id="sndSeg"><button data-v="on">On</button><button data-v="off">Off</button></div>
   <p class="lbl">SCREEN SHAKE ON BUMPS</p>
   <div class="seg" id="shkSeg"><button data-v="on">On</button><button data-v="off">Off</button></div>
-  <p class="lbl">TIME OF DAY</p>
-  <div class="seg" id="todSeg"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div>
-  <p class="lbl">CONTROLS</p>
-  <div class="seg" id="ctlSeg"><button data-v="buttons">Buttons</button><button data-v="stick">Joystick</button></div>
-  <p class="lbl">QUALITY</p>
-  <div class="seg" id="qSeg"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Low</button></div>
-  <p id="qInfo" style="font-size:14px;color:#5b5868"></p>
-  <button class="big" id="respawnBtn" style="background:#1f6fe0">Back to the start</button>
-  <button class="big ghost" id="resetAfter">Reset test progress &amp; code</button>
+  <button class="big ghost" id="codeBtn" hidden>Backup code</button>
+  <button class="big" id="respawnBtn" style="background:#1f6fe0">Stuck? Back to the road</button>
+  <div class="testTools">
+    <p class="lbl">TEST TOOLS (REMOVED BEFORE SALE)</p>
+    <p class="lbl">TIME OF DAY</p>
+    <div class="seg" id="todSeg"><button data-v="auto">Clock</button><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button></div>
+    <button class="big ghost" id="skipBtn" hidden>Skip to tomorrow</button>
+    <button class="big ghost" id="resetAll">Reset everything</button>
+  </div>
   <button class="big" id="closeMenu">Close</button>
 </div></div>
 
 <div class="sheet" id="doneSheet" hidden><div class="card after" id="doneBody"></div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script src="feel.js?v=1"></script>
-<script src="after.js?v=3"></script>
-<script type="module" src="game.js?v=14"></script>
+<script src="sunset-engine.js?v=2"></script>
+<script src="feel.js?v=2"></script>
+<script src="flow.js?v=1"></script>
+<script type="module" src="game.js?v=15"></script>
 </body>
 </html>
