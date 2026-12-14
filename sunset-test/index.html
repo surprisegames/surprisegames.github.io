@@ -13,13 +13,13 @@
 *{touch-action:none}.card,.startIn{touch-action:pan-y}
 html,body{height:100%;overflow:hidden;background:#2a1a5e;font-family:DMS,system-ui,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.hud{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));max-width:460px;background:rgba(22,14,44,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:9px 13px;pointer-events:none}
+.hud{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(46px + env(safe-area-inset-top));max-width:460px;background:rgba(22,14,44,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:9px 13px;pointer-events:none}
 .hud .r{display:flex;justify-content:space-between;font-size:16px;letter-spacing:.14em;opacity:.85}
 .hud .g{font-family:Anton,Impact,sans-serif;font-size:24px;color:#ffcf3f;text-transform:uppercase;margin-top:2px;line-height:1.1}
 .bar{height:9px;border-radius:5px;background:#ffffff2a;margin-top:5px}.bar i{display:block;height:100%;width:0;border-radius:5px;background:#ffcf3f;transition:width .6s}
 .hud .s{font-size:16px;margin-top:4px;opacity:.9}
-#mapc{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(124px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:#2c2140;pointer-events:none}
-#menuBtn{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(124px + env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(22,14,44,.78);color:#fff;font:700 16px DMS,sans-serif}
+#mapc{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(160px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:#2c2140;pointer-events:none}
+#menuBtn{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(160px + env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(22,14,44,.78);color:#fff;font:700 16px DMS,sans-serif}
 .pop{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));max-width:460px;bottom:calc(150px + env(safe-area-inset-bottom));border-radius:16px;padding:11px 14px;font-size:16px;line-height:1.35;pointer-events:none;transition:background .4s}
 .pop b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:21px;letter-spacing:.02em;display:block}
 .pop .tag{font-size:16px;letter-spacing:.14em;opacity:.9;display:block}
@@ -45,7 +45,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .pop.dim{opacity:.55}
 @media (orientation:landscape) and (max-height:560px){
  .hud{max-width:340px;padding:7px 12px}.hud .g{font-size:20px}
- #menuBtn{top:calc(104px + env(safe-area-inset-top))} #mapc{top:calc(10px + env(safe-area-inset-top))}
+ #menuBtn{top:calc(140px + env(safe-area-inset-top))} #mapc{top:calc(46px + env(safe-area-inset-top))}
  .pop{left:50%;right:auto;width:min(380px,46vw);transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 12px;font-size:16px}
  .pop b{font-size:18px}.hintL{max-width:24%}
 }
@@ -83,6 +83,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #doneAmt{color:#ffcf3f!important}
 .sheet.start{background:linear-gradient(180deg,rgba(20,12,40,.35),rgba(20,12,40,.85));align-items:stretch;padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
 .startIn{display:flex;flex-direction:column;max-width:440px;margin:0 auto;width:100%;overflow:auto}
+.brand{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:5;pointer-events:none;font-size:16px;font-weight:800;letter-spacing:.12em;color:#ffffffd0;text-shadow:0 1px 4px #0008;display:flex;align-items:center}
+.sgLogo b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ff2fa8,#ffcf3f);color:#2a1240;font-size:16px;letter-spacing:0;margin-right:8px;text-shadow:none}
+body.starting .brand{display:none}
 .brandS{font-size:16px;letter-spacing:.2em;text-align:center;opacity:.9;margin-bottom:12px}
 .logo{background:linear-gradient(160deg,#ffb36b,#ff6f91 55%,#7b4fd6);border-radius:22px;padding:18px 20px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .logo b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(44px,14vw,60px);line-height:.92;color:#ffe08a;text-shadow:0 0 18px rgba(255,47,168,.75),3px 3px 0 #2a1240}
@@ -91,7 +94,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .glass{margin-top:auto;background:rgba(22,14,44,.9);border-radius:18px;padding:18px;margin-top:24px}
 .glass .k{font-size:16px;letter-spacing:.16em;color:#b9a9e6}.glass ul{margin:8px 0 0 18px;font-size:16px;line-height:1.45}.glass li{margin:4px 0}
 .glass .small{font-size:16px;color:#b9a9e6;margin-top:8px}
-#carBtn{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(228px + env(safe-area-inset-top));min-width:92px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(22,14,44,.8);color:#fff;font:400 16px Anton,Impact,sans-serif;letter-spacing:.04em}
+#carBtn{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(264px + env(safe-area-inset-top));min-width:92px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(22,14,44,.8);color:#fff;font:400 16px Anton,Impact,sans-serif;letter-spacing:.04em}
 .steer{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:8px;touch-action:none}
 .steer button{width:min(76px,19vw);height:80px;border-radius:22px;border:2px solid #ffffff55;background:rgba(22,14,44,.72);color:#fff;font-size:30px;pointer-events:none}
 .steer button.on{background:#ff2fa8;border-color:#ff2fa8}
@@ -103,7 +106,7 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
 #gasBtn.on{background:#ffcf3f;color:#22183a}#brakeBtn.on{background:#fff;color:#22183a}
 #actBtn{width:min(80px,19vw);height:min(80px,19vw);border-radius:50%;background:rgba(255,255,255,.9);color:#22183a;font:800 16px DMS,sans-serif}
 .pop{bottom:calc(150px + env(safe-area-inset-bottom))}
-@media (orientation:landscape) and (max-height:560px){#carBtn{top:calc(110px + env(safe-area-inset-top))}.steer button{width:72px;height:72px}#gasBtn{height:90px;width:80px}}
+@media (orientation:landscape) and (max-height:560px){#carBtn{top:calc(146px + env(safe-area-inset-top))}.steer button{width:72px;height:72px}#gasBtn{height:90px;width:80px}}
 
 /* after-mission screens */
 .after{text-align:center}.after h1{font-size:36px;margin:4px 0}.after .stars{font-size:30px;color:#ffcf3f;letter-spacing:4px}
@@ -144,7 +147,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 /* light-up scene */
 .lu{position:fixed;inset:0;pointer-events:none;text-align:center;z-index:5}
 .lu[hidden]{display:none}.lu.done .jar,.lu.done .luAmt,.lu.done .luNote{display:none}
-.luTitle{position:absolute;left:0;right:0;top:calc(40px + env(safe-area-inset-top));font:400 clamp(30px,8vw,52px)/1 Anton,Impact,sans-serif;color:#ffe08a;text-shadow:0 0 18px rgba(255,47,168,.8),3px 3px 0 #2a1240;padding:0 16px}
+.luTitle{position:absolute;left:0;right:0;top:calc(76px + env(safe-area-inset-top));font:400 clamp(30px,8vw,52px)/1 Anton,Impact,sans-serif;color:#ffe08a;text-shadow:0 0 18px rgba(255,47,168,.8),3px 3px 0 #2a1240;padding:0 16px}
 .luAmt{position:absolute;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom));font:400 clamp(56px,16vw,92px)/1 Anton,Impact,sans-serif;color:#ffcf3f;text-shadow:0 0 24px rgba(255,207,63,.7),4px 4px 0 #2a1240}
 .luAmt.pop{animation:luPop .5s ease-out}@keyframes luPop{40%{transform:scale(1.18)}}
 .luNote{position:absolute;left:16px;right:16px;bottom:calc(130px + env(safe-area-inset-bottom));font-size:17px;text-shadow:0 2px 6px #000}
@@ -152,7 +155,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 .jar::before{content:'';position:absolute;left:8px;right:8px;top:-12px;height:10px;border-radius:4px;background:#ffcf3f}
 .jar i{position:absolute;left:6px;right:6px;bottom:6px;height:40%;border-radius:6px 6px 14px 14px;background:linear-gradient(#ffe08a,#ffb000)}
 .coin{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#ffcf3f 45%,#d99a00);box-shadow:0 0 14px #ffcf3f;transition:transform .42s cubic-bezier(.4,-.3,.6,1),opacity .42s}
-.flashMsg{position:fixed;left:50%;top:calc(132px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffcf3f;color:#2a1240;font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;padding:8px 18px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.flashMsg{position:fixed;left:50%;top:calc(168px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffcf3f;color:#2a1240;font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;padding:8px 18px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .flashMsg[hidden],.camFlash[hidden]{display:none}.flashMsg.go{animation:fm 1.8s ease-out forwards}@keyframes fm{0%{transform:translate(-50%,10px) scale(.8);opacity:0}12%{transform:translate(-50%,0) scale(1.06);opacity:1}80%{opacity:1}100%{opacity:0}}
 .camFlash{position:fixed;inset:0;background:#fff;pointer-events:none}
 .fade{position:fixed;inset:0;background:#140a24;opacity:0;transition:opacity .35s;pointer-events:none;z-index:4}.fade.on{opacity:1}.fade[hidden]{display:none}.camFlash.go{animation:cf .7s ease-out forwards}@keyframes cf{from{opacity:1}to{opacity:0}}
@@ -161,6 +164,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 </head>
 <body class="starting">
 <canvas id="gl"></canvas>
+<div class="brand"><span class="sgLogo"><b>SG</b>SURPRISEGAMES</span></div>
 <div class="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div></div>
 <canvas id="mapc" width="184" height="184"></canvas>
 <button id="menuBtn">☰ Menu</button>
@@ -175,7 +179,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <div class="lu" id="lu" hidden><p class="luTitle" id="luTitle"></p><p class="luAmt" id="luAmt"></p><p class="luNote" id="luNote"></p><div class="jar" id="luJar"><i></i></div></div>
 
 <div class="sheet start" id="startSheet"><div class="startIn">
-  <p class="brandS">SURPRISEGAMES · TEST BUILD</p>
+  <p class="brandS"><span class="sgLogo"><b>SG</b>SURPRISEGAMES</span> · TEST BUILD</p>
   <div class="logo"><b>SUNSET BAY</b><i>SAVINGS RUN</i></div>
   <p class="tagS" id="startInfo">Drive, help your neighbours and light up the city with your savings.</p>
   <div class="startBtns">
@@ -217,10 +221,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12141816"></script>
-<script src="sunset-engine.js?v=12141816"></script>
-<script src="feel.js?v=12141816"></script>
-<script src="flow.js?v=12141816"></script>
-<script type="module" src="game.js?v=12141816"></script>
+<script src="../core/app.js?v=12141838"></script>
+<script src="sunset-engine.js?v=12141838"></script>
+<script src="feel.js?v=12141838"></script>
+<script src="flow.js?v=12141838"></script>
+<script type="module" src="game.js?v=12141838"></script>
 </body>
 </html>
