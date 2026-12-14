@@ -50,6 +50,11 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
  .pop{left:50%;right:auto;width:min(380px,46vw);transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 12px;font-size:14px}
  .pop b{font-size:18px}.hintL{max-width:24%}
 }
+.gr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:10px;border-radius:14px;border:2px solid #ffffff30;background:transparent;color:#fff;font:15px DMS,sans-serif}
+.gr i{flex:0 0 44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 24px Anton,Impact,sans-serif;font-style:normal;color:#b9a9e6}
+.gr b{display:block;font-size:17px}.gr small{display:block;font-size:13px;line-height:1.35;color:#d9d1f0;margin-top:2px}
+.gr.on{border-color:#ff2fa8;background:#ff2fa833}.gr.lock{opacity:.6}
+.garPic{height:16px;border-radius:8px;margin:10px 0}
 .lbl{font-size:13px;font-weight:800;letter-spacing:.08em;color:#8a8597;margin-top:8px}
 
 /* A look: dark glass, pink buttons, gold numbers */
@@ -180,12 +185,21 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
   <button class="big" id="closeMenu">Close</button>
 </div></div>
 
+<div class="sheet" id="garSheet" hidden><div class="card">
+  <p class="k">★ YOUR GARAGE</p><h2>Pick your ride</h2>
+  <div id="garList"></div>
+  <p class="lbl" id="garNote">FIND 10 STARS AROUND THE BAY TO WIN THE NEXT ONE</p>
+  <button class="big" id="garClose">Drive on</button>
+</div></div>
+<div class="sheet" id="unlockSheet" hidden><div class="card"><div id="unlockBody"></div><p class="lbl" id="unlockNext"></p>
+  <button class="big" id="unlockGo">Show me the Garage</button><button class="big ghost" id="unlockLater">Later</button>
+</div></div>
 <div class="sheet" id="doneSheet" hidden><div class="card after" id="doneBody"></div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script src="sunset-engine.js?v=2"></script>
 <script src="feel.js?v=2"></script>
-<script src="flow.js?v=4"></script>
-<script type="module" src="game.js?v=22"></script>
+<script src="flow.js?v=5"></script>
+<script type="module" src="game.js?v=23"></script>
 </body>
 </html>

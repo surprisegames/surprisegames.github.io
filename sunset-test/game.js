@@ -14,6 +14,7 @@ const $ = id => document.getElementById(id);
 const N = 10, BLOCK = 44, ROAD = 14, CELL = BLOCK + ROAD;
 const SIZE = N * CELL + ROAD;            // city spans 0..SIZE on x and z
 const PROM = SIZE + 6, BEACH = SIZE + 42; // promenade, then beach, then sea
+const GAR = { x: PROM + 8.5, z: 548 };   // your Garage, on the sand by the promenade, near where you start
 let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
@@ -258,7 +259,7 @@ for (let bi = 0; bi < N; bi++) for (let bj = 0; bj < N; bj++) {
 }
 // promenade + palms along the beach road
 walkGeos.push(boxAt(PROM - SIZE + 1, .3, SIZE + 200, (SIZE + PROM) / 2, .15, SIZE / 2, '#f6e3d3'));
-for (let z = -60; z < SIZE + 80; z += 13) if (Math.abs(z - 290) > 16 && Math.abs(z - 178) > 16 && Math.abs(z - 365) > 14) palms.push([PROM + 1.4, z, 1.15]);   // gaps where the light-up cameras look out
+for (let z = -60; z < SIZE + 80; z += 13) if (Math.abs(z - 290) > 16 && Math.abs(z - 178) > 16 && Math.abs(z - 365) > 14 && Math.abs(z - GAR.z) > 14) palms.push([PROM + 1.4, z, 1.15]);   // gaps where the light-up cameras look out
 for (let z = 6; z < SIZE; z += 26) { const pz = z + rnd() * 8, px = BEACH - 16 + rnd() * 10; if (Math.abs(pz - 335) > 34 && Math.abs(pz - 160) > 26 && Math.abs(pz - 280) > 18) palms.push([px, pz, 1.05]); }
 const bMesh = addMerged(bGeos, bMat);
 const shopTex = lit => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -289,7 +290,7 @@ for (let z = 30; z < SIZE; z += 120) {
   beachGeos.push(boxAt(4.2, 2.2, 4.2, BEACH - 20.5, 4, z + 1.5, '#ff4f5a'), boxAt(4.8, .4, 4.8, BEACH - 20.5, 5.3, z + 1.5, '#ffffff'));
 }
 for (let i = 0; i < 26; i++) {
-  const x = PROM + 6 + rnd() * 18, z = rnd() * SIZE, c = pick(['#ff2fa8', '#2ad4c4', '#ffcf3f', '#ffffff']); if (Math.abs(z - 330) < 28 || Math.abs(z - 150) < 14) continue;
+  const x = PROM + 6 + rnd() * 18, z = rnd() * SIZE, c = pick(['#ff2fa8', '#2ad4c4', '#ffcf3f', '#ffffff']); if (Math.abs(z - 330) < 28 || Math.abs(z - 150) < 14 || Math.abs(z - GAR.z) < 16) continue;
   beachGeos.push(boxAt(.15, 2.4, .15, x, 1.2, z, '#ffffff')); circles.push({ x, z, r: .35 });
   const cone = new THREE.ConeGeometry(1.8, .9, 8); cone.translate(x, 2.6, z); beachGeos.push(tint(cone, c));
   beachGeos.push(boxAt(1.2, .1, 2.2, x + 1.6, .25, z, pick(['#ffffff', '#ff8fab', '#8ad6c9'])));
@@ -488,6 +489,54 @@ const VEH = {
   buggy: { name: 'Kai\'s beach buggy', max: 18, acc: 9, r0: 6, r1: 9, r: 1.6, sand: true },
   boat: { name: 'the speedboat', max: 24, acc: 10, r0: 9, r1: 16, r: 2.6, water: true }
 };
+// ---------- bonus rides: won with lost stars, kept in your Garage on the seafront ----------
+const lampsAt = (zf, yf, zb, yb, xs = .62, w = .42) => mergeGeometries([boxAt(w, .2, .1, -xs, yf, zf, '#fff6c8'), boxAt(w, .2, .1, xs, yf, zf, '#fff6c8'), boxAt(w, .2, .1, -xs, yb, zb, '#ff2a4a'), boxAt(w, .2, .1, xs, yb, zb, '#ff2a4a')].map(ni));
+const tiltBox = (w, h, d, x, y, z, a, col) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(a); g.translate(x, y, z); return tint(g, col); };
+const whitewalls = (pts, r, y = r) => pts.flatMap(([x, z]) => [wheel(x, y, z, r, .34), wheel(x * 1.01, y, z, r * .66, .36, '#ffffff'), wheel(x * 1.02, y, z, r * .3, .38, '#e8ecf4')]);
+function convGeo() {   // a 1950s-style open-top cruiser in mint, with tail fins and chrome
+  const c = '#7fe0c4', cr = '#e8ecf4', cream = '#f4ead6';
+  return mergeGeometries([profile([[2.45, .32], [2.52, .62], [2.2, .8], [.9, .86], [-1.7, .86], [-2.45, .98], [-2.6, .78], [-2.6, .32]], 1.96, .14, c),
+    boxAt(1.7, .12, 2.5, 0, .92, .35, cream), boxAt(1.6, .55, .3, 0, 1.2, .1, cream), boxAt(1.6, .55, .3, 0, 1.2, 1.5, cream),
+    tiltBox(1.8, .5, .05, 0, 1.15, -.78, -.5, '#bfe6ff'), boxAt(1.85, .05, .05, 0, 1.38, -.9, cr),
+    boxAt(2.12, .2, .2, 0, .45, -2.62, cr), boxAt(2.12, .2, .2, 0, .45, 2.66, cr), boxAt(2.26, .05, 4.7, 0, .7, 0, cr),
+    boxAt(.12, .32, 1.0, -.92, 1.08, 2.1, c), boxAt(.12, .32, 1.0, .92, 1.08, 2.1, c),
+    ...riderGeo('#ff2fa8', .95, .55), ...whitewalls([[-1.02, 1.55], [1.02, 1.55], [-1.02, -1.6], [1.02, -1.6]], .46)].map(ni));
+}
+function woodyGeo() {   // a surf wagon with wooden sides and two boards on the roof
+  const c = '#fff1d6', wd = '#b0703f', cr = '#e8ecf4';
+  const board = (x, col) => { const g = new THREE.SphereGeometry(1, 14, 6); g.scale(.3, .07, 1.5); g.translate(x, 1.98, -.55); return tint(g, col); };
+  return mergeGeometries([profile([[2.4, .35], [2.46, .82], [1.3, .98], [-2.4, .98], [-2.5, .35]], 1.94, .12, c),
+    profile([[1.15, .98], [.55, 1.7], [-2.3, 1.72], [-2.4, .98]], 1.84, .08, wd),
+    boxAt(2.04, .36, 2.5, 0, 1.38, -.55, '#5f7fbf'), boxAt(2.04, .36, .7, 0, 1.38, 1.65, '#5f7fbf'), tiltBox(1.72, .06, .95, 0, 1.37, -.88, .86, '#7fa4d8'),
+    boxAt(2.06, .1, 4.4, 0, .98, 0, '#8a5530'), boxAt(1.6, .07, 2.6, 0, 1.84, -.55, '#3a3150'),
+    board(-.42, '#ff2fa8'), board(.42, '#ffcf3f'),
+    boxAt(2.1, .2, .2, 0, .45, -2.6, cr), boxAt(2.1, .2, .2, 0, .45, 2.64, cr),
+    ...whitewalls([[-1.02, 1.55], [1.02, 1.55], [-1.02, -1.55], [1.02, -1.55]], .46)].map(ni));
+}
+function iceGeo() {   // the ice-cream truck: a pink cab, a sweet-shop box and a giant cone on the roof
+  const cone = new THREE.ConeGeometry(.45, 1.2, 12); cone.rotateX(Math.PI); cone.translate(0, 3.35, .7);
+  const scoop = new THREE.SphereGeometry(.55, 14, 10); scoop.translate(0, 4.1, .7); const cherry = new THREE.SphereGeometry(.14, 8, 6); cherry.translate(0, 4.7, .7);
+  return mergeGeometries([boxAt(2.1, .3, 5.0, 0, .55, 0, '#2a2638'), boxAt(2.1, 1.35, 1.5, 0, 1.2, -1.85, '#ff9fc8'), boxAt(1.9, .55, .06, 0, 1.55, -2.61, '#7fa4d8'), boxAt(2.12, .5, .9, 0, 1.55, -1.85, '#7fa4d8'),
+    boxAt(2.3, 2.3, 3.3, 0, 1.75, .8, '#fff3f8'), boxAt(2.32, .32, 3.32, 0, 1.0, .8, '#ff8fc0'), boxAt(2.32, .14, 3.32, 0, 2.8, .8, '#8ad6c9'),
+    boxAt(2.34, .8, 1.7, 0, 1.95, .55, '#3a2a4a'), boxAt(2.34, .1, 1.7, 0, 1.52, .55, '#ffcf3f'), boxAt(3.1, .08, 1.9, 0, 2.5, .55, '#ff2fa8'),
+    ...[-.3, .3].map(z => boxAt(3.12, .09, .3, 0, 2.52, .55 + z * 2, '#ffffff')),
+    tint(cone, '#e0a85a'), tint(scoop, '#ffb3d9'), tint(cherry, '#ff3b4e'),
+    boxAt(2.2, .22, .2, 0, .5, -2.62, '#e8ecf4'), boxAt(2.2, .22, .2, 0, .5, 2.48, '#e8ecf4'),
+    wheel(-1.06, .48, -1.75, .48, .4), wheel(1.06, .48, -1.75, .48, .4), wheel(-1.06, .48, 1.6, .48, .4), wheel(1.06, .48, 1.6, .48, .4)].map(ni));
+}
+const goldMat = flat({ roughness: .3, metalness: .35, emissive: '#3a2400', emissiveIntensity: .25 });
+const HOME = { id: 'super', name: 'Yellow Supercar', blurb: 'Your own car. Quick and easy to drive.', col: '#ffcf3f', need: 0, geo: car.geometry, lights: sportsLights, mat: carMat, stats: { ...VEH.car } };
+const BONUS = [HOME,
+  { id: 'conv', name: 'Mint Convertible', blurb: 'Open top, sea breeze and whitewall tyres. Turns the sharpest.', col: '#7fe0c4', need: 10, geo: convGeo(), lights: lampsAt(-2.62, .62, 2.62, .78), mat: carMat, stats: { max: 22, acc: 9.5, r0: 5.2, r1: 8, r: 1.9 } },
+  { id: 'woody', name: 'Surf Wagon', blurb: 'Wooden sides and two surfboards on the roof. Steady and smooth.', col: '#b0703f', need: 20, geo: woodyGeo(), lights: lampsAt(-2.6, .66, 2.6, .78), mat: carMat, stats: { max: 21, acc: 9, r0: 6, r1: 9, r: 2.0 } },
+  { id: 'ice', name: 'Ice-Cream Truck', blurb: 'A giant cone on the roof. Slow, tall and the happiest ride in town.', col: '#ff9fc8', need: 30, geo: iceGeo(), lights: lampsAt(-2.62, .75, 2.5, .8, .7), mat: carMat, stats: { max: 17, acc: 7.5, r0: 7, r1: 10, r: 2.1 } },
+  { id: 'gold', name: 'Golden Supercar', blurb: 'The top prize: your supercar in shining gold, and faster.', col: '#ffd76a', need: 40, geo: sportsGeo('#ffd23a'), lights: sportsLights, mat: goldMat, stats: { max: 25, acc: 11.5, r0: 6, r1: 10, r: 1.9 } }];
+let homeRide = HOME;
+function useRide(id) {
+  const b = BONUS.find(o => o.id === id) || HOME; homeRide = b;
+  for (const m of [car, parked]) { m.geometry = b.geo; m.material = b.mat; m.children[0].geometry = b.lights; }
+  VEH.car = { name: b === HOME ? 'your supercar' : 'your ' + b.name, ...b.stats }; localStorage.setItem('sb-ride', b.id);
+}
 // a wake behind the boat
 const foamTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
   for (let i = 0; i < 1400; i++) { const y = Math.pow(Math.random(), 1.6) * 256, a = Math.pow(1 - y / 256, 1.5) * (.15 + Math.random() * .45); x.fillStyle = `rgba(255,255,255,${a})`; x.beginPath(); x.ellipse(Math.random() * 64, y, 1 + Math.random() * 3, .6 + Math.random() * 1.4, 0, 0, 7); x.fill(); }
@@ -513,6 +562,27 @@ const planeShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.P
 planeShadow.visible = false; scene.add(planeShadow);
 // the yellow car waits, parked, while you ride something else
 const parked = new THREE.Mesh(car.geometry, carMat); parked.add(new THREE.Mesh(sportsLights, lightMat)); parked.castShadow = true; parked.visible = false; scene.add(parked);
+{ const id = localStorage.getItem('sb-ride'), b = BONUS.find(o => o.id === id); if (b && b !== HOME && +(localStorage.getItem('sb-stars') || 0) >= b.need) useRide(id); }
+// the Garage: open to the promenade, a turntable inside shows your newest bonus ride
+const garage = new THREE.Group(); scene.add(garage);
+{ const x0 = PROM + 1.5, x1 = PROM + 15.5, z0 = GAR.z - 9, z1 = GAR.z + 9, cx = (x0 + x1) / 2, W = '#fff6ec';
+  const g = [boxAt(x1 - x0, .2, z1 - z0, cx, .1, GAR.z, '#3a3150'), boxAt(.5, 5.4, z1 - z0, x1, 2.7, GAR.z, W), boxAt(x1 - x0, 5.4, .5, cx, 2.7, z0, W), boxAt(x1 - x0, 5.4, .5, cx, 2.7, z1, W),
+    boxAt(x1 - x0 + .6, .5, z1 - z0 + .6, cx, 5.6, GAR.z, '#2ad4c4'), boxAt(.6, 1.2, z1 - z0, x0, 4.8, GAR.z, W), boxAt(x1 - x0 + .1, .5, .55, cx, 1.2, z0, '#ff2fa8'), boxAt(x1 - x0 + .1, .5, .55, cx, 1.2, z1, '#ff2fa8'),
+    boxAt(.62, .35, z1 - z0 + .1, x0, 4.35, GAR.z, '#ff2fa8'), boxAt(6, .06, 14, SIZE + 3.5, .33, GAR.z, '#ff8fc0'),
+    ...[-4.5, -1.5, 1.5, 4.5].map(z => boxAt(6, .07, .5, SIZE + 3.5, .34, GAR.z + z, '#ffffff'))];
+  const tt = new THREE.CylinderGeometry(4, 4, .25, 28); tt.translate(cx + .5, .3, GAR.z); g.push(tint(tt, '#c9a7ff'));
+  const m = new THREE.Mesh(mergeGeometries(g.map(ni)), flat()); m.castShadow = m.receiveShadow = true; garage.add(m);
+  solids.push({ x0, x1: x1 + .3, z0: z0 - .3, z1: z1 + .3 });
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#2a1240'; x.fillRect(0, 0, 512, 128); x.font = '700 84px Anton, Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.shadowColor = '#ff2fa8'; x.shadowBlur = 18; x.fillStyle = '#ffe9a0'; x.fillText('★ GARAGE ★', 256, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); sign.position.set(x0 - .35, 7.4, GAR.z); sign.rotation.y = -Math.PI / 2; garage.add(sign);
+}
+const garShow = new THREE.Mesh(HOME.geo, carMat); garShow.add(new THREE.Mesh(HOME.lights, lightMat)); garShow.position.set(PROM + 9, .42, GAR.z); garShow.castShadow = true; scene.add(garShow);
+const mysteryMat = new THREE.MeshStandardMaterial({ color: '#2a1f4a', roughness: .6 });
+{ const n = +(localStorage.getItem('sb-stars') || 0), won = [...BONUS].reverse().find(b => b.need && b.need <= n), next = BONUS.find(b => b.need > n);   // newest prize on show, or the next one under wraps
+  const b = won || next; if (b) { garShow.geometry = b.geo; garShow.material = won ? b.mat : mysteryMat; garShow.children[0].geometry = b.lights; garShow.children[0].visible = !!won; } }
 const START = { x: N * CELL + ROAD / 2 + 3.3, z: SIZE - 20, h: 0 };
 const ALT = 38;   // how high the seaplane flies, above every roof
 const S = { alt: 0, veh: 'car', walkT: 0, stopping: false, sHold: 0, sDir: 0, idle: 1, mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0, pvy: 0, ph: 0, run: false, camYaw: 0 };
@@ -606,40 +676,86 @@ function routeTo(x, z, sparks = true, golden = true) {
 // ---------- missions ----------
 function setPop(text, title, tag) { $('popText').textContent = text; if (title !== undefined) $('popTitle').textContent = title; if (tag !== undefined) $('popTag').textContent = tag; }
 // ---------- free drive: lost stars to find around the bay ----------
-const STARN = 10;
+const STARN = 40, STARSET = 10;   // 40 stars are out at once: any 10 win the next bonus ride
 const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .48 : 1.15, a = i / 10 * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
   const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .1, bevelThickness: .1, bevelSegments: 1 }); g.translate(0, 0, -.15); return g; })();
 const starMesh = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: '#ffcf3f', emissive: '#ffa800', emissiveIntensity: 1.1, roughness: .3, metalness: .4 }), STARN);
 starMesh.visible = false; starMesh.frustumCulled = false; scene.add(starMesh);
-const stars = []; let starsTotal = +(localStorage.getItem('sb-stars') || 0), cruiseText = '', cruiseCarHint = false, cruiseT = 0, lastCruisePop = '';
+const stars = []; let starsTotal = +(localStorage.getItem('sb-stars') || 0), cruiseText = '', cruiseCarHint = false, cruiseT = 0, lastCruisePop = '', garArmed = true, garGuide = false;
+const nextBonus = () => BONUS.find(b => b.need > starsTotal);
+function starSpot(px, pz, minD) {   // a spot along a street (or the promenade), clear of the other stars
+  for (let t = 0; t < 80; t++) {
+    let p;
+    if (rnd() < .1) p = { x: SIZE + 3, z: 20 + rnd() * (SIZE - 40) };
+    else { p = midAway(8 + rnd() * (SIZE - 16), 8 + rnd() * (SIZE - 16), 0, 70); if (!p) continue; const along = Math.abs((p.x - 7) % CELL) < 1; if (along) p.z += (rnd() - .5) * 20; else p.x += (rnd() - .5) * 20; }
+    if (Math.abs(p.z - GAR.z) < 14 && p.x > SIZE - 2) continue;
+    if (stars.every(o => !o.on || Math.hypot(o.x - p.x, o.z - p.z) > 40) && Math.hypot(p.x - px, p.z - pz) > minD) return { x: p.x, z: p.z, on: true };
+  }
+  return null;
+}
 function spawnStars() {
   stars.length = 0; const px = px_(), pz = pz_();
-  for (let t = 0; t < 600 && stars.length < STARN; t++) {
-    const prom = stars.length < 2, p = prom ? { x: SIZE + 3, z: 20 + rnd() * (SIZE - 40) } : midAway(px, pz, 25, 420);
-    if (!p) continue; if (!prom) { const along = Math.abs((p.x - 7) % CELL) < 1; if (along) p.z += (rnd() - .5) * 20; else p.x += (rnd() - .5) * 20; }
-    if (stars.every(o => Math.hypot(o.x - p.x, o.z - p.z) > 45) && Math.hypot(p.x - px, p.z - pz) > 20) stars.push({ x: p.x, z: p.z, on: true });
-  }
+  for (let k = 0; k < STARN; k++) { const s = starSpot(px, pz, 20); if (s) stars.push(s); }
   starMesh.count = stars.length; starMesh.visible = true;
+}
+function refillStars() {   // taken stars come back far away, so there are always plenty to find
+  const px = px_(), pz = pz_();
+  stars.forEach((st, i) => { if (!st.on && (st.t || 0) > 25) { const s = starSpot(px, pz, 140); if (s) stars[i] = s; } });
 }
 function cruiseStep(dt, ax, az) {
   cruiseT += dt;
   const R = S.mode === 'car' ? 4.2 : 2.4;
+  let near = null, nd = 1e9;
   stars.forEach((st, i) => {
+    if (!st.on) st.t = (st.t || 0) + dt;
     if (st.on && Math.hypot(ax - st.x, az - st.z) < R) {
-      st.on = false; starsTotal++; localStorage.setItem('sb-stars', starsTotal); window.SBFeel.gold(); FW.show(st.x, 6, st.z, 30, 5);
-      const left = stars.filter(o => o.on).length;
-      if (!left) { flashMsg(`All ${STARN} lost stars found!`); FW.show(st.x, 14, st.z, 90, 14); setTimeout(() => { if (cruising) spawnStars(); }, 3000); } else flashMsg(`★ Lost star! ${STARN - left} of ${STARN}`);
+      st.on = false; st.t = 0; starsTotal++; localStorage.setItem('sb-stars', starsTotal); window.SBFeel.gold(); FW.show(st.x, 6, st.z, 30, 5);
+      const won = BONUS.find(b => b.need === starsTotal);
+      if (won) { FW.show(st.x, 14, st.z, 90, 14); setTimeout(() => showUnlock(won), 900); }
+      else { const nb = nextBonus(); flashMsg(nb ? `★ ${STARSET - (nb.need - starsTotal)} of ${STARSET}` : `★ ${starsTotal} stars!`); }
     }
+    if (st.on) { const d = Math.hypot(ax - st.x, az - st.z); if (d < nd) { nd = d; near = st; } }
     tmpM.compose(tmpP.set(st.x, 2 + Math.sin(total * 2 + i) * .3, st.z), tmpQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), total * 1.8 + i), tmpS.setScalar(st.on ? 1 : 0)); starMesh.setMatrixAt(i, tmpM);
   });
-  starMesh.instanceMatrix.needsUpdate = true;
-  // the day's message stays until you're in your car (or a few seconds), then only the stars
+  starMesh.instanceMatrix.needsUpdate = true; garShow.rotation.y += dt * .5;
+  if (stars.filter(o => o.on).length < STARN - 8) refillStars();
+  // the Garage: stop on the pink stripes in front of it
+  const inGar = Math.abs(az - GAR.z) < 7.5 && ax > SIZE - 1.5 && ax < PROM + 2;
+  if (!inGar && Math.hypot(ax - GAR.x, az - GAR.z) > 16) garArmed = true;
+  if (inGar && garArmed && !CIN && (S.mode === 'foot' || Math.abs(S.v) < 5)) { garArmed = false; garGuide = false; openGarage(); }
+  // the day's message stays until you're in your car (or a few seconds), then the stars
   if (cruiseText && (cruiseCarHint ? S.mode === 'car' && S.veh === 'car' : cruiseT > 6)) cruiseText = '';
-  target = cruiseText && cruiseCarHint ? { x: S.x, z: S.z } : null;   // point the way to your car
-  const got = stars.filter(o => !o.on).length;
-  const t = cruiseText && cruiseCarHint ? cruiseText : `${cruiseText ? cruiseText + ' ' : ''}Find the ${stars.length} lost stars around the bay (see the map): ${got} of ${stars.length}. ${starsTotal} found so far.`;
+  target = cruiseText && cruiseCarHint ? { x: S.x, z: S.z } : garGuide ? { x: SIZE + 3, z: GAR.z } : near && !inGar ? { x: near.x, z: near.z } : null;
+  const nb = nextBonus(), prog = nb ? STARSET - (nb.need - starsTotal) : 0;
+  const t = cruiseText && cruiseCarHint ? cruiseText
+    : inGar && !garArmed ? 'Your Garage. Pick a ride any time you stop here.'
+    : inGar ? 'Slow down on the pink stripes to open your Garage.'
+    : garGuide ? `Your ${homeRide === HOME && BONUS.filter(b => b.need && b.need <= starsTotal).length ? 'new ride is' : 'Garage is'} on the seafront: follow the arrow to the G.`
+    : `${cruiseText ? cruiseText + ' ' : ''}${nb ? `★ ${prog} of ${STARSET}: find any ${STARSET} stars to win the ${nb.name}! The arrow shows the nearest one.` : `★ ${starsTotal} stars found. Every bonus ride is in your Garage (G on the map).`}`;
   if (t !== lastCruisePop) { setPop(t); lastCruisePop = t; }
 }
+// a new bonus ride: tell them what they won and where it waits
+function showUnlock(b) {
+  releaseAll(); S.v = Math.min(S.v, 6);
+  $('unlockBody').innerHTML = `<p class="k">★ ${b.need} STARS FOUND</p><h1>You won the ${b.name}!</h1><div class="garPic" style="background:${b.col}"></div><p>${b.blurb}</p><p>It's waiting in your <b>Garage</b> on the seafront: the pink <b>G</b> on your map. Stop on the pink stripes in front to swap your car.</p>`;
+  const nb = nextBonus(); $('unlockNext').textContent = nb ? `Next prize: the ${nb.name}, for ${STARSET} more stars.` : 'That was the last bonus ride. Well done!';
+  $('unlockSheet').hidden = false; garShow.geometry = b.geo; garShow.material = b.mat; garShow.children[0].geometry = b.lights; garShow.children[0].visible = true;
+}
+$('unlockGo').onclick = () => { $('unlockSheet').hidden = true; garGuide = true; garArmed = true; };
+$('unlockLater').onclick = () => { $('unlockSheet').hidden = true; };
+function openGarage() {
+  releaseAll(); if (S.mode === 'car') S.v = 0;
+  const L = $('garList'); L.innerHTML = '';
+  for (const b of BONUS) {
+    const open = starsTotal >= b.need, on = homeRide === b, el = document.createElement('button');
+    el.className = 'gr' + (on ? ' on' : '') + (open ? '' : ' lock');
+    el.innerHTML = `<i style="background:${open ? b.col : '#4a3f66'}">${open ? '' : '?'}</i><span><b>${open ? b.name : 'Locked'}</b><small>${open ? (on ? 'Driving now. ' : '') + b.blurb : `Find ${b.need - starsTotal} more star${b.need - starsTotal === 1 ? '' : 's'} to win it.`}</small></span>`;
+    if (open && !on) el.onclick = () => { $('garSheet').hidden = true; fade(() => { useRide(b.id); parkCar(); setRide('car', SIZE + 3, GAR.z - 2, 0); garShow.geometry = b.geo; garShow.material = b.mat; garShow.children[0].geometry = b.lights; flashMsg(`Now driving: ${b.name}`); }); };
+    L.appendChild(el);
+  }
+  $('garNote').hidden = !nextBonus(); $('garSheet').hidden = false;
+}
+$('garClose').onclick = () => { $('garSheet').hidden = true; };
 function clearActors() {
   M.chase = null; M.gm = null; [van, police, grandma, zebra, helpSign, npc, dog, paws, lanterns, lamps.post, lamps.head, bay, starMesh].forEach(o => o.visible = false);
   RT.hide(); RT.clearSparks(); target = null;
@@ -953,7 +1069,7 @@ function startMission(def, cb) {
 function cruise(text) {
   clearActors(); MS = null; cruising = true; busy = false;
   cruiseText = text || 'Cruise the bay. Your lights stay on.'; cruiseCarHint = /GET IN/.test(cruiseText) && !(S.mode === 'car' && S.veh === 'car'); cruiseT = 0; lastCruisePop = '';
-  $('pop').style.background = '#3a2a6e'; setPop(cruiseText, 'FREE DRIVE', 'TODAY IS DONE'); spawnStars();
+  $('pop').style.background = '#3a2a6e'; setPop(cruiseText, 'FREE DRIVE', 'TODAY IS DONE'); spawnStars(); beamMat.color.set('#ffcf3f'); ring.material.color.set('#ffcf3f'); arrow.material.color.set('#ffcf3f');
   syncButtons(); hud();
 }
 function missionStep(dt, ax, az) {
@@ -1133,6 +1249,8 @@ function drawMap(px, pz, heading) {
   const lim = W / 2 / z - 8, clampP = (x, y) => { const L = Math.hypot(x, y); return L > lim ? [x * lim / L, y * lim / L] : [x, y]; };
   // landmarks: gold when lit, grey when dark
   for (const L of LMK.list) { const [x, y] = clampP((L.o.x - px) * MS_, (L.o.z - pz) * MS_); mctx.fillStyle = L.complete ? '#ffcf3f' : L.lit > 0 ? '#ff9fd0' : '#6b6280'; mctx.beginPath(); mctx.arc(x, y, 5, 0, 7); mctx.fill(); }
+  { const [gx, gy] = clampP((GAR.x - px) * MS_, (GAR.z - pz) * MS_); mctx.fillStyle = '#ff2fa8'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.beginPath(); mctx.roundRect(gx - 8, gy - 8, 16, 16, 4); mctx.fill(); mctx.stroke();
+    mctx.fillStyle = '#fff'; mctx.font = '700 12px DMS, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText('G', gx, gy + 1); }   // your Garage, always on the map
   if (cruising) for (const st of stars) if (st.on) { const [x, y] = clampP((st.x - px) * MS_, (st.z - pz) * MS_); mctx.fillStyle = '#ffe9a0'; mctx.strokeStyle = '#ff8a00'; mctx.lineWidth = 2; mctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.6 : 6, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? mctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : mctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } mctx.closePath(); mctx.fill(); mctx.stroke(); }
   for (const g of RT.golds) if (g.on) { const [x, y] = clampP((g.x - px) * MS_, (g.z - pz) * MS_); mctx.fillStyle = '#ffcf3f'; mctx.strokeStyle = '#2a1240'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(x, y, 5, 0, 7); mctx.fill(); mctx.stroke(); }
   if (target) {
@@ -1422,5 +1540,5 @@ window.SBGame = {
   get busy() { return busy; }, set busy(v) { busy = v; },
   landmarks: LMK.list.map(L => ({ name: L.name, district: L.district })), SEGS, TOTAL: LMK.TOTAL, DISTRICTS
 };
-window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, get CIN() { return CIN; } } };
+window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, GAR, BONUS, useRide, openGarage, get homeRide() { return homeRide.id; }, setStars(n) { starsTotal = n; localStorage.setItem('sb-stars', n); }, get starsTotal() { return starsTotal; }, get CIN() { return CIN; } } };
 if (window.SBFlow) window.SBFlow.boot(window.SBGame);

@@ -287,7 +287,7 @@
 
   // ---------- backup code ----------
   function codeOf() {
-    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '' };
+    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sb-stars') || 0), v: localStorage.getItem('sb-ride') || '' };
     const b = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     let h = 7; for (const ch of b) h = (h * 31 + ch.charCodeAt(0)) % 1679616; // 4-char check, so typos are caught
     return 'SB1-' + b + '-' + h.toString(36).toUpperCase().padStart(4, '0');
@@ -301,6 +301,7 @@
       for (let i = 0; i < o.k; i++) E().save(r.st, 'full');
       const g = { v: 1, welcome: true, setup: true, st: r.st, who: o.w, pin: o.p || null, cur: o.c, pend: Array.from({ length: o.q }, () => ({ job: 'A helper job' })), finale: !!o.f, recent: [], lmDay: {}, started: o.t, lastEp: o.e < 0 ? undefined : o.e };
       const u = LM0 + LMREST * r.st.log.reduce((a, e) => a + e.u, 0) / r.st.goalU; game.landmarks.forEach((_, i) => { if (u >= (i + 1) * game.SEGS - 1e-6) g.lmDay[i] = 0; });
+      if (o.r) { localStorage.setItem('sb-stars', Math.max(o.r, +(localStorage.getItem('sb-stars') || 0))); if (o.v) localStorage.setItem('sb-ride', o.v); }   // stars and bonus rides come back too
       return g;
     } catch (e) { return null; }
   }
@@ -399,7 +400,7 @@
       $('pendBtn').onclick = tickPending;
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
-      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sb-stars'); location.reload(); } };
+      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sb-stars'); localStorage.removeItem('sb-ride'); location.reload(); } };
       title(); hudSync();
     },
     menuOpen,
