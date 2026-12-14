@@ -97,6 +97,13 @@
 
   // ---------- money, lights ----------
   const LM0 = 6, LMREST = 54; // the pier is the welcome gift, the other 9 places share the goal
+  // the saving streak: calendar days in a row with a deposit, ending today or yesterday
+  const dayN = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  function streakNow() {
+    const ds = [...new Set((G.dates || []).filter(Boolean))].map(dayN).sort((a, b) => b - a); if (!ds.length) return 0;
+    const t = dayN(today()); if (t - ds[0] > 1) return 0;
+    let n = 1; for (let i = 1; i < ds.length && ds[i - 1] - ds[i] === 1; i++) n++; return n;
+  }
   function savedU() { return G.st ? G.st.log.reduce((a, e) => a + e.u, 0) : 0; }
   function pendU() { const n = (G.pend || []).length; return n ? G.st.log.slice(-n).reduce((a, e) => a + e.u, 0) : 0; }
   // pending are always the latest drops; when ticked they turn gold in order
@@ -104,8 +111,11 @@
   function readyUnits() { return G && G.setup ? LMREST * pendU() / G.st.goalU : 0; }
   function applyLights() { game.setLights(units(), readyUnits()); }
   function hudSync() {
-    if (!G || !G.setup) { game.setHud({ name: 'Sunset Bay', saved: 0, goal: 0 }); return; }
+    if (!G || !G.setup) { game.setHud({ name: 'Sunset Bay', saved: 0, goal: 0 }); game.setSavings && game.setSavings(null); return; }
     const v = E().view(G.st);
+    const log = G.st.log, dates = G.dates || [];
+    game.setSavings && game.setSavings({ setup: true, name: G.st.name, saved: v.saved, goal: v.goal, pct: v.pct, cur: G.cur || 0, unit: cur().p, unitS: cur().s, kid: G.who === 'family',
+      deposits: log.map((e, i) => ({ day: e.before ? e.before.day + 1 : i + 1, u: E().fromSteps(e.u, G.st.step), date: dates[i] || '' })), streak: streakNow(), best: G.streakBest || 0, todayDone: G.last === today(), done: G.st.done });
     game.setHud({ name: G.st.name, saved: v.saved, goal: v.goal, wait: E().fromSteps(pendU(), G.st.step), day: G.last === today() ? G.st.day : G.st.day + 1, days: G.st.days, unit: cur().p, unitS: cur().s });
   }
 
@@ -189,12 +199,37 @@
     ctx = { day, type, m };
     game.startMission(m, missionDone);
   }
+  // one-line money tips from the people of Sunset Bay, with your real numbers
+  const TIPS_KID = [
+    (n, p, g) => `"Small coins add up: you've saved ${n} time${n === 1 ? '' : 's'} already!"`,
+    (n, p, g) => `"You're ${p}% of the way to ${g}. Every drop counts!"`,
+    () => '"Saving a little every day beats saving a lot once in a while."',
+    () => '"Waiting for something makes it feel even better when you get it."',
+    (n, p, g) => `"A goal with a name is easier to save for. Yours is ${g}!"`,
+    () => '"Can you count the coins in your money box tonight? Try it!"',
+    () => '"Before you buy something, ask: do I need it, or do I just want it right now?"',
+    () => '"Money you don\'t spend today is money for something bigger tomorrow."'];
+  const TIPS_GROWN = [
+    (n, p, g) => `"Consistency beats size: that's ${n} deposit${n === 1 ? '' : 's'} so far."`,
+    (n, p, g, l) => `"${p}% there. Just ${l} to go."`,
+    () => '"Saving at the same time each day turns it into a habit, not a decision."',
+    () => '"Pay yourself first: put the saving aside before the spending starts."',
+    () => '"Small daily amounts add up faster than you\'d guess."',
+    () => '"Think of one thing you skipped this week. That\'s your saving in disguise."',
+    () => '"A 24-hour pause before buying something non-essential saves more than you\'d think."',
+    () => '"Name the goal, picture it, and the daily drop gets easier."'];
+  const WHO = ['Rosa', 'Grandma Lou', 'Officer Mia', 'Kai', 'Nell', 'Captain Jo'];
+  function tip() {
+    const kid = G.who === 'family', list = kid ? TIPS_KID : TIPS_GROWN, n = G.st.log.length, v = E().view(G.st), day = G.st.day;
+    const who = ctx.m && ctx.m.who ? ctx.m.who : WHO[day % WHO.length];
+    return `<p class="tip"><b>${esc(who)}'s money tip:</b> ${list[day % list.length](n, v.pct, esc(G.st.name), money(v.left))}</p>`;
+  }
   function missionDone(res) {
     ctx.res = res; ctx.jobs = null; ctx.jobPick = 0;
     if (G.who === 'grown') return story();
     const m = ctx.m, all3 = res.goldTotal >= 3 && res.gold >= res.goldTotal;
     const photo = res.photo ? `<img class="snap" src="${res.photo}" alt="Your photo">` : '';
-    const head = `<p class="k">${m.title.toUpperCase()}</p>${photo}<p class="quote">${m.who}: ${m.thanks}</p>
+    const head = `<p class="k">${m.title.toUpperCase()}</p>${photo}<p class="quote">${m.who}: ${m.thanks}</p>${tip()}
       <div class="tally"><span>✦ ${res.sparks} sparks</span><span class="${all3 ? 'win' : ''}">★ ${res.gold} of ${res.goldTotal} golden</span></div>`;
     if (all3 && passesLeft() > 0) {
       open(`${head}<h1>Hero Pass!</h1><p>You found all 3 golden sparks, so <b>no helper job today</b>. Show this screen to your grown-up.</p>
@@ -224,7 +259,7 @@
     if (newBest) { G.best = G.best || {}; G.best[ctx.type] = res.secs; save(); }
     const photo = res.photo ? `<img class="snap" src="${res.photo}" alt="Your photo">` : '';
     open(`<p class="k">DAY ${G.st.day + 1} OF ${G.st.days} · ✦ ${res.sparks} · ★ ${res.gold}/${res.goldTotal} · ${fmt(res.secs)}${newBest ? ' · NEW BEST' : ''}</p>${photo}
-      <h1>${title}</h1><p class="story">${text}</p>
+      <h1>${title}</h1><p class="story">${text}</p>${tip()}
       <p class="small">Today's drop</p><p class="amt">${money(v0.today)}</p>${btn('aGo', `I saved ${money(v0.today)}`)}<p class="small">Put the money aside first, then tap.</p>`);
     $('aGo').onclick = () => { G.lastEp = ctx.ep; drop({ ready: false }); };
   }
@@ -234,12 +269,17 @@
     close();
     const from = units(), fromReady = readyUnits(), amtNow = E().view(G.st).today, dayNo = G.st.day + 1;
     const before = game.landmarks.map((_, i) => from >= (i + 1) * game.SEGS - 1e-6);
+    const pctBefore = savedU() / G.st.goalU;
     E().save(G.st, 'full'); G.last = today();
+    G.dates = (G.dates || []).slice(0, G.st.log.length - 1); while (G.dates.length < G.st.log.length - 1) G.dates.push(''); G.dates.push(today());
+    G.streakBest = Math.max(G.streakBest || 0, streakNow());
+    const pctAfter = savedU() / G.st.goalU, mile = [75, 50, 25].find(m => pctBefore < m / 100 && pctAfter >= m / 100 && pctAfter < 1);
     if (ready) G.pend = [...(G.pend || []), { job, day: dayNo }];
     save(); hudSync();
     const to = units(), rdy = readyUnits();
     const note = ready ? 'Your grown-up can tick the job later. Your light is ready and waiting.' : '';
-    game.lightUp({ from, to, ready: rdy, amt: amtNow, note }).then(info => {
+    game.lightUp({ from, to, ready: rdy, amt: amtNow, note }).then(async info => {
+      if (mile && game.milestone) await game.milestone(mile);
       const after = game.landmarks.map((_, i) => to >= (i + 1) * game.SEGS - 1e-6);
       let district = null;
       after.forEach((c, i) => { if (c && !before[i]) { G.lmDay[i] = dayNo; const d = game.landmarks[i].district; if (game.landmarks.every((L, k) => L.district !== d || after[k])) district = d; } });
@@ -287,7 +327,7 @@
 
   // ---------- backup code ----------
   function codeOf() {
-    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sb-stars') || 0), v: localStorage.getItem('sb-ride') || '' };
+    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sb-stars') || 0), v: localStorage.getItem('sb-ride') || '', b: G.streakBest || 0, sp: +(localStorage.getItem('sb-spent') || 0), wn: localStorage.getItem('sb-won') || '' };
     const b = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     let h = 7; for (const ch of b) h = (h * 31 + ch.charCodeAt(0)) % 1679616; // 4-char check, so typos are caught
     return 'SB1-' + b + '-' + h.toString(36).toUpperCase().padStart(4, '0');
@@ -301,6 +341,7 @@
       for (let i = 0; i < o.k; i++) E().save(r.st, 'full');
       const g = { v: 1, welcome: true, setup: true, st: r.st, who: o.w, pin: o.p || null, cur: o.c, pend: Array.from({ length: o.q }, () => ({ job: 'A helper job' })), finale: !!o.f, recent: [], lmDay: {}, started: o.t, lastEp: o.e < 0 ? undefined : o.e };
       const u = LM0 + LMREST * r.st.log.reduce((a, e) => a + e.u, 0) / r.st.goalU; game.landmarks.forEach((_, i) => { if (u >= (i + 1) * game.SEGS - 1e-6) g.lmDay[i] = 0; });
+      if (o.b) g.streakBest = o.b; if (o.sp) localStorage.setItem('sb-spent', o.sp); if (o.wn) localStorage.setItem('sb-won', o.wn);
       if (o.r) { localStorage.setItem('sb-stars', Math.max(o.r, +(localStorage.getItem('sb-stars') || 0))); if (o.v) localStorage.setItem('sb-ride', o.v); }   // stars and bonus rides come back too
       return g;
     } catch (e) { return null; }
@@ -400,10 +441,10 @@
       $('pendBtn').onclick = tickPending;
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
-      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sb-stars'); localStorage.removeItem('sb-ride'); location.reload(); } };
+      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sb-stars'); ['sb-ride', 'sb-spent', 'sb-won', 'sb-bankseen', 'sb-treat', 'sb-coin'].forEach(k => localStorage.removeItem(k)); location.reload(); } };
       title(); hudSync();
     },
     menuOpen,
-    get state() { return G; }, codeOf, fromCode
+    get state() { return G; }, codeOf, fromCode, sync() { hudSync(); }
   };
 })();

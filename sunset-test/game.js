@@ -250,16 +250,18 @@ for (let bi = 0; bi < N; bi++) for (let bj = 0; bj < N; bj++) {
     for (let k = 0; k < 6; k++) palms.push([cx - 14 + rnd() * 28, cz - 14 + rnd() * 28, .9 + rnd() * .3]);
     continue;
   }
+  const bankBlock = bi === N - 1 && bj === 7, keep = [bGeos.length, solids.length, shopGeos.length, roofGeos.length, neonGeos.length, palms.length];   // the Savings Bank goes here
   for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     if (rnd() < .08) { palms.push([cx + lx * 11, cz + lz * 11, 1]); continue; }
     const w = 13 + rnd() * 6, d = 13 + rnd() * 6;
     const h = beachfront ? 22 + rnd() * 40 : (bi + bj < 4 ? 6 : 6) + rnd() * (8 + (bi + bj) * 3.2);
     building(cx + lx * 11, cz + lz * 11, w, d, h, pick(pal));
   }
+  if (bankBlock) { bGeos.length = keep[0]; solids.length = keep[1]; shopGeos.length = keep[2]; roofGeos.length = keep[3]; neonGeos.length = keep[4]; palms.length = keep[5]; }
 }
 // promenade + palms along the beach road
 walkGeos.push(boxAt(PROM - SIZE + 1, .3, SIZE + 200, (SIZE + PROM) / 2, .15, SIZE / 2, '#f6e3d3'));
-for (let z = -60; z < SIZE + 80; z += 13) if (Math.abs(z - 290) > 16 && Math.abs(z - 178) > 16 && Math.abs(z - 365) > 14 && Math.abs(z - GAR.z) > 14) palms.push([PROM + 1.4, z, 1.15]);   // gaps where the light-up cameras look out
+for (let z = -60; z < SIZE + 80; z += 13) if (Math.abs(z - 290) > 16 && Math.abs(z - 178) > 16 && Math.abs(z - 365) > 14 && Math.abs(z - GAR.z) > 14 && Math.abs(z - 470) > 12 && Math.abs(z - 215) > 9) palms.push([PROM + 1.4, z, 1.15]);   // gaps where the light-up cameras look out
 for (let z = 6; z < SIZE; z += 26) { const pz = z + rnd() * 8, px = BEACH - 16 + rnd() * 10; if (Math.abs(pz - 335) > 34 && Math.abs(pz - 160) > 26 && Math.abs(pz - 280) > 18) palms.push([px, pz, 1.05]); }
 const bMesh = addMerged(bGeos, bMat);
 const shopTex = lit => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -290,7 +292,7 @@ for (let z = 30; z < SIZE; z += 120) {
   beachGeos.push(boxAt(4.2, 2.2, 4.2, BEACH - 20.5, 4, z + 1.5, '#ff4f5a'), boxAt(4.8, .4, 4.8, BEACH - 20.5, 5.3, z + 1.5, '#ffffff'));
 }
 for (let i = 0; i < 26; i++) {
-  const x = PROM + 6 + rnd() * 18, z = rnd() * SIZE, c = pick(['#ff2fa8', '#2ad4c4', '#ffcf3f', '#ffffff']); if (Math.abs(z - 330) < 28 || Math.abs(z - 150) < 14 || Math.abs(z - GAR.z) < 16) continue;
+  const x = PROM + 6 + rnd() * 18, z = rnd() * SIZE, c = pick(['#ff2fa8', '#2ad4c4', '#ffcf3f', '#ffffff']); if (Math.abs(z - 330) < 28 || Math.abs(z - 150) < 14 || Math.abs(z - GAR.z) < 16 || Math.abs(z - 470) < 12 || Math.abs(z - 215) < 10) continue;
   beachGeos.push(boxAt(.15, 2.4, .15, x, 1.2, z, '#ffffff')); circles.push({ x, z, r: .35 });
   const cone = new THREE.ConeGeometry(1.8, .9, 8); cone.translate(x, 2.6, z); beachGeos.push(tint(cone, c));
   beachGeos.push(boxAt(1.2, .1, 2.2, x + 1.6, .25, z, pick(['#ffffff', '#ff8fab', '#8ad6c9'])));
@@ -524,14 +526,26 @@ function iceGeo() {   // the ice-cream truck: a pink cab, a sweet-shop box and a
     boxAt(2.2, .22, .2, 0, .5, -2.62, '#e8ecf4'), boxAt(2.2, .22, .2, 0, .5, 2.48, '#e8ecf4'),
     wheel(-1.06, .48, -1.75, .48, .4), wheel(1.06, .48, -1.75, .48, .4), wheel(-1.06, .48, 1.6, .48, .4), wheel(1.06, .48, 1.6, .48, .4)].map(ni));
 }
+function busGeo() {   // the Sunset Party Bus: only for savers
+  const p = [boxAt(2.4, 2.5, 7.2, 0, 1.85, 0, '#fff3e0'), boxAt(2.42, .5, 7.22, 0, .85, 0, '#ff8fc0'), boxAt(2.46, .85, 5.4, 0, 2.45, .5, '#5f7fbf'), boxAt(2.2, 1.0, .08, 0, 2.3, -3.62, '#7fa4d8'),
+    boxAt(2.25, .16, 6.9, 0, 3.17, 0, '#ff2fa8'), boxAt(2.4, .3, .2, 0, .55, -3.66, '#e8ecf4'), boxAt(2.4, .3, .2, 0, .55, 3.66, '#e8ecf4')];
+  ['#ff3b4e', '#ff9f3f', '#ffcf3f', '#3bd17a', '#2ad4c4', '#7a6bff'].forEach((c, i) => p.push(boxAt(2.44, .11, 7.24, 0, 1.2 + i * .11, 0, c)));
+  [-2.6, -1.3, 0, 1.3, 2.6].forEach((z, i) => p.push(boxAt(.35, .25, .35, 0, 3.37, z, ['#ff3b4e', '#ffcf3f', '#3bd17a', '#2ad4c4', '#c94cff'][i])));
+  for (const [x, z] of [[-1.16, -2.4], [1.16, -2.4], [-1.16, 2.4], [1.16, 2.4]]) p.push(wheel(x, .52, z, .52, .42), wheel(x * 1.01, .52, z, .24, .44, '#e8ecf4'));
+  return mergeGeometries(p.map(ni));
+}
 const goldMat = flat({ roughness: .3, metalness: .35, emissive: '#3a2400', emissiveIntensity: .25 });
 const HOME = { id: 'super', name: 'Yellow Supercar', blurb: 'Your own car. Quick and easy to drive.', col: '#ffcf3f', need: 0, geo: car.geometry, lights: sportsLights, mat: carMat, stats: { ...VEH.car } };
 const BONUS = [HOME,
   { id: 'conv', name: 'Mint Convertible', blurb: 'Open top, sea breeze and whitewall tyres. Turns the sharpest.', col: '#7fe0c4', need: 10, geo: convGeo(), lights: lampsAt(-2.62, .62, 2.62, .78), mat: carMat, stats: { max: 22, acc: 9.5, r0: 5.2, r1: 8, r: 1.9 } },
   { id: 'woody', name: 'Surf Wagon', blurb: 'Wooden sides and two surfboards on the roof. Steady and smooth.', col: '#b0703f', need: 20, geo: woodyGeo(), lights: lampsAt(-2.6, .66, 2.6, .78), mat: carMat, stats: { max: 21, acc: 9, r0: 6, r1: 9, r: 2.0 } },
   { id: 'ice', name: 'Ice-Cream Truck', blurb: 'A giant cone on the roof. Slow, tall and the happiest ride in town.', col: '#ff9fc8', need: 30, geo: iceGeo(), lights: lampsAt(-2.62, .75, 2.5, .8, .7), mat: carMat, stats: { max: 17, acc: 7.5, r0: 7, r1: 10, r: 2.1 } },
-  { id: 'gold', name: 'Golden Supercar', blurb: 'The top prize: your supercar in shining gold, and faster.', col: '#ffd76a', need: 40, geo: sportsGeo('#ffd23a'), lights: sportsLights, mat: goldMat, stats: { max: 25, acc: 11.5, r0: 6, r1: 10, r: 1.9 } }];
+  { id: 'gold', name: 'Golden Supercar', blurb: 'The top prize: your supercar in shining gold, and faster.', col: '#ffd76a', need: 40, geo: sportsGeo('#ffd23a'), lights: sportsLights, mat: goldMat, stats: { max: 25, acc: 11.5, r0: 6, r1: 10, r: 1.9 } },
+  { id: 'bus', name: 'Sunset Party Bus', blurb: 'Rainbow stripes and roof lights. Only for savers: save 7 days in a row.', col: '#ff8fc0', need: 0, streak: 7, geo: busGeo(), lights: lampsAt(-3.66, .95, 3.66, .95, .85), mat: carMat, stats: { max: 18, acc: 7.5, r0: 7.5, r1: 10.5, r: 2.2 } }];
 let homeRide = HOME;
+const WON = new Set(JSON.parse(localStorage.getItem('sb-won') || 'null') || BONUS.filter(b => b.need && b.need <= +(localStorage.getItem('sb-stars') || 0)).map(b => b.id)); WON.add('super');   // won rides stay won
+const saveWon = () => localStorage.setItem('sb-won', JSON.stringify([...WON]));
+function nextBonus() { return BONUS.find(b => b.need && !WON.has(b.id)); }
 function useRide(id) {
   const b = BONUS.find(o => o.id === id) || HOME; homeRide = b;
   for (const m of [car, parked]) { m.geometry = b.geo; m.material = b.mat; m.children[0].geometry = b.lights; }
@@ -562,7 +576,7 @@ const planeShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.P
 planeShadow.visible = false; scene.add(planeShadow);
 // the yellow car waits, parked, while you ride something else
 const parked = new THREE.Mesh(car.geometry, carMat); parked.add(new THREE.Mesh(sportsLights, lightMat)); parked.castShadow = true; parked.visible = false; scene.add(parked);
-{ const id = localStorage.getItem('sb-ride'), b = BONUS.find(o => o.id === id); if (b && b !== HOME && +(localStorage.getItem('sb-stars') || 0) >= b.need) useRide(id); }
+{ const id = localStorage.getItem('sb-ride'), b = BONUS.find(o => o.id === id); if (b && b !== HOME && WON.has(b.id)) useRide(id); }
 // the Garage: open to the promenade, a turntable inside shows your newest bonus ride
 const garage = new THREE.Group(); scene.add(garage);
 { const x0 = PROM + 1.5, x1 = PROM + 15.5, z0 = GAR.z - 9, z1 = GAR.z + 9, cx = (x0 + x1) / 2, W = '#fff6ec';
@@ -581,8 +595,104 @@ const garage = new THREE.Group(); scene.add(garage);
 }
 const garShow = new THREE.Mesh(HOME.geo, carMat); garShow.add(new THREE.Mesh(HOME.lights, lightMat)); garShow.position.set(PROM + 9, .42, GAR.z); garShow.castShadow = true; scene.add(garShow);
 const mysteryMat = new THREE.MeshStandardMaterial({ color: '#2a1f4a', roughness: .6 });
-{ const n = +(localStorage.getItem('sb-stars') || 0), won = [...BONUS].reverse().find(b => b.need && b.need <= n), next = BONUS.find(b => b.need > n);   // newest prize on show, or the next one under wraps
+{ const won = [...BONUS].reverse().find(b => b.id !== 'super' && WON.has(b.id)), next = nextBonus();   // newest prize on show, or the next one under wraps
   const b = won || next; if (b) { garShow.geometry = b.geo; garShow.material = won ? b.mat : mysteryMat; garShow.children[0].geometry = b.lights; garShow.children[0].visible = !!won; } }
+// ---------- the savings side of town: the Savings Bank, billboards, the piggy bank and the treat stand ----------
+const BANK = { x: ROAD + (N - 1) * CELL + BLOCK / 2, z: ROAD + 7 * CELL + BLOCK / 2 }, DBOX = { x: BANK.x + 19.6, z: BANK.z };
+const TREAT = { x: PROM + 5.5, z: 215 }, GOALB = { x: PROM + 7, z: 470 };
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const redraw = (...a) => { draw(c.getContext('2d'), w, h, ...a); t.needsUpdate = true; }; redraw(); return { t, redraw }; }
+const signMat = t => new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: .28, roughness: .8 });
+function billboard(x, z, ry, w, h, tex, postH = 4.5) {   // the face looks along (sin ry, cos ry)
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const fr = new THREE.Mesh(mergeGeometries([boxAt(.4, postH + h / 2, .4, -w * .3, (postH + h / 2) / 2, -.35, '#3a3150'), boxAt(.4, postH + h / 2, .4, w * .3, (postH + h / 2) / 2, -.35, '#3a3150'), boxAt(w + .6, h + .6, .3, 0, postH + h / 2, -.17, '#2a1f4a')].map(ni)), flat());
+  fr.castShadow = true; g.add(fr);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), signMat(tex)); face.position.set(0, postH + h / 2, .01); g.add(face);
+  for (const lx of [-w * .3, w * .3]) circles.push({ x: x + lx * Math.cos(ry), z: z - lx * Math.sin(ry), r: .45 });
+  return g;
+}
+const roundBox = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+// the Savings Bank: white stone, columns, steps down to the seafront road, and the deposit box at the kerb
+{ const x0 = BANK.x - 17, x1 = BANK.x + 12, z0 = BANK.z - 15, z1 = BANK.z + 15, H = 12, st = '#f4efe6', tr = '#e6d9c2', cx = (x0 + x1) / 2;
+  const g = [boxAt(x1 - x0, H, z1 - z0, cx, H / 2 + .3, BANK.z, st), boxAt(x1 - x0 + 1, .8, z1 - z0 + 1, cx, H + .7, BANK.z, tr), boxAt(x1 - x0 + .5, .6, z1 - z0 + .5, cx, .6, BANK.z, tr),
+    boxAt(5.6, .9, 22, x1 + 2.8, 10.4, BANK.z, tr), boxAt(.1, 5.2, 3.6, x1 + .05, 2.9, BANK.z, '#3a2a4a'), boxAt(.12, .5, 4.2, x1 + .06, 5.7, BANK.z, '#d9b44a')];
+  for (let k = 0; k < 3; k++) g.push(boxAt(5.6 - k * 1.6, .32, 20 - k * 1.4, x1 + 2.8 - k * .8, .46 + k * .32, BANK.z, '#efe6d8'));
+  for (const z of [-9, -5.4, -1.8, 1.8, 5.4, 9]) { const c = new THREE.CylinderGeometry(.55, .62, 8.6, 12); c.translate(x1 + 4.6, 5.9, BANK.z + z); g.push(tint(c, '#fbf8f2')); g.push(boxAt(1.5, .35, 1.5, x1 + 4.6, 1.6, BANK.z + z, tr), boxAt(1.5, .35, 1.5, x1 + 4.6, 10.1, BANK.z + z, tr)); }
+  for (const z of [-11, -7, 7, 11]) for (const y of [3.4, 8]) g.push(boxAt(.1, 2.6, 2, x1 + .05, y, BANK.z + z, '#5d7099'));
+  const ped = new THREE.Shape(); ped.moveTo(-11.4, 0); ped.lineTo(11.4, 0); ped.lineTo(0, 3.2); ped.closePath();
+  const pg = new THREE.ExtrudeGeometry(ped, { depth: 5.6, bevelEnabled: false }); pg.rotateY(Math.PI / 2); pg.translate(x1, 10.85, BANK.z); g.push(tint(pg, st));
+  const m = new THREE.Mesh(mergeGeometries(g.map(ni)), flat()); m.castShadow = m.receiveShadow = true; scene.add(m);
+  solids.push({ x0, x1: x1 + 5.6, z0, z1 });
+  const name = canvasTex(1024, 128, (x, w, h) => { x.fillStyle = '#e6d9c2'; x.fillRect(0, 0, w, h); x.fillStyle = '#5a3d1a'; x.font = '700 66px Anton, Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SUNSET BAY SAVINGS BANK', w / 2, h / 2 + 4); });
+  const nm = new THREE.Mesh(new THREE.PlaneGeometry(19, 2.3), new THREE.MeshStandardMaterial({ map: name.t, roughness: .8 })); nm.position.set(x1 + 5.62, 10.4, BANK.z); nm.rotation.y = Math.PI / 2; scene.add(nm);
+  // the deposit box: navy steel, a gold slot that glows
+  const db = [boxAt(1.7, 2.1, 1.9, DBOX.x, 1.35, DBOX.z, '#1f3f8a'), boxAt(1.9, .25, 2.1, DBOX.x, 2.5, DBOX.z, '#173170'), boxAt(1.5, .3, 1.7, DBOX.x, .45, DBOX.z, '#173170'),
+    boxAt(.06, .9, 1.4, DBOX.x + .86, 1.2, DBOX.z, '#d9b44a')];
+  const dome = new THREE.CylinderGeometry(.95, .95, 1.9, 16, 1, false, 0, Math.PI); dome.rotateX(Math.PI / 2); dome.rotateY(Math.PI / 2); dome.translate(DBOX.x, 2.6, DBOX.z); db.push(tint(dome, '#1f3f8a'));
+  scene.add(new THREE.Mesh(mergeGeometries(db.map(ni)), flat({ roughness: .35, metalness: .3 })));
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(.08, .16, 1.1), new THREE.MeshBasicMaterial({ color: '#ffcf3f', toneMapped: false })); slot.position.set(DBOX.x + .88, 2.0, DBOX.z); scene.add(slot);
+  const lab = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#d9b44a'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f2a5c'; x.font = '700 50px Anton, Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('DEPOSIT', w / 2, h / 2 + 3); });
+  const lb = new THREE.Mesh(new THREE.PlaneGeometry(1.36, .68), new THREE.MeshStandardMaterial({ map: lab.t })); lb.position.set(DBOX.x + .9, 1.2, DBOX.z); lb.rotation.y = Math.PI / 2; scene.add(lb);
+  circles.push({ x: DBOX.x, z: DBOX.z, r: 1.1 });
+}
+// the saving streak sign on the bank roof
+const streakTex = canvasTex(1024, 320, (x, w, h, n = 0, best = 0) => {
+  x.fillStyle = '#1c1233'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#b9a9e6'; x.font = '700 50px DMS, sans-serif'; x.fillText('SAVING STREAK', w / 2, 52);
+  x.shadowColor = '#ff8a00'; x.shadowBlur = 24; x.fillStyle = '#ffcf3f'; x.font = '400 120px Anton, Impact, sans-serif'; x.fillText(n === 1 ? '1 DAY' : `${n} DAYS`, w / 2, 150); x.shadowBlur = 0;
+  for (let i = 0; i < 7; i++) { x.fillStyle = i < Math.min(7, n) ? '#ffcf3f' : '#3a2f55'; x.beginPath(); x.arc(w / 2 + (i - 3) * 96, 262, 30, 0, 7); x.fill(); }
+});
+billboard(BANK.x + 6, BANK.z, Math.PI / 2, 15, 4.7, streakTex.t, 13.1);
+// the goal billboard on the sand: it fills up as you save
+const goalTex = canvasTex(1024, 448, (x, w, h, o) => {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff7eb6'); g.addColorStop(1, '#7a4cc8'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff3c4'; x.font = '700 46px DMS, sans-serif'; x.fillText('SAVING FOR', w / 2, 54);
+  const name = (o && o.name ? o.name : 'YOUR DREAM').toUpperCase(); let fs = 150; x.font = `400 ${fs}px Anton, Impact, sans-serif`; while (x.measureText(name).width > w - 80 && fs > 50) { fs -= 8; x.font = `400 ${fs}px Anton, Impact, sans-serif`; }
+  x.shadowColor = '#2a1240'; x.shadowBlur = 16; x.fillStyle = '#ffffff'; x.fillText(name, w / 2, 170); x.shadowBlur = 0;
+  const p = o && o.goal ? Math.min(1, o.saved / o.goal) : 0;
+  x.fillStyle = '#2a1240'; roundBox(x, 60, 268, w - 120, 64, 32); x.fill(); if (p > 0) { x.fillStyle = '#ffcf3f'; roundBox(x, 66, 274, Math.max(52, (w - 132) * p), 52, 26); x.fill(); }
+  for (const m of [.25, .5, .75]) { x.fillStyle = p >= m ? '#fff' : '#ffffff55'; x.fillRect(66 + (w - 132) * m - 2, 262, 4, 76); }
+  x.fillStyle = '#fff'; x.font = '700 44px DMS, sans-serif'; x.fillText(o && o.goal ? `${o.money(o.saved)} of ${o.money(o.goal)}  ·  ${Math.floor(p * 100)}%` : 'Your savings fill this sign', w / 2, 390);
+});
+billboard(GOALB.x, GOALB.z, -Math.PI / 2, 17, 7.4, goalTex.t, 4.2);
+// SurpriseGames billboards around the edge of town: the shop's other games
+const ADS = [['CHORE QUEST', 'Chores become quests.', '#2ad4c4'], ['READING EXPEDITION', 'Every book is an expedition.', '#7a6bff'], ['TREASURE MAP', 'Save your way to the X.', '#ff9f3f'],
+  ['THE SAVINGS FISHBOWL', 'A surprise note for every day.', '#3bb4ff'], ['COUNTDOWN SAVINGS', 'Count down to your goal.', '#ff3b8a'], ['DECK OF DAYS', 'Draw a card, save the day.', '#3bd17a'],
+  ['WEATHER FORECAST SAVER', "Today's forecast: savings.", '#ffb000'], ['ARE WE NEARLY THERE?', 'Save up for the big trip.', '#ff5f5f'], ['THE SAVINGS SLOT MACHINE', "Spin for today's saving.", '#c94cff'], ['SAVINGS ROULETTE', 'Spin the wheel, save the amount.', '#ff7a2f']];
+const adDraw = (x, w, h, k = 0) => { const [t, s, c] = ADS[k % ADS.length];
+  x.fillStyle = '#1c1233'; x.fillRect(0, 0, w, h); x.fillStyle = c; x.fillRect(0, 0, w, 18); x.fillRect(0, h - 18, w, 18);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#b9a9e6'; x.font = '700 34px DMS, sans-serif'; x.fillText('MORE GAMES FROM SURPRISEGAMES', w / 2, 62);
+  let fs = 110; x.font = `400 ${fs}px Anton, Impact, sans-serif`; while (x.measureText(t).width > w - 70 && fs > 50) { fs -= 6; x.font = `400 ${fs}px Anton, Impact, sans-serif`; }
+  x.fillStyle = c; x.fillText(t, w / 2, 165); x.fillStyle = '#fff'; x.font = '700 46px DMS, sans-serif'; x.fillText(s, w / 2, 262); x.fillStyle = '#ffcf3f'; x.font = '700 32px DMS, sans-serif'; x.fillText('Find them in the SurpriseGames shop on Etsy', w / 2, 345); };
+const adBoards = [[-16, 120, Math.PI / 2], [-16, 430, Math.PI / 2], [170, -16, 0], [450, -16, 0], [140, SIZE + 16, Math.PI], [430, SIZE + 16, Math.PI]].map(([x, z, ry], i) => { const tx = canvasTex(1024, 400, (c, w, h, k = i) => adDraw(c, w, h, k)); billboard(x, z, ry, 15, 5.9, tx.t, 4); return tx; });
+let adT = 0, adK = 0;
+// a glass piggy bank in your Garage: it fills with coins as you save
+const PIG = { x: PROM + 12.4, z: GAR.z + 5.6 }, PIGN = 80;
+const piggy = new THREE.Group(); piggy.position.set(PIG.x, 0, PIG.z); piggy.rotation.y = .5; scene.add(piggy);
+{ const pink = '#ff8fc0', solid = [];
+  for (const [x, z] of [[-.8, -.6], [.8, -.6], [-.8, .6], [.8, .6]]) { const l = new THREE.CylinderGeometry(.3, .34, .8, 10); l.translate(x, .4, z); solid.push(tint(l, pink)); }
+  const sn = new THREE.CylinderGeometry(.5, .5, .4, 16); sn.rotateZ(Math.PI / 2); sn.translate(-1.95, 2, 0); solid.push(tint(sn, '#ff6fa8'));
+  for (const z of [-.5, .5]) { const e = new THREE.ConeGeometry(.32, .6, 8); e.translate(-1.1, 3.25, z); solid.push(tint(e, pink)); }
+  solid.push(boxAt(.08, .1, .12, -2.16, 2.05, -.15, '#5a2040'), boxAt(.08, .1, .12, -2.16, 2.05, .15, '#5a2040'), boxAt(.6, .06, .14, 0, 3.24, 0, '#5a2040'));
+  piggy.add(new THREE.Mesh(mergeGeometries(solid.map(ni)), flat()));
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(1.85, 1.3, 1.45).translate(0, 2, 0), new THREE.MeshStandardMaterial({ color: '#ffb6d6', transparent: true, opacity: .42, roughness: .1, metalness: .1, depthWrite: false }));
+  body.renderOrder = 2; piggy.add(body);
+}
+const pigCoins = new THREE.InstancedMesh(new THREE.CylinderGeometry(.26, .26, .08, 14), new THREE.MeshStandardMaterial({ color: '#ffcf3f', metalness: .7, roughness: .3, emissive: '#5a3a00', emissiveIntensity: .3 }), PIGN);
+piggy.add(pigCoins); pigCoins.count = 0;
+{ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), r = (() => { let a = 7; return () => (a = (a * 9301 + 49297) % 233280) / 233280; })();
+  for (let i = 0; i < PIGN; i++) { const layer = Math.floor(i / 13), y = .95 + layer * .17, rr = Math.sqrt(Math.max(.05, 1 - Math.pow((y - 2) / 1.3, 2))) * .8, a = i * 2.39 + r() * .4, d = Math.sqrt((i % 13 + .5) / 13);
+    q.setFromEuler(new THREE.Euler((r() - .5) * .5, 0, (r() - .5) * .5)); v.set(Math.cos(a) * d * rr * 1.8, y, Math.sin(a) * d * rr * 1.4); m.compose(v, q, sc); pigCoins.setMatrixAt(i, m); } }
+function setPiggy(p) { pigCoins.count = Math.round(Math.max(0, Math.min(1, p)) * PIGN); }
+// the treat stand on the sand: spend some stars now, or keep them
+{ const g = [boxAt(4.2, 2.6, 5.4, TREAT.x, 1.3, TREAT.z, '#fff3f8'), boxAt(4.24, .5, 5.44, TREAT.x, .5, TREAT.z, '#ff8fc0'), boxAt(.1, 1, 3.6, TREAT.x - 2.12, 1.9, TREAT.z, '#3a2a4a'), boxAt(1.2, .15, 4, TREAT.x - 2.6, 1.35, TREAT.z, '#ffcf3f')];
+  for (let k = 0; k < 6; k++) { const a = new THREE.BoxGeometry(2.2, .1, .92); a.rotateZ(-.35); a.translate(TREAT.x - 2.9, 3.0, TREAT.z - 2.3 + k * .92); g.push(tint(a, k % 2 ? '#ffffff' : '#ff2fa8')); }
+  const cone = new THREE.ConeGeometry(.9, 2.4, 14); cone.rotateX(Math.PI); cone.translate(TREAT.x, 4.0, TREAT.z); g.push(tint(cone, '#e0a85a'));
+  const sc = new THREE.SphereGeometry(1.05, 16, 12); sc.translate(TREAT.x, 5.5, TREAT.z); g.push(tint(sc, '#ffb3d9'));
+  const ch = new THREE.SphereGeometry(.25, 8, 6); ch.translate(TREAT.x, 6.6, TREAT.z); g.push(tint(ch, '#ff3b4e'));
+  const m = new THREE.Mesh(mergeGeometries(g.map(ni)), flat()); m.castShadow = true; scene.add(m); solids.push({ x0: TREAT.x - 2.2, x1: TREAT.x + 2.2, z0: TREAT.z - 2.8, z1: TREAT.z + 2.8 }); }
+// a cone on your roof after a treat
+const roofCone = new THREE.Mesh(mergeGeometries([(() => { const c = new THREE.ConeGeometry(.35, .9, 10); c.rotateX(Math.PI); c.translate(0, 1.75, .3); return tint(c, '#e0a85a'); })(), (() => { const s = new THREE.SphereGeometry(.4, 12, 8); s.translate(0, 2.3, .3); return tint(s, '#ffb3d9'); })()].map(ni)), flat());
+roofCone.visible = false; ride.add(roofCone); let treatOn = false;
 const START = { x: N * CELL + ROAD / 2 + 3.3, z: SIZE - 20, h: 0 };
 const ALT = 38;   // how high the seaplane flies, above every roof
 const S = { alt: 0, veh: 'car', walkT: 0, stopping: false, sHold: 0, sDir: 0, idle: 1, mode: 'car', x: START.x, z: START.z, h: 0, v: 0, px: 0, pz: 0, py: 0, pvy: 0, ph: 0, run: false, camYaw: 0 };
@@ -682,7 +792,9 @@ const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i
 const starMesh = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: '#ffcf3f', emissive: '#ffa800', emissiveIntensity: 1.1, roughness: .3, metalness: .4 }), STARN);
 starMesh.visible = false; starMesh.frustumCulled = false; scene.add(starMesh);
 const stars = []; let starsTotal = +(localStorage.getItem('sb-stars') || 0), cruiseText = '', cruiseCarHint = false, cruiseT = 0, lastCruisePop = '', garArmed = true, garGuide = false;
-const nextBonus = () => BONUS.find(b => b.need > starsTotal);
+let starsSpent = +(localStorage.getItem('sb-spent') || 0);
+const wallet = () => starsTotal - starsSpent;   // stars you still have: spending some at the treat stand slows the next prize, never takes one back
+function addStars(n) { starsTotal += n; localStorage.setItem('sb-stars', starsTotal); const nb = nextBonus(); if (nb && wallet() >= nb.need) { WON.add(nb.id); saveWon(); return nb; } return null; }
 function starSpot(px, pz, minD) {   // a spot along a street (or the promenade), clear of the other stars
   for (let t = 0; t < 80; t++) {
     let p;
@@ -709,10 +821,10 @@ function cruiseStep(dt, ax, az) {
   stars.forEach((st, i) => {
     if (!st.on) st.t = (st.t || 0) + dt;
     if (st.on && Math.hypot(ax - st.x, az - st.z) < R) {
-      st.on = false; st.t = 0; starsTotal++; localStorage.setItem('sb-stars', starsTotal); window.SBFeel.gold(); FW.show(st.x, 6, st.z, 30, 5);
-      const won = BONUS.find(b => b.need === starsTotal);
+      st.on = false; st.t = 0; window.SBFeel.gold(); FW.show(st.x, 6, st.z, 30, 5);
+      const won = addStars(1);
       if (won) { FW.show(st.x, 14, st.z, 90, 14); setTimeout(() => showUnlock(won), 900); }
-      else { const nb = nextBonus(); flashMsg(nb ? `★ ${STARSET - (nb.need - starsTotal)} of ${STARSET}` : `★ ${starsTotal} stars!`); }
+      else { const nb = nextBonus(); flashMsg(nb ? `★ ${wallet()} of ${nb.need}` : `★ ${wallet()} stars!`); }
     }
     if (st.on) { const d = Math.hypot(ax - st.x, az - st.z); if (d < nd) { nd = d; near = st; } }
     tmpM.compose(tmpP.set(st.x, 2 + Math.sin(total * 2 + i) * .3, st.z), tmpQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), total * 1.8 + i), tmpS.setScalar(st.on ? 1 : 0)); starMesh.setMatrixAt(i, tmpM);
@@ -720,42 +832,165 @@ function cruiseStep(dt, ax, az) {
   starMesh.instanceMatrix.needsUpdate = true; garShow.rotation.y += dt * .5;
   if (stars.filter(o => o.on).length < STARN - 8) refillStars();
   // the Garage: stop on the pink stripes in front of it
-  const inGar = Math.abs(az - GAR.z) < 7.5 && ax > SIZE - 1.5 && ax < PROM + 2;
-  if (!inGar && Math.hypot(ax - GAR.x, az - GAR.z) > 16) garArmed = true;
-  if (inGar && garArmed && !CIN && (S.mode === 'foot' || Math.abs(S.v) < 5)) { garArmed = false; garGuide = false; openGarage(); }
+  let zone = null;   // the Garage, the Savings Bank, the treat stand: stop there to go in
+  for (const Z of ZONES) { const inside = Z.in(ax, az); if (!inside && Math.hypot(ax - Z.x, az - Z.z) > 18) Z.armed = true; if (inside) zone = Z;
+    if (inside && Z.armed && !CIN && !anySheet() && (S.mode === 'foot' || Math.abs(S.v) < 5)) { Z.armed = false; Z.open(); } }
+  const inGar = !!zone;
   // the day's message stays until you're in your car (or a few seconds), then the stars
   if (cruiseText && (cruiseCarHint ? S.mode === 'car' && S.veh === 'car' : cruiseT > 6)) cruiseText = '';
   target = cruiseText && cruiseCarHint ? { x: S.x, z: S.z } : garGuide ? { x: SIZE + 3, z: GAR.z } : near && !inGar ? { x: near.x, z: near.z } : null;
-  const nb = nextBonus(), prog = nb ? STARSET - (nb.need - starsTotal) : 0;
+  const nb = nextBonus(), more = nb ? nb.need - wallet() : 0;
   const t = cruiseText && cruiseCarHint ? cruiseText
-    : inGar && !garArmed ? 'Your Garage. Pick a ride any time you stop here.'
-    : inGar ? 'Slow down on the pink stripes to open your Garage.'
-    : garGuide ? `Your ${homeRide === HOME && BONUS.filter(b => b.need && b.need <= starsTotal).length ? 'new ride is' : 'Garage is'} on the seafront: follow the arrow to the G.`
-    : `${cruiseText ? cruiseText + ' ' : ''}${nb ? `★ ${prog} of ${STARSET}: find any ${STARSET} stars to win the ${nb.name}! The arrow shows the nearest one.` : `★ ${starsTotal} stars found. Every bonus ride is in your Garage (G on the map).`}`;
+    : zone && !zone.armed ? zone.here
+    : zone ? zone.slow
+    : garGuide ? `Your ${homeRide === HOME && WON.size > 1 ? 'new ride is' : 'Garage is'} on the seafront: follow the arrow to the G.`
+    : `${cruiseText ? cruiseText + ' ' : ''}${nb ? `★ ${wallet()} of ${nb.need}: find ${more} more star${more === 1 ? '' : 's'} to win the ${nb.name}! The arrow shows the nearest one.` : `★ You have ${wallet()} stars. Every star prize is in your Garage (G on the map).`}`;
   if (t !== lastCruisePop) { setPop(t); lastCruisePop = t; }
 }
 // a new bonus ride: tell them what they won and where it waits
 function showUnlock(b) {
   releaseAll(); S.v = Math.min(S.v, 6);
-  $('unlockBody').innerHTML = `<p class="k">★ ${b.need} STARS FOUND</p><h1>You won the ${b.name}!</h1><div class="garPic" style="background:${b.col}"></div><p>${b.blurb}</p><p>It's waiting in your <b>Garage</b> on the seafront: the pink <b>G</b> on your map. Stop on the pink stripes in front to swap your car.</p>`;
+  $('unlockBody').innerHTML = `<p class="k">${b.streak ? `★ ${b.streak} SAVING DAYS IN A ROW` : `★ ${b.need} STARS`}</p><h1>You won the ${b.name}!</h1><div class="garPic" style="background:${b.col}"></div><p>${b.blurb}</p><p>It's waiting in your <b>Garage</b> on the seafront: the pink <b>G</b> on your map. Stop on the pink stripes in front to swap your car.</p>`;
   const nb = nextBonus(); $('unlockNext').textContent = nb ? `Next prize: the ${nb.name}, for ${STARSET} more stars.` : 'That was the last bonus ride. Well done!';
   $('unlockSheet').hidden = false; garShow.geometry = b.geo; garShow.material = b.mat; garShow.children[0].geometry = b.lights; garShow.children[0].visible = true;
 }
-$('unlockGo').onclick = () => { $('unlockSheet').hidden = true; garGuide = true; garArmed = true; };
+$('unlockGo').onclick = () => { $('unlockSheet').hidden = true; garGuide = true; ZONES[0].armed = true; };
 $('unlockLater').onclick = () => { $('unlockSheet').hidden = true; };
 function openGarage() {
   releaseAll(); if (S.mode === 'car') S.v = 0;
   const L = $('garList'); L.innerHTML = '';
   for (const b of BONUS) {
-    const open = starsTotal >= b.need, on = homeRide === b, el = document.createElement('button');
+    const open = WON.has(b.id), on = homeRide === b, el = document.createElement('button'), more = b.need - wallet();
     el.className = 'gr' + (on ? ' on' : '') + (open ? '' : ' lock');
-    el.innerHTML = `<i style="background:${open ? b.col : '#4a3f66'}">${open ? '' : '?'}</i><span><b>${open ? b.name : 'Locked'}</b><small>${open ? (on ? 'Driving now. ' : '') + b.blurb : `Find ${b.need - starsTotal} more star${b.need - starsTotal === 1 ? '' : 's'} to win it.`}</small></span>`;
+    el.innerHTML = `<i style="background:${open ? b.col : '#4a3f66'}">${open ? '' : '?'}</i><span><b>${open ? b.name : 'Locked'}</b><small>${open ? (on ? 'Driving now. ' : '') + b.blurb : b.streak ? `Only for savers: save ${b.streak} days in a row to win it.` : `Find ${more} more star${more === 1 ? '' : 's'} to win it.`}</small></span>`;
     if (open && !on) el.onclick = () => { $('garSheet').hidden = true; fade(() => { useRide(b.id); parkCar(); setRide('car', SIZE + 3, GAR.z - 2, 0); garShow.geometry = b.geo; garShow.material = b.mat; garShow.children[0].geometry = b.lights; flashMsg(`Now driving: ${b.name}`); }); };
     L.appendChild(el);
   }
   $('garNote').hidden = !nextBonus(); $('garSheet').hidden = false;
 }
 $('garClose').onclick = () => { $('garSheet').hidden = true; };
+// ---------- the savings side: what the flow tells us about the real savings ----------
+let SAV = null, busWaiting = false;
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const niceDate = k => { const [y, m, d] = k.split('-').map(Number); return d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]; };
+const sMoney = n => (SAV ? SAV.unit : '') + fmtN(n) + (SAV ? SAV.unitS : '');
+function setSavings(o) {
+  SAV = o;
+  goalTex.redraw(o && o.setup ? { name: o.name, saved: o.saved, goal: o.goal, money: sMoney } : null);
+  setPiggy(o && o.goal ? o.saved / o.goal : 0);
+  streakTex.redraw(o ? o.streak : 0, o ? o.best : 0);
+  const bus = BONUS.find(b => b.id === 'bus');
+  if (o && o.best >= bus.streak && !WON.has('bus')) { WON.add('bus'); saveWon(); busWaiting = true; }
+}
+const anySheet = () => ['garSheet', 'unlockSheet', 'xSheet', 'menuSheet', 'doneSheet'].some(id => !$(id).hidden);
+function xOpen(html) { releaseAll(); if (S.mode === 'car') S.v = 0; $('xBody').innerHTML = html; $('xSheet').hidden = false; $('xBody').scrollTop = 0; }
+function xClose() { $('xSheet').hidden = true; if (xAfter) { const f = xAfter; xAfter = null; f(); } }
+let xAfter = null;
+// the Savings Bank: your deposit box, every deposit, the streak
+function openBank() {
+  const o = SAV; let h = '<p class="k">SUNSET BAY SAVINGS BANK</p><h2>Your deposit box</h2>';
+  if (!o || !o.setup) h += '<div class="dbox"><div class="slot"></div><i style="height:0"></i><b>Empty</b></div><p>Once you set your goal, every saving goes in here.</p>';
+  else {
+    const seen = Math.min(+(localStorage.getItem('sb-bankseen') || 0), o.deposits.length), fresh = o.deposits.slice(seen), freshAmt = fresh.reduce((a, d) => a + d.u, 0);
+    const rows = o.deposits.slice(-8).reverse().map(d => `<li><span>Day ${d.day}${d.date ? ' · ' + niceDate(d.date) : ''}</span><b>+${sMoney(d.u)}</b></li>`).join('');
+    const busWon = WON.has('bus'), more = Math.max(1, 7 - o.streak);
+    h += `<div class="dbox${fresh.length ? ' new' : ''}"><div class="slot"></div>${fresh.length ? '<s></s><s></s><s></s>' : ''}<i style="height:${Math.min(100, o.pct)}%"></i><b>${sMoney(o.saved)}</b><small>of ${sMoney(o.goal)}</small></div>
+      ${fresh.length ? `<p class="fresh">+${sMoney(freshAmt)} deposited since your last visit!</p>` : ''}
+      <p>Saving for <b>${escH(o.name)}</b>: <b>${o.pct}%</b> there, ${sMoney(Math.max(0, o.goal - o.saved))} to go.</p>
+      <p>${o.done ? 'Goal reached. Well done!' : o.todayDone ? '✓ Today\'s deposit is in.' : 'Today\'s deposit is still to come: play today\'s mission, then save.'}</p>
+      <p class="lbl">SAVING STREAK</p><p><b>${o.streak} day${o.streak === 1 ? '' : 's'} in a row</b> · best ${o.best}. ${busWon ? 'You won the Sunset Party Bus!' : `Save ${more} more day${more === 1 ? '' : 's'} in a row to win the Sunset Party Bus.`}</p>
+      <p class="lbl">LATEST DEPOSITS</p><ul class="dep">${rows || '<li><span>No deposits yet</span></li>'}</ul>`;
+    localStorage.setItem('sb-bankseen', o.deposits.length);
+  }
+  const left = coinLeft();
+  h += `<button class="big" id="xCoin" style="background:#ffcf3f;color:#2a1240">Coin Counter game${left ? ` · win ★ (${left} left today)` : ''}</button><button class="big ghost" id="xClose">Drive on</button>`;
+  xOpen(h); $('xCoin').onclick = () => coinGame(); $('xClose').onclick = xClose;
+}
+// the treat stand: spend 3 stars now, or keep them and get a bonus star
+function openTreat() {
+  const used = localStorage.getItem('sb-treat') === dayKey(), w = wallet(), nb = nextBonus(), cost = 3;
+  let h = '<p class="k">THE TREAT STAND</p><h2>Save it or spend it?</h2>';
+  if (used) h += '<p>The treat stand is closed for today. Come back tomorrow!</p>';
+  else if (w < cost) h += `<p>An ice cream costs <b>${cost} ★</b> and you have <b>${w} ★</b>. Find a few more stars and come back!</p>`;
+  else h += `<p>An ice cream costs <b>${cost} ★</b>. You have <b>${w} ★</b>.</p><p>Or keep your stars: savers who wait get <b>+1 bonus star</b>${nb ? `, one step closer to the ${nb.name}` : ''}.</p>
+    <button class="big" id="tSpend">Buy an ice cream (−${cost} ★)</button><button class="big" id="tKeep" style="background:#1fae6a">Keep my stars (+1 ★)</button>`;
+  h += '<button class="big ghost" id="xClose">Drive on</button>';
+  xOpen(h); $('xClose').onclick = xClose;
+  if ($('tSpend')) $('tSpend').onclick = () => {
+    starsSpent += cost; localStorage.setItem('sb-spent', starsSpent); localStorage.setItem('sb-treat', dayKey()); treatOn = true; window.SBFeel.gold(); FW.show(TREAT.x, 4, TREAT.z, 4, 10);
+    const n2 = nextBonus();
+    xOpen(`<p class="k">THE TREAT STAND</p><h1>Yum!</h1><p>Enjoy your ice cream: it's on your roof now!</p><p>Treats are part of life. Spending ${cost} ★ means ${n2 ? `you need <b>${n2.need - wallet()} more stars</b> for the ${n2.name}` : 'fewer stars in your pocket'}. Saving them next time gets you there sooner.</p><button class="big" id="xClose">OK</button>`); $('xClose').onclick = xClose;
+  };
+  if ($('tKeep')) $('tKeep').onclick = () => {
+    localStorage.setItem('sb-treat', dayKey()); const won = addStars(1); window.SBFeel.done(); FW.show(TREAT.x, 6, TREAT.z, 3, 12);
+    xOpen(`<p class="k">THE TREAT STAND</p><h1>Smart saver!</h1><p>Waiting paid off: <b>+1 bonus star</b>. You have <b>${wallet()} ★</b> now.</p><p>That's how saving works: money you keep can grow a little, like this bonus.</p><button class="big" id="xClose">OK</button>`);
+    $('xClose').onclick = xClose; if (won) xAfter = () => showUnlock(won);
+  };
+}
+// ---------- the Coin Counter: make the exact amount with real coins ----------
+const COINS = [ // [values in the smallest coin, label, colour]
+  [[1, '1p', 'cu'], [2, '2p', 'cu'], [5, '5p', 'ag'], [10, '10p', 'ag'], [20, '20p', 'ag'], [50, '50p', 'ag'], [100, '£1', 'au'], [200, '£2', 'bi']],
+  [[1, '1¢', 'cu'], [5, '5¢', 'ag'], [10, '10¢', 'ag'], [25, '25¢', 'ag'], [100, '$1', 'au']],
+  [[1, '1c', 'cu'], [2, '2c', 'cu'], [5, '5c', 'cu'], [10, '10c', 'au'], [20, '20c', 'au'], [50, '50c', 'au'], [100, '€1', 'bi'], [200, '€2', 'bi']],
+  [[1, '1 gr', 'cu'], [2, '2 gr', 'cu'], [5, '5 gr', 'cu'], [10, '10 gr', 'ag'], [20, '20 gr', 'ag'], [50, '50 gr', 'ag'], [100, '1 zł', 'ag'], [200, '2 zł', 'bi'], [500, '5 zł', 'bi']],
+  [[1, '1', 'cu'], [2, '2', 'cu'], [5, '5', 'ag'], [10, '10', 'ag'], [20, '20', 'au'], [50, '50', 'au'], [100, '100', 'bi'], [200, '200', 'bi']]];
+function cFmt(v, ci) {
+  const big = (v / 100).toFixed(2).replace(/\.00$/, '');
+  return [v < 100 ? v + 'p' : '£' + (v / 100).toFixed(2), v < 100 ? v + '¢' : '$' + (v / 100).toFixed(2), v < 100 ? v + 'c' : '€' + (v / 100).toFixed(2), v < 100 ? v + ' gr' : big.replace('.', ',') + ' zł', String(v)][ci] || String(v);
+}
+function minCoins(v, set) { const d = new Array(v + 1).fill(1e9); d[0] = 0; for (let a = 1; a <= v; a++) for (const [c] of set) if (c <= a && d[a - c] + 1 < d[a]) d[a] = d[a - c] + 1; return d[v]; }
+const coinLeft = () => { const c = JSON.parse(localStorage.getItem('sb-coin') || 'null'); return 3 - (c && c.d === dayKey() ? c.n : 0); };
+let CG = null;
+function coinGame(level) {
+  const ci = SAV && SAV.cur !== undefined ? SAV.cur : 0, all = COINS[ci] || COINS[0], kid = !SAV || SAV.kid;
+  const lvl = level || (CG ? CG.lvl : kid ? 1 : 2), cap = [0, 20, 100, 1000][lvl], set = all.filter(([c]) => c <= cap || c === all[0][0]);
+  const lo = [0, 3, 21, 101][lvl], hi = [0, 20, 99, 499][lvl], target = lo + Math.floor(Math.random() * (hi - lo + 1));
+  CG = { ci, set, lvl, target, put: [], best: minCoins(target, set) };
+  drawCoins();
+}
+function drawCoins(msg = '') {
+  const g = CG, sum = g.put.reduce((a, c) => a + c, 0), over = sum > g.target;
+  const pile = g.put.map(v => { const c = g.set.find(x => x[0] === v); return `<em class="c ${c[2]} mini">${c[1]}</em>`; }).join('');
+  xOpen(`<p class="k">COIN COUNTER · LEVEL ${g.lvl}</p><h2>Make ${cFmt(g.target, g.ci)}</h2>
+    <p>Tap coins to drop them in the deposit box. Use as few coins as you can!</p>
+    <div class="cbox"><div class="slot"></div><div class="pile">${pile || '<span>empty</span>'}</div><b class="${over ? 'over' : sum === g.target ? 'ok' : ''}">${cFmt(sum, g.ci)}</b></div>
+    <p class="cmsg">${msg || (over ? 'Too much! Take a coin back out.' : sum === g.target ? 'Exactly right? Tap CHECK.' : `${cFmt(g.target - sum, g.ci)} to go.`)}</p>
+    <div class="coins">${g.set.map(([v, l, k]) => `<button class="c ${k}" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="row2"><button class="big ghost" id="cgBack">Take one out</button><button class="big" id="cgCheck">Check</button></div>
+    <button class="big ghost" id="xClose">Back to the bank</button>`);
+  document.querySelectorAll('.coins .c').forEach(b => b.onclick = () => { if (CG.put.length < 40) { CG.put.push(+b.dataset.v); window.SBFeel.tick && window.SBFeel.tick(.5); drawCoins(); } });
+  $('cgBack').onclick = () => { CG.put.pop(); drawCoins(); };
+  $('cgCheck').onclick = checkCoins; $('xClose').onclick = openBank;
+}
+function checkCoins() {
+  const g = CG, sum = g.put.reduce((a, c) => a + c, 0);
+  if (sum !== g.target) { drawCoins(sum < g.target ? `Not yet: ${cFmt(g.target - sum, g.ci)} still missing.` : 'Too much! Take a coin back out.'); return; }
+  const perfect = g.put.length === g.best, left = coinLeft(); let won = null, star = false;
+  if (left > 0) { const c = JSON.parse(localStorage.getItem('sb-coin') || 'null'), d = dayKey(); localStorage.setItem('sb-coin', JSON.stringify({ d, n: (c && c.d === d ? c.n : 0) + 1 })); won = addStars(1); star = true; }
+  window.SBFeel.done();
+  const up = perfect && g.lvl < 3;
+  xOpen(`<p class="k">COIN COUNTER</p><h1>${perfect ? 'Perfect!' : 'Correct!'}</h1>
+    <p>You made <b>${cFmt(g.target, g.ci)}</b> with ${g.put.length} coin${g.put.length === 1 ? '' : 's'}.${perfect ? ' That\'s the fewest possible!' : ` It can be done with just <b>${g.best}</b>. Try bigger coins first!`}</p>
+    ${star ? `<p class="fresh">+1 ★ for the bank! You have ${wallet()} ★.</p>` : '<p class="small">You\'ve won today\'s 3 coin stars. Play on just for fun!</p>'}
+    <button class="big" id="cgNext">${up ? `Next: level ${g.lvl + 1}` : 'Another amount'}</button><button class="big ghost" id="xClose">Back to the bank</button>`);
+  $('cgNext').onclick = () => coinGame(up ? g.lvl + 1 : g.lvl); $('xClose').onclick = openBank;
+  if (won) xAfter = () => showUnlock(won);
+}
+// 25%, 50%, 75%: a celebration over the bay, right after the light-up
+async function milestone(m) {
+  const t = { 25: ['25% SAVED!', 'A quarter of the way there!'], 50: ['HALFWAY THERE!', 'Half your goal is saved. Brilliant!'], 75: ['75% SAVED!', 'Three quarters done. Nearly there!'] }[m];
+  if (!t) return;
+  $('lu').classList.remove('done'); $('luAmt').textContent = ''; $('luTitle').textContent = t[0]; $('luNote').textContent = t[1];
+  for (let k = 0; k < 4; k++) { FW.show(camLook.x, camLook.y, camLook.z, 4, 40); LMK.list.forEach(x => FW.show(x.center.x, x.center.y, x.center.z, 1, 18)); window.SBFeel.done(); await wait(1100); }
+  $('lu').classList.add('done');
+}
+// places you can stop at in free drive
+const ZONES = [
+  { id: 'gar', x: SIZE + 3, z: GAR.z, in: (x, z) => Math.abs(z - GAR.z) < 7.5 && x > SIZE - 1.5 && x < PROM + 2, open: () => { garGuide = false; openGarage(); }, slow: 'Slow down on the pink stripes to open your Garage.', here: 'Your Garage. Pick a ride any time you stop here.' },
+  { id: 'bank', x: DBOX.x + 3, z: BANK.z, in: (x, z) => Math.abs(z - BANK.z) < 7 && x > DBOX.x - 4 && x < DBOX.x + 9, open: openBank, slow: 'Slow down by the deposit box to open the Savings Bank.', here: 'The Savings Bank: stop by the deposit box any time.' },
+  { id: 'treat', x: SIZE + 3, z: TREAT.z, in: (x, z) => Math.abs(z - TREAT.z) < 6 && x > SIZE - 1.5 && x < PROM + 2, open: openTreat, slow: 'Slow down at the treat stand: save it or spend it?', here: 'The treat stand. Come back tomorrow for another choice.' }];
+ZONES.forEach(Z => Z.armed = true);
 function clearActors() {
   M.chase = null; M.gm = null; [van, police, grandma, zebra, helpSign, npc, dog, paws, lanterns, lamps.post, lamps.head, bay, starMesh].forEach(o => o.visible = false);
   RT.hide(); RT.clearSparks(); target = null;
@@ -1069,7 +1304,7 @@ function startMission(def, cb) {
 function cruise(text) {
   clearActors(); MS = null; cruising = true; busy = false;
   cruiseText = text || 'Cruise the bay. Your lights stay on.'; cruiseCarHint = /GET IN/.test(cruiseText) && !(S.mode === 'car' && S.veh === 'car'); cruiseT = 0; lastCruisePop = '';
-  $('pop').style.background = '#3a2a6e'; setPop(cruiseText, 'FREE DRIVE', 'TODAY IS DONE'); spawnStars(); beamMat.color.set('#ffcf3f'); ring.material.color.set('#ffcf3f'); arrow.material.color.set('#ffcf3f');
+  $('pop').style.background = '#3a2a6e'; setPop(cruiseText, 'FREE DRIVE', 'TODAY IS DONE'); spawnStars(); beamMat.color.set('#ffcf3f'); ring.material.color.set('#ffcf3f'); arrow.material.color.set('#ffcf3f'); if (busWaiting) { busWaiting = false; setTimeout(() => showUnlock(BONUS.find(b => b.id === 'bus')), 1500); }
   syncButtons(); hud();
 }
 function missionStep(dt, ax, az) {
@@ -1249,8 +1484,9 @@ function drawMap(px, pz, heading) {
   const lim = W / 2 / z - 8, clampP = (x, y) => { const L = Math.hypot(x, y); return L > lim ? [x * lim / L, y * lim / L] : [x, y]; };
   // landmarks: gold when lit, grey when dark
   for (const L of LMK.list) { const [x, y] = clampP((L.o.x - px) * MS_, (L.o.z - pz) * MS_); mctx.fillStyle = L.complete ? '#ffcf3f' : L.lit > 0 ? '#ff9fd0' : '#6b6280'; mctx.beginPath(); mctx.arc(x, y, 5, 0, 7); mctx.fill(); }
-  { const [gx, gy] = clampP((GAR.x - px) * MS_, (GAR.z - pz) * MS_); mctx.fillStyle = '#ff2fa8'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.beginPath(); mctx.roundRect(gx - 8, gy - 8, 16, 16, 4); mctx.fill(); mctx.stroke();
-    mctx.fillStyle = '#fff'; mctx.font = '700 12px DMS, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText('G', gx, gy + 1); }   // your Garage, always on the map
+  for (const [bx, bz, col, tc, l] of [[GAR.x, GAR.z, '#ff2fa8', '#fff', 'G'], [BANK.x, BANK.z, '#ffcf3f', '#2a1240', 'B'], [TREAT.x, TREAT.z, '#8ad6c9', '#2a1240', 'T']]) {   // Garage, Bank, treat stand: always on the map
+    const [gx, gy] = clampP((bx - px) * MS_, (bz - pz) * MS_); mctx.fillStyle = col; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.beginPath(); mctx.roundRect(gx - 8, gy - 8, 16, 16, 4); mctx.fill(); mctx.stroke();
+    mctx.fillStyle = tc; mctx.font = '700 12px DMS, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText(l, gx, gy + 1); }
   if (cruising) for (const st of stars) if (st.on) { const [x, y] = clampP((st.x - px) * MS_, (st.z - pz) * MS_); mctx.fillStyle = '#ffe9a0'; mctx.strokeStyle = '#ff8a00'; mctx.lineWidth = 2; mctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.6 : 6, a = i / 10 * Math.PI * 2 - Math.PI / 2; i ? mctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : mctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } mctx.closePath(); mctx.fill(); mctx.stroke(); }
   for (const g of RT.golds) if (g.on) { const [x, y] = clampP((g.x - px) * MS_, (g.z - pz) * MS_); mctx.fillStyle = '#ffcf3f'; mctx.strokeStyle = '#2a1240'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(x, y, 5, 0, 7); mctx.fill(); mctx.stroke(); }
   if (target) {
@@ -1330,7 +1566,7 @@ function worldTodIfFree() { if (!CIN) worldTod(); }
 const clock = new THREE.Clock(); let fpsT = 0, fpsN = 0, autoT = 0, autoFrames = 0, started = false, total = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV1 = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 function step(dt) {
-  total += dt; seaMat.uniforms.uT.value = total; skyMat.uniforms.uT.value = total; palmT.value = total;
+  total += dt; seaMat.uniforms.uT.value = total; skyMat.uniforms.uT.value = total; palmT.value = total; adT += dt; if (adT > 9) { adT = 0; adK++; adBoards.forEach((b, i) => b.redraw(adK + i)); } roofCone.visible = treatOn && S.veh === 'car';
   let ix = 0, iy = 0;
   if (keys.ArrowLeft || keys.KeyA) ix = -1; if (keys.ArrowRight || keys.KeyD) ix = 1;
   if (keys.ArrowUp || keys.KeyW) iy = -1; if (keys.ArrowDown || keys.KeyS) iy = 1;
@@ -1536,9 +1772,9 @@ loop();
 window.SBGame = {
   begin() { window.SBFeel.unlock(); document.body.classList.remove('starting'); started = true; clock.getDelta(); S.camCut = true; },
   startMission, cruise, lightUp, endScene, setLights, respawn, backToCar,
-  setHud(o) { Object.assign(HUD, o); hud(); },
+  setHud(o) { Object.assign(HUD, o); hud(); }, setSavings, milestone,
   get busy() { return busy; }, set busy(v) { busy = v; },
   landmarks: LMK.list.map(L => ({ name: L.name, district: L.district })), SEGS, TOTAL: LMK.TOTAL, DISTRICTS
 };
-window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, GAR, BONUS, useRide, openGarage, get homeRide() { return homeRide.id; }, setStars(n) { starsTotal = n; localStorage.setItem('sb-stars', n); }, get starsTotal() { return starsTotal; }, get CIN() { return CIN; } } };
+window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, GAR, BONUS, useRide, openGarage, get homeRide() { return homeRide.id; }, setStars(n) { starsTotal = n; localStorage.setItem('sb-stars', n); BONUS.forEach(b => { if (b.need && b.need <= n) WON.add(b.id); }); saveWon(); }, get wallet() { return wallet(); }, WON, openBank, openTreat, coinGame, milestone, setSavings, get SAV() { return SAV; }, BANK, DBOX, TREAT, GOALB, CG() { return CG; }, get starsTotal() { return starsTotal; }, get CIN() { return CIN; } } };
 if (window.SBFlow) window.SBFlow.boot(window.SBGame);

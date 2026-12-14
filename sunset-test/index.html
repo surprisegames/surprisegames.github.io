@@ -55,6 +55,26 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .gr b{display:block;font-size:17px}.gr small{display:block;font-size:13px;line-height:1.35;color:#d9d1f0;margin-top:2px}
 .gr.on{border-color:#ff2fa8;background:#ff2fa833}.gr.lock{opacity:.6}
 .garPic{height:16px;border-radius:8px;margin:10px 0}
+.dbox{position:relative;height:150px;margin:14px auto 10px;max-width:260px;border-radius:18px 18px 12px 12px;background:linear-gradient(#2a4fa0,#1a3270);border:3px solid #d9b44a;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dbox .slot,.cbox .slot{position:absolute;top:12px;left:50%;width:90px;height:10px;margin-left:-45px;border-radius:5px;background:#0d1a3d;box-shadow:0 0 10px #ffcf3f}
+.dbox i{position:absolute;left:0;right:0;bottom:0;background:repeating-radial-gradient(circle at 20% 30%,#ffd95a 0 7px,#e0a830 8px 10px);opacity:.55}
+.dbox b{position:relative;font:400 38px Anton,Impact,sans-serif;color:#fff;text-shadow:0 2px 6px #000}.dbox small{position:relative;color:#e9e4f7;font-size:14px}
+.dbox s{position:absolute;top:-30px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#ffcf3f;border:2px solid #b8861a;animation:cdrop 1.1s ease-in forwards}
+.dbox s:nth-child(3){animation-delay:.35s}.dbox s:nth-child(4){animation-delay:.7s}
+@keyframes cdrop{0%{transform:translateY(0)}70%{transform:translateY(46px);opacity:1}100%{transform:translateY(52px) scaleX(.2);opacity:0}}
+.tip{background:#ffffff12;border-left:4px solid #ffcf3f;border-radius:8px;padding:8px 10px;font-size:15px!important}
+.fresh{color:#ffcf3f!important;font-weight:700}
+.dep{list-style:none;margin:6px 0!important;padding:0}.dep li{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #ffffff1c;font-size:15px}.dep b{color:#ffcf3f}
+.cbox{position:relative;min-height:110px;margin:10px 0;border-radius:16px;background:linear-gradient(#2a4fa0,#1a3270);border:3px solid #d9b44a;padding:30px 10px 10px;text-align:center}
+.cbox .pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:34px}.cbox .pile span{color:#9fb0e0;font-size:14px}
+.cbox b{display:block;margin-top:6px;font:400 30px Anton,Impact,sans-serif;color:#fff}.cbox b.over{color:#ff7a7a}.cbox b.ok{color:#7dffb0}
+.cmsg{text-align:center;min-height:22px}
+.coins{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.c{width:64px;height:64px;border-radius:50%;border:3px solid #0003;font:700 15px DMS,sans-serif;color:#2a1240;display:inline-flex;align-items:center;justify-content:center;font-style:normal;box-shadow:inset 0 -4px 0 #0002,0 3px 6px #0005}
+.c.mini{width:34px;height:34px;font-size:10px;border-width:2px}
+.c.cu{background:radial-gradient(circle at 35% 30%,#f0a070,#b0582a)}.c.ag{background:radial-gradient(circle at 35% 30%,#ffffff,#a9b1bf)}
+.c.au{background:radial-gradient(circle at 35% 30%,#fff0a0,#d4a520)}.c.bi{background:radial-gradient(circle at 50% 50%,#e6e9ef 0 42%,#d4a520 44%)}
+.row2{display:flex;gap:8px}.row2 .big{flex:1}
 .lbl{font-size:13px;font-weight:800;letter-spacing:.08em;color:#8a8597;margin-top:8px}
 
 /* A look: dark glass, pink buttons, gold numbers */
@@ -194,12 +214,13 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <div class="sheet" id="unlockSheet" hidden><div class="card"><div id="unlockBody"></div><p class="lbl" id="unlockNext"></p>
   <button class="big" id="unlockGo">Show me the Garage</button><button class="big ghost" id="unlockLater">Later</button>
 </div></div>
+<div class="sheet" id="xSheet" hidden><div class="card" id="xBody"></div></div>
 <div class="sheet" id="doneSheet" hidden><div class="card after" id="doneBody"></div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script src="sunset-engine.js?v=2"></script>
 <script src="feel.js?v=2"></script>
-<script src="flow.js?v=5"></script>
-<script type="module" src="game.js?v=23"></script>
+<script src="flow.js?v=6"></script>
+<script type="module" src="game.js?v=24"></script>
 </body>
 </html>
