@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12141919';
-import { makeRoute } from './route.js?v=12141919';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12141953';
+import { makeRoute } from './route.js?v=12141953';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -888,6 +888,28 @@ function setSavings(o) {
   streakTex.redraw(o ? o.streak : 0, o ? o.best : 0);
   const bus = BONUS.find(b => b.id === 'bus');
   if (o && o.best >= bus.streak && !WON.has('bus')) { WON.add('bus'); saveWon(); busWaiting = true; }
+}
+// Panels: the buttons at the end of a panel go into a footer that never scrolls away, and the rest scrolls above it.
+// Runs again whenever a panel's content is replaced (bank, coin game, day screens…).
+function splitCard(card) {
+  for (const w of [...card.children]) if (w.classList.contains('scr') || w.classList.contains('foot')) w.replaceWith(...w.childNodes);
+  const kids = [...card.children]; let i = kids.length;
+  while (i > 0 && kids[i - 1].matches('.big,.row2')) i--;
+  if (i === kids.length || i === 0) { card.classList.remove('split'); return; }
+  const scr = document.createElement('div'), foot = document.createElement('div'); scr.className = 'scr'; foot.className = 'foot';
+  const nodes = [...card.childNodes], cut = nodes.indexOf(kids[i]);
+  nodes.slice(0, cut).forEach(n => scr.appendChild(n)); nodes.slice(cut).forEach(n => foot.appendChild(n));
+  card.append(scr, foot); card.classList.add('split');
+}
+const cardObs = new MutationObserver(recs => { const done = new Set(); for (const r of recs) { const c = r.target; if (done.has(c)) continue; done.add(c); cardObs.takeRecords(); splitCard(c); cardObs.takeRecords(); } });
+document.querySelectorAll('.sheet:not(#garSheet) .card').forEach(c => { splitCard(c); cardObs.observe(c, { childList: true }); });
+// Full screen: a button where the browser allows it (Android, iPad), a tip where it doesn't (iPhone). Hidden when already full screen.
+{
+  const fsOK = document.fullscreenEnabled || document.webkitFullscreenEnabled, req = el => (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  const app = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  const sync = () => { const fs = document.fullscreenElement || document.webkitFullscreenElement; $('fullBtn').hidden = !fsOK || !!fs || app(); $('homeTip').hidden = !!fsOK || app(); };
+  $('fullBtn').onclick = () => { try { Promise.resolve(req(document.documentElement)).catch(() => {}); } catch (e) {} };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync); sync();
 }
 const anySheet = () => ['garSheet', 'unlockSheet', 'xSheet', 'menuSheet', 'doneSheet'].some(id => !$(id).hidden);
 function xOpen(html) { releaseAll(); if (S.mode === 'car') S.v = 0; $('xBody').innerHTML = html; $('xSheet').hidden = false; $('xBody').scrollTop = 0; }

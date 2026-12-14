@@ -26,6 +26,7 @@ Właściciel: Matt. Pisz do niego po polsku, krótko (czyta na telefonie). Decyz
 
 ## Wygląd i dostępność
 - Telefon najpierw. Tekst min. 16 px, przyciski min. 44 px, dobry kontrast, prefers-reduced-motion.
+- Każda gra działa w 4 układach: telefon pionowo, telefon poziomo, tablet pionowo, tablet poziomo. W każdym jest tak samo grywalna: wszystko widać, każdy przycisk da się kliknąć, listy i panele przewijają się palcem, dolny przycisk panelu zawsze widoczny.
 - Jedno główne działanie na ekran; stawka i postęp zawsze widoczne.
 - Bez zoomu przy szybkim klikaniu i bez „odbijania” strony: touch-action: manipulation, overscroll-behavior-y: none.
 
@@ -37,6 +38,7 @@ Wydruki czytelne w czerni i bieli, druk 100%.
 - Symulacja silnika: tysiące gier, 0 błędów, suma się zgadza, brak martwych dni.
 - Pełne przejście w przeglądarce (Playwright) od startu do końca, 0 błędów JS; zamknięcie i ponowne otwarcie bez utraty postępów.
 - Ekrany w 7 rozmiarach: 320, 360, 390, 430, 768, 1280 i telefon poziomo. Nic poza ekranem, brak poziomego przewijania, nic nie nachodzi.
+- Wszystkie testy i zrzuty robimy we wszystkich 4 układach (telefon pion/poziom, tablet pion/poziom), np. 390×844, 844×390 (też niski, ok. 667×300, jak w Safari z paskami), 768×1024, 1024×768. W każdym: przejście gry, panele z przewijaniem palcem, klikalność przycisków.
 - Kopia offline działa bez sieci. PDF-y: podgląd każdej strony.
 - Teksty: brak „scary”, starej nazwy, nazwiska; jedna nazwa gry wszędzie.
 - Krótki raport dla Matta po polsku i jeden arkusz zrzutów ekranu.

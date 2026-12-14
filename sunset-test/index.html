@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a5e">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sunset Bay">
 <title>Sunset Bay · test drive · SurpriseGames</title>
 <style>
 @font-face{font-family:Anton;src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
@@ -43,12 +50,6 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .seg button{flex:1;min-height:44px;border-radius:10px;border:2px solid #d9d4e6;background:#fff;font:700 16px DMS,sans-serif;color:#1d1b26}
 .seg button.on{border-color:#ff2fa8;background:#ffe3f2}
 .pop.dim{opacity:.55}
-@media (orientation:landscape) and (max-height:560px){
- .hud{max-width:340px;padding:7px 12px}.hud .g{font-size:20px}
- #menuBtn{top:calc(140px + env(safe-area-inset-top))} #mapc{top:calc(46px + env(safe-area-inset-top))}
- .pop{left:50%;right:auto;width:min(380px,46vw);transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 12px;font-size:16px}
- .pop b{font-size:18px}.hintL{max-width:24%}
-}
 .gr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:10px;border-radius:14px;border:2px solid #ffffff30;background:transparent;color:#fff;font:16px DMS,sans-serif}
 .gr i{flex:0 0 44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 24px Anton,Impact,sans-serif;font-style:normal;color:#b9a9e6}
 .gr b{display:block;font-size:17px}.gr small{display:block;font-size:16px;line-height:1.35;color:#d9d1f0;margin-top:2px}
@@ -106,7 +107,6 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
 #gasBtn.on{background:#ffcf3f;color:#22183a}#brakeBtn.on{background:#fff;color:#22183a}
 #actBtn{width:min(80px,19vw);height:min(80px,19vw);border-radius:50%;background:rgba(255,255,255,.9);color:#22183a;font:800 16px DMS,sans-serif}
 .pop{bottom:calc(150px + env(safe-area-inset-bottom))}
-@media (orientation:landscape) and (max-height:560px){#carBtn{top:calc(146px + env(safe-area-inset-top))}.steer button{width:72px;height:72px}#gasBtn{height:90px;width:80px}}
 
 /* after-mission screens */
 .after{text-align:center}.after h1{font-size:36px;margin:4px 0}.after .stars{font-size:30px;color:#ffcf3f;letter-spacing:4px}
@@ -122,9 +122,12 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
  background:linear-gradient(#160e2c 30%,#160e2c00) top/100% 36px no-repeat local,linear-gradient(#160e2c00,#160e2c 70%) bottom/100% 36px no-repeat local,
  radial-gradient(farthest-side at 50% 0,#ffcf3fa0,#ffcf3f00) top/100% 14px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#ffcf3fa0,#ffcf3f00) bottom/100% 14px no-repeat scroll}
 #garList .gr{margin:6px 0;padding:8px 10px}
-/* the last button of a long panel stays in view while the panel scrolls */
-.card>.big:last-child,#xClose{position:sticky;bottom:0;z-index:2;box-shadow:0 -12px 14px 4px #160e2c}
-.card>.big.ghost:last-child,#xClose.ghost{background:#2c2152}
+/* panels: the buttons at the end sit in a fixed footer; only the text above scrolls (set up in game.js) */
+.card.split{display:flex;flex-direction:column;overflow:hidden}
+.card.split>.scr{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;
+ background:linear-gradient(#160e2c 30%,#160e2c00) top/100% 36px no-repeat local,linear-gradient(#160e2c00,#160e2c 70%) bottom/100% 36px no-repeat local,
+ radial-gradient(farthest-side at 50% 0,#ffcf3fa0,#ffcf3f00) top/100% 14px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#ffcf3fa0,#ffcf3f00) bottom/100% 14px no-repeat scroll}
+.card.split>.foot{flex:none}.card.split>.foot>:first-child{margin-top:10px}
 .hud.thin{pointer-events:auto;padding:6px 12px}.hud.thin .r,.hud.thin .s{display:none}.hud.thin .g{font-size:16px;font-family:DMS,sans-serif;font-weight:800;letter-spacing:.06em;margin:0}.hud.thin .bar{margin-top:4px}
 .pop{transition:background .4s,opacity .6s}.pop.gone{opacity:0!important}
 @media (prefers-reduced-motion:reduce){.pop{transition:none}}
@@ -174,6 +177,29 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 .camFlash{position:fixed;inset:0;background:#fff;pointer-events:none}
 .fade{position:fixed;inset:0;background:#140a24;opacity:0;transition:opacity .35s;pointer-events:none;z-index:4}.fade.on{opacity:1}.fade[hidden]{display:none}.camFlash.go{animation:cf .7s ease-out forwards}@keyframes cf{from{opacity:1}to{opacity:0}}
 @media (orientation:landscape) and (max-height:560px){.luAmt{bottom:110px}.luNote{bottom:84px}.jar{transform:scale(.75);bottom:8px}}
+/* Phones held sideways: logo, top bar and map in one row along the top, buttons in the corners */
+@media (orientation:landscape) and (max-height:560px){
+ .brand{top:calc(6px + env(safe-area-inset-top))}
+ .hud{top:calc(6px + env(safe-area-inset-top));left:calc(206px + env(safe-area-inset-left));right:calc(104px + env(safe-area-inset-right));max-width:340px;padding:6px 10px}
+ .hud .g{font-size:18px}.hud .s{margin-top:2px}.bar{margin-top:4px}
+ #mapc{top:calc(6px + env(safe-area-inset-top));width:80px;height:80px}
+ #menuBtn{top:calc(46px + env(safe-area-inset-top))}
+ #carBtn{top:calc(94px + env(safe-area-inset-top))}
+ .steer{bottom:calc(10px + env(safe-area-inset-bottom))}.steer button{width:64px;height:64px;font-size:26px}
+ .ctl{bottom:calc(10px + env(safe-area-inset-bottom))}
+ #gasBtn{height:80px!important;width:76px!important}#brakeBtn{height:60px;width:60px}#actBtn{width:64px;height:64px}
+ .pop{left:calc(168px + env(safe-area-inset-left));right:calc(178px + env(safe-area-inset-right));width:auto;max-width:380px;margin:0 auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 12px}
+ .pop b{font-size:18px}.hintL{max-width:24%}
+ .flashMsg{top:calc(100px + env(safe-area-inset-top))}
+ /* panels sideways: beside the logo, full height, buttons side by side so the list keeps room */
+ .sheet:not(.start){padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(206px + env(safe-area-inset-left))}
+ .card{max-width:520px;padding:12px 16px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .card h1{font-size:30px}.card h2{font-size:22px}
+ .card.split>.foot{display:flex;gap:8px;padding-top:8px}.card.split>.foot>*{flex:1 1 0;margin-top:0!important}.card.split>.foot>.row2{flex:2 1 0;margin:0}
+ .card.split>.foot .big{min-height:46px;margin-top:0;font-size:18px}
+ #garSheet .card{padding:10px 14px}#garSheet .k{display:none}#garSheet h2{font-size:22px;margin:0}
+ #garNote{margin-top:4px}#garClose{min-height:46px;margin-top:8px}
+}
 /* Tablets (shorter side 700 px or more): on-screen parts 35% bigger, panels 20% bigger. Phones are unchanged.
    Driving buttons use transform, because steering reads their place on screen. */
 @media (min-width:700px) and (min-height:700px){
@@ -220,6 +246,8 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
   <div class="seg" id="shkSeg"><button data-v="on">On</button><button data-v="off">Off</button></div>
   <button class="big ghost" id="codeBtn" hidden>Backup code</button>
   <button class="big" id="respawnBtn" style="background:#1f6fe0">Stuck? Back to the road</button>
+  <button class="big ghost" id="fullBtn" hidden>Play full screen</button>
+  <p class="tip" id="homeTip" hidden>No browser bars: tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Sunset Bay from its new icon and it plays full screen.</p>
   <div class="testTools">
     <p class="lbl">TEST TOOLS (REMOVED BEFORE SALE)</p>
     <p class="lbl">TIME OF DAY</p>
@@ -244,10 +272,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12141919"></script>
-<script src="sunset-engine.js?v=12141919"></script>
-<script src="feel.js?v=12141919"></script>
-<script src="flow.js?v=12141919"></script>
-<script type="module" src="game.js?v=12141919"></script>
+<script src="../core/app.js?v=12141953"></script>
+<script src="sunset-engine.js?v=12141953"></script>
+<script src="feel.js?v=12141953"></script>
+<script src="flow.js?v=12141953"></script>
+<script type="module" src="game.js?v=12141953"></script>
 </body>
 </html>
