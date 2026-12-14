@@ -4,6 +4,7 @@ Repo to strona GitHub Pages sklepu SurpriseGames na Etsy. Każdy push na main je
 Właściciel: Matt. Pisz do niego po polsku, krótko (czyta na telefonie). Decyzje o wyglądzie podejmuje Matt: pokazuj opcje A/B/C na jednym obrazku, on odpowiada literą.
 
 ## Podział pracy
+- Jedna gra = jeden osobny wątek w Claude Code. Nie buduj dwóch gier w jednym wątku. Gdy Matt zaczyna inną grę, przypomnij mu o nowym wątku.
 - Tutaj (Claude Code): kod gry, wydruki PDF, kopia offline, testy, push.
 - Projekt „SurpriseGames” w Claude: pomysły, decyzje, zdjęcia, oferta, cena, publikacja na Etsy, Instagram, Pinterest.
 - Nową grę prowadzimy według skilla „surprisegames-product-pipeline”; tutaj robimy sekcje 2–5 (zasady, wygląd, pliki, testy).
