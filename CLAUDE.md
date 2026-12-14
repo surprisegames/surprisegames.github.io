@@ -1,0 +1,45 @@
+# SurpriseGames – zasady budowy gier (repo surprisegames.github.io)
+
+Repo to strona GitHub Pages sklepu SurpriseGames na Etsy. Każdy push na main jest od razu publiczny.
+Właściciel: Matt. Pisz do niego po polsku, krótko (czyta na telefonie). Decyzje o wyglądzie podejmuje Matt: pokazuj opcje A/B/C na jednym obrazku, on odpowiada literą.
+
+## Podział pracy
+- Tutaj (Claude Code): kod gry, wydruki PDF, kopia offline, testy, push.
+- Projekt „SurpriseGames” w Claude: pomysły, decyzje, zdjęcia, oferta, cena, publikacja na Etsy, Instagram, Pinterest.
+- Nową grę prowadzimy według skilla „surprisegames-product-pipeline”; tutaj robimy sekcje 2–5 (zasady, wygląd, pliki, testy).
+
+## Struktura
+- Jedna gra = jeden folder (np. trip/, reading/). Wspólny kod w core/ (app.js: SSApp.store, toast, registerSW("../sw.js"), save code).
+- Pliki gry z numerem wersji w index.html (?v=MMDDHHMM), żeby telefon nie mieszał starego kodu z nowym.
+- Zapis postępów w localStorage pod kluczem „sg-<gra>”. Nie zmieniaj klucza opublikowanej gry (kupujący straciliby postępy).
+- Fonty lokalnie (woff w folderze gry), bez CDN. Gra działa offline po pierwszym otwarciu.
+- Gry testowe w folderze z sufiksem -test. Pamiętaj, że też są publiczne.
+
+## Zasady treści (bezwzględne)
+- Nigdy słowa „scary”. Nigdy starej nazwy „SavingsSurpriseShop”. Nigdy nazwiska Matta.
+- Brak symbolu waluty w grze; kwoty całkowite albo połówki; suma zawsze równa celowi.
+- Tylko własne postacie, nazwy, logo i grafiki. Żadnych cudzych marek ani postaci (GTA, Disney, Nintendo itd.).
+- Gracz nigdy nie utyka: podpowiedź zamiast blokady.
+- Logo SurpriseGames + SG w tym samym miejscu co w innych grach.
+- Bez zmyślonych faktów i opinii.
+
+## Wygląd i dostępność
+- Telefon najpierw. Tekst min. 16 px, przyciski min. 44 px, dobry kontrast, prefers-reduced-motion.
+- Jedno główne działanie na ekran; stawka i postęp zawsze widoczne.
+- Bez zoomu przy szybkim klikaniu i bez „odbijania” strony: touch-action: manipulation, overscroll-behavior-y: none.
+
+## Pliki dla kupującego (max 5, bez zip)
+1-START-HERE-<Gra>.pdf (link, QR, zasady, co gdy coś nie działa) · 2-<Gra>-Printables-A4.pdf · 3-<Gra>-Printables-US-Letter.pdf · 4-<Gra>-Offline-copy.html (cała gra w jednym pliku) · 5 opcjonalnie.
+Wydruki czytelne w czerni i bieli, druk 100%.
+
+## Testy przed oddaniem (każdy scenariusz przed decyzją o publikacji)
+- Symulacja silnika: tysiące gier, 0 błędów, suma się zgadza, brak martwych dni.
+- Pełne przejście w przeglądarce (Playwright) od startu do końca, 0 błędów JS; zamknięcie i ponowne otwarcie bez utraty postępów.
+- Ekrany w 7 rozmiarach: 320, 360, 390, 430, 768, 1280 i telefon poziomo. Nic poza ekranem, brak poziomego przewijania, nic nie nachodzi.
+- Kopia offline działa bez sieci. PDF-y: podgląd każdej strony.
+- Teksty: brak „scary”, starej nazwy, nazwiska; jedna nazwa gry wszędzie.
+- Krótki raport dla Matta po polsku i jeden arkusz zrzutów ekranu.
+
+## Git
+- Commit po każdym skończonym kroku, opis po angielsku, co się zmieniło.
+- Nie wypychaj zmian w opublikowanej grze bez zgody Matta, jeśli zmieniają wygląd albo zasady gry (poprawki błędów są OK).
