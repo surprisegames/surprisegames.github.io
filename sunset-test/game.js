@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=1';
-import { makeRoute } from './route.js?v=2';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12141816';
+import { makeRoute } from './route.js?v=12141816';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -26,7 +26,7 @@ ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(62, 1, 0.3, 520);
 
-let quality = localStorage.getItem('sb-q') || 'auto', autoLevel = 2; // 2 high, 1 mid, 0 low
+let quality = localStorage.getItem('sg-sunset-q') || 'auto', autoLevel = 2; // 2 high, 1 mid, 0 low
 // glow on the bright lights (windows, bulbs, neon), only on phones fast enough for it
 let composer = null, bloom = null, useBloom = false, fogFar = 230;
 function render() { if (useBloom && composer) composer.render(); else ren.render(scene, cam); }
@@ -543,13 +543,13 @@ const BONUS = [HOME,
   { id: 'gold', name: 'Golden Supercar', blurb: 'The top prize: your supercar in shining gold, and faster.', col: '#ffd76a', need: 40, geo: sportsGeo('#ffd23a'), lights: sportsLights, mat: goldMat, stats: { max: 25, acc: 11.5, r0: 6, r1: 10, r: 1.9 } },
   { id: 'bus', name: 'Sunset Party Bus', blurb: 'Rainbow stripes and roof lights. Only for savers: save 7 days in a row.', col: '#ff8fc0', need: 0, streak: 7, geo: busGeo(), lights: lampsAt(-3.66, .95, 3.66, .95, .85), mat: carMat, stats: { max: 18, acc: 7.5, r0: 7.5, r1: 10.5, r: 2.2 } }];
 let homeRide = HOME;
-const WON = new Set(JSON.parse(localStorage.getItem('sb-won') || 'null') || BONUS.filter(b => b.need && b.need <= +(localStorage.getItem('sb-stars') || 0)).map(b => b.id)); WON.add('super');   // won rides stay won
-const saveWon = () => localStorage.setItem('sb-won', JSON.stringify([...WON]));
+const WON = new Set(JSON.parse(localStorage.getItem('sg-sunset-won') || 'null') || BONUS.filter(b => b.need && b.need <= +(localStorage.getItem('sg-sunset-stars') || 0)).map(b => b.id)); WON.add('super');   // won rides stay won
+const saveWon = () => localStorage.setItem('sg-sunset-won', JSON.stringify([...WON]));
 function nextBonus() { return BONUS.find(b => b.need && !WON.has(b.id)); }
 function useRide(id) {
   const b = BONUS.find(o => o.id === id) || HOME; homeRide = b;
   for (const m of [car, parked]) { m.geometry = b.geo; m.material = b.mat; m.children[0].geometry = b.lights; }
-  VEH.car = { name: b === HOME ? 'your supercar' : 'your ' + b.name, ...b.stats }; localStorage.setItem('sb-ride', b.id);
+  VEH.car = { name: b === HOME ? 'your supercar' : 'your ' + b.name, ...b.stats }; localStorage.setItem('sg-sunset-ride', b.id);
 }
 // a wake behind the boat
 const foamTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
@@ -576,7 +576,7 @@ const planeShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.P
 planeShadow.visible = false; scene.add(planeShadow);
 // the yellow car waits, parked, while you ride something else
 const parked = new THREE.Mesh(car.geometry, carMat); parked.add(new THREE.Mesh(sportsLights, lightMat)); parked.castShadow = true; parked.visible = false; scene.add(parked);
-{ const id = localStorage.getItem('sb-ride'), b = BONUS.find(o => o.id === id); if (b && b !== HOME && WON.has(b.id)) useRide(id); }
+{ const id = localStorage.getItem('sg-sunset-ride'), b = BONUS.find(o => o.id === id); if (b && b !== HOME && WON.has(b.id)) useRide(id); }
 // the Garage: open to the promenade, a turntable inside shows your newest bonus ride
 const garage = new THREE.Group(); scene.add(garage);
 { const x0 = PROM + 1.5, x1 = PROM + 15.5, z0 = GAR.z - 9, z1 = GAR.z + 9, cx = (x0 + x1) / 2, W = '#fff6ec';
@@ -791,10 +791,10 @@ const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i
   const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .1, bevelThickness: .1, bevelSegments: 1 }); g.translate(0, 0, -.15); return g; })();
 const starMesh = new THREE.InstancedMesh(starGeo, new THREE.MeshStandardMaterial({ color: '#ffcf3f', emissive: '#ffa800', emissiveIntensity: 1.1, roughness: .3, metalness: .4 }), STARN);
 starMesh.visible = false; starMesh.frustumCulled = false; scene.add(starMesh);
-const stars = []; let starsTotal = +(localStorage.getItem('sb-stars') || 0), cruiseText = '', cruiseCarHint = false, cruiseT = 0, lastCruisePop = '', garArmed = true, garGuide = false;
-let starsSpent = +(localStorage.getItem('sb-spent') || 0);
+const stars = []; let starsTotal = +(localStorage.getItem('sg-sunset-stars') || 0), cruiseText = '', cruiseCarHint = false, cruiseT = 0, lastCruisePop = '', garArmed = true, garGuide = false;
+let starsSpent = +(localStorage.getItem('sg-sunset-spent') || 0);
 const wallet = () => starsTotal - starsSpent;   // stars you still have: spending some at the treat stand slows the next prize, never takes one back
-function addStars(n) { starsTotal += n; localStorage.setItem('sb-stars', starsTotal); const nb = nextBonus(); if (nb && wallet() >= nb.need) { WON.add(nb.id); saveWon(); return nb; } return null; }
+function addStars(n) { starsTotal += n; localStorage.setItem('sg-sunset-stars', starsTotal); const nb = nextBonus(); if (nb && wallet() >= nb.need) { WON.add(nb.id); saveWon(); return nb; } return null; }
 function starSpot(px, pz, minD) {   // a spot along a street (or the promenade), clear of the other stars
   for (let t = 0; t < 80; t++) {
     let p;
@@ -892,7 +892,7 @@ function openBank() {
   const o = SAV; let h = '<p class="k">SUNSET BAY SAVINGS BANK</p><h2>Your deposit box</h2>';
   if (!o || !o.setup) h += '<div class="dbox"><div class="slot"></div><i style="height:0"></i><b>Empty</b></div><p>Once you set your goal, every saving goes in here.</p>';
   else {
-    const seen = Math.min(+(localStorage.getItem('sb-bankseen') || 0), o.deposits.length), fresh = o.deposits.slice(seen), freshAmt = fresh.reduce((a, d) => a + d.u, 0);
+    const seen = Math.min(+(localStorage.getItem('sg-sunset-bankseen') || 0), o.deposits.length), fresh = o.deposits.slice(seen), freshAmt = fresh.reduce((a, d) => a + d.u, 0);
     const rows = o.deposits.slice(-8).reverse().map(d => `<li><span>Day ${d.day}${d.date ? ' · ' + niceDate(d.date) : ''}</span><b>+${sMoney(d.u)}</b></li>`).join('');
     const busWon = WON.has('bus'), more = Math.max(1, 7 - o.streak);
     h += `<div class="dbox${fresh.length ? ' new' : ''}"><div class="slot"></div>${fresh.length ? '<s></s><s></s><s></s>' : ''}<i style="height:${Math.min(100, o.pct)}%"></i><b>${sMoney(o.saved)}</b><small>of ${sMoney(o.goal)}</small></div>
@@ -901,7 +901,7 @@ function openBank() {
       <p>${o.done ? 'Goal reached. Well done!' : o.todayDone ? '✓ Today\'s deposit is in.' : 'Today\'s deposit is still to come: play today\'s mission, then save.'}</p>
       <p class="lbl">SAVING STREAK</p><p><b>${o.streak} day${o.streak === 1 ? '' : 's'} in a row</b> · best ${o.best}. ${busWon ? 'You won the Sunset Party Bus!' : `Save ${more} more day${more === 1 ? '' : 's'} in a row to win the Sunset Party Bus.`}</p>
       <p class="lbl">LATEST DEPOSITS</p><ul class="dep">${rows || '<li><span>No deposits yet</span></li>'}</ul>`;
-    localStorage.setItem('sb-bankseen', o.deposits.length);
+    localStorage.setItem('sg-sunset-bankseen', o.deposits.length);
   }
   const left = coinLeft();
   h += `<button class="big" id="xCoin" style="background:#ffcf3f;color:#2a1240">Coin Counter game${left ? ` · win ★ (${left} left today)` : ''}</button><button class="big ghost" id="xClose">Drive on</button>`;
@@ -909,7 +909,7 @@ function openBank() {
 }
 // the treat stand: spend 3 stars now, or keep them and get a bonus star
 function openTreat() {
-  const used = localStorage.getItem('sb-treat') === dayKey(), w = wallet(), nb = nextBonus(), cost = 3;
+  const used = localStorage.getItem('sg-sunset-treat') === dayKey(), w = wallet(), nb = nextBonus(), cost = 3;
   let h = '<p class="k">THE TREAT STAND</p><h2>Save it or spend it?</h2>';
   if (used) h += '<p>The treat stand is closed for today. Come back tomorrow!</p>';
   else if (w < cost) h += `<p>An ice cream costs <b>${cost} ★</b> and you have <b>${w} ★</b>. Find a few more stars and come back!</p>`;
@@ -918,44 +918,36 @@ function openTreat() {
   h += '<button class="big ghost" id="xClose">Drive on</button>';
   xOpen(h); $('xClose').onclick = xClose;
   if ($('tSpend')) $('tSpend').onclick = () => {
-    starsSpent += cost; localStorage.setItem('sb-spent', starsSpent); localStorage.setItem('sb-treat', dayKey()); treatOn = true; window.SBFeel.gold(); FW.show(TREAT.x, 4, TREAT.z, 4, 10);
+    starsSpent += cost; localStorage.setItem('sg-sunset-spent', starsSpent); localStorage.setItem('sg-sunset-treat', dayKey()); treatOn = true; window.SBFeel.gold(); FW.show(TREAT.x, 4, TREAT.z, 4, 10);
     const n2 = nextBonus();
     xOpen(`<p class="k">THE TREAT STAND</p><h1>Yum!</h1><p>Enjoy your ice cream: it's on your roof now!</p><p>Treats are part of life. Spending ${cost} ★ means ${n2 ? `you need <b>${n2.need - wallet()} more stars</b> for the ${n2.name}` : 'fewer stars in your pocket'}. Saving them next time gets you there sooner.</p><button class="big" id="xClose">OK</button>`); $('xClose').onclick = xClose;
   };
   if ($('tKeep')) $('tKeep').onclick = () => {
-    localStorage.setItem('sb-treat', dayKey()); const won = addStars(1); window.SBFeel.done(); FW.show(TREAT.x, 6, TREAT.z, 3, 12);
+    localStorage.setItem('sg-sunset-treat', dayKey()); const won = addStars(1); window.SBFeel.done(); FW.show(TREAT.x, 6, TREAT.z, 3, 12);
     xOpen(`<p class="k">THE TREAT STAND</p><h1>Smart saver!</h1><p>Waiting paid off: <b>+1 bonus star</b>. You have <b>${wallet()} ★</b> now.</p><p>That's how saving works: money you keep can grow a little, like this bonus.</p><button class="big" id="xClose">OK</button>`);
     $('xClose').onclick = xClose; if (won) xAfter = () => showUnlock(won);
   };
 }
 // ---------- the Coin Counter: make the exact amount with real coins ----------
-const COINS = [ // [values in the smallest coin, label, colour]
-  [[1, '1p', 'cu'], [2, '2p', 'cu'], [5, '5p', 'ag'], [10, '10p', 'ag'], [20, '20p', 'ag'], [50, '50p', 'ag'], [100, '£1', 'au'], [200, '£2', 'bi']],
-  [[1, '1¢', 'cu'], [5, '5¢', 'ag'], [10, '10¢', 'ag'], [25, '25¢', 'ag'], [100, '$1', 'au']],
-  [[1, '1c', 'cu'], [2, '2c', 'cu'], [5, '5c', 'cu'], [10, '10c', 'au'], [20, '20c', 'au'], [50, '50c', 'au'], [100, '€1', 'bi'], [200, '€2', 'bi']],
-  [[1, '1 gr', 'cu'], [2, '2 gr', 'cu'], [5, '5 gr', 'cu'], [10, '10 gr', 'ag'], [20, '20 gr', 'ag'], [50, '50 gr', 'ag'], [100, '1 zł', 'ag'], [200, '2 zł', 'bi'], [500, '5 zł', 'bi']],
-  [[1, '1', 'cu'], [2, '2', 'cu'], [5, '5', 'ag'], [10, '10', 'ag'], [20, '20', 'au'], [50, '50', 'au'], [100, '100', 'bi'], [200, '200', 'bi']]];
-function cFmt(v, ci) {
-  const big = (v / 100).toFixed(2).replace(/\.00$/, '');
-  return [v < 100 ? v + 'p' : '£' + (v / 100).toFixed(2), v < 100 ? v + '¢' : '$' + (v / 100).toFixed(2), v < 100 ? v + 'c' : '€' + (v / 100).toFixed(2), v < 100 ? v + ' gr' : big.replace('.', ',') + ' zł', String(v)][ci] || String(v);
-}
+const COINS = [[1, '1', 'cu'], [2, '2', 'cu'], [5, '5', 'ag'], [10, '10', 'ag'], [20, '20', 'au'], [50, '50', 'au'], [100, '100', 'bi'], [200, '200', 'bi']];   // plain numbers, no currency
+const cFmtX = v => String(v);
 function minCoins(v, set) { const d = new Array(v + 1).fill(1e9); d[0] = 0; for (let a = 1; a <= v; a++) for (const [c] of set) if (c <= a && d[a - c] + 1 < d[a]) d[a] = d[a - c] + 1; return d[v]; }
-const coinLeft = () => { const c = JSON.parse(localStorage.getItem('sb-coin') || 'null'); return 3 - (c && c.d === dayKey() ? c.n : 0); };
+const coinLeft = () => { const c = JSON.parse(localStorage.getItem('sg-sunset-coin') || 'null'); return 3 - (c && c.d === dayKey() ? c.n : 0); };
 let CG = null;
 function coinGame(level) {
-  const ci = SAV && SAV.cur !== undefined ? SAV.cur : 0, all = COINS[ci] || COINS[0], kid = !SAV || SAV.kid;
+  const all = COINS, kid = !SAV || SAV.kid;
   const lvl = level || (CG ? CG.lvl : kid ? 1 : 2), cap = [0, 20, 100, 1000][lvl], set = all.filter(([c]) => c <= cap || c === all[0][0]);
   const lo = [0, 3, 21, 101][lvl], hi = [0, 20, 99, 499][lvl], target = lo + Math.floor(Math.random() * (hi - lo + 1));
-  CG = { ci, set, lvl, target, put: [], best: minCoins(target, set) };
+  CG = { set, lvl, target, put: [], best: minCoins(target, set) };
   drawCoins();
 }
 function drawCoins(msg = '') {
   const g = CG, sum = g.put.reduce((a, c) => a + c, 0), over = sum > g.target;
   const pile = g.put.map(v => { const c = g.set.find(x => x[0] === v); return `<em class="c ${c[2]} mini">${c[1]}</em>`; }).join('');
-  xOpen(`<p class="k">COIN COUNTER · LEVEL ${g.lvl}</p><h2>Make ${cFmt(g.target, g.ci)}</h2>
+  xOpen(`<p class="k">COIN COUNTER · LEVEL ${g.lvl}</p><h2>Make ${cFmtX(g.target)}</h2>
     <p>Tap coins to drop them in the deposit box. Use as few coins as you can!</p>
-    <div class="cbox"><div class="slot"></div><div class="pile">${pile || '<span>empty</span>'}</div><b class="${over ? 'over' : sum === g.target ? 'ok' : ''}">${cFmt(sum, g.ci)}</b></div>
-    <p class="cmsg">${msg || (over ? 'Too much! Take a coin back out.' : sum === g.target ? 'Exactly right? Tap CHECK.' : `${cFmt(g.target - sum, g.ci)} to go.`)}</p>
+    <div class="cbox"><div class="slot"></div><div class="pile">${pile || '<span>empty</span>'}</div><b class="${over ? 'over' : sum === g.target ? 'ok' : ''}">${cFmtX(sum)}</b></div>
+    <p class="cmsg">${msg || (over ? 'Too much! Take a coin back out.' : sum === g.target ? 'Exactly right? Tap CHECK.' : `${cFmtX(g.target - sum)} to go.`)}</p>
     <div class="coins">${g.set.map(([v, l, k]) => `<button class="c ${k}" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="row2"><button class="big ghost" id="cgBack">Take one out</button><button class="big" id="cgCheck">Check</button></div>
     <button class="big ghost" id="xClose">Back to the bank</button>`);
@@ -965,13 +957,13 @@ function drawCoins(msg = '') {
 }
 function checkCoins() {
   const g = CG, sum = g.put.reduce((a, c) => a + c, 0);
-  if (sum !== g.target) { drawCoins(sum < g.target ? `Not yet: ${cFmt(g.target - sum, g.ci)} still missing.` : 'Too much! Take a coin back out.'); return; }
+  if (sum !== g.target) { drawCoins(sum < g.target ? `Not yet: ${cFmtX(g.target - sum)} still missing.` : 'Too much! Take a coin back out.'); return; }
   const perfect = g.put.length === g.best, left = coinLeft(); let won = null, star = false;
-  if (left > 0) { const c = JSON.parse(localStorage.getItem('sb-coin') || 'null'), d = dayKey(); localStorage.setItem('sb-coin', JSON.stringify({ d, n: (c && c.d === d ? c.n : 0) + 1 })); won = addStars(1); star = true; }
+  if (left > 0) { const c = JSON.parse(localStorage.getItem('sg-sunset-coin') || 'null'), d = dayKey(); localStorage.setItem('sg-sunset-coin', JSON.stringify({ d, n: (c && c.d === d ? c.n : 0) + 1 })); won = addStars(1); star = true; }
   window.SBFeel.done();
   const up = perfect && g.lvl < 3;
   xOpen(`<p class="k">COIN COUNTER</p><h1>${perfect ? 'Perfect!' : 'Correct!'}</h1>
-    <p>You made <b>${cFmt(g.target, g.ci)}</b> with ${g.put.length} coin${g.put.length === 1 ? '' : 's'}.${perfect ? ' That\'s the fewest possible!' : ` It can be done with just <b>${g.best}</b>. Try bigger coins first!`}</p>
+    <p>You made <b>${cFmtX(g.target)}</b> with ${g.put.length} coin${g.put.length === 1 ? '' : 's'}.${perfect ? ' That\'s the fewest possible!' : ` It can be done with just <b>${g.best}</b>. Try bigger coins first!`}</p>
     ${star ? `<p class="fresh">+1 ★ for the bank! You have ${wallet()} ★.</p>` : '<p class="small">You\'ve won today\'s 3 coin stars. Play on just for fun!</p>'}
     <button class="big" id="cgNext">${up ? `Next: level ${g.lvl + 1}` : 'Another amount'}</button><button class="big ghost" id="xClose">Back to the bank</button>`);
   $('cgNext').onclick = () => coinGame(up ? g.lvl + 1 : g.lvl); $('xClose').onclick = openBank;
@@ -1341,7 +1333,7 @@ const TOD = {
   dusk: { a: '#140f45', b: '#6a2c8f', c: '#ff7a6b', fog: '#6a3a86', sun: '#ffb38a', si: .9, hemi: ['#a58cff', '#2a1640', .95], fill: .7, sea: '#3a56b8', win: .9, disk: '#ffd9a0', exp: 1.1, n: .85 },
   night: { a: '#0b0a26', b: '#2a1a5e', c: '#b03a9a', fog: '#4a2a7a', sun: '#8fa0ff', si: .45, hemi: ['#7a6cff', '#1a0f30', 1.0], fill: .6, sea: '#3a5fd0', win: 1.4, disk: '#f4f0ff', exp: 1.15, n: 1 }
 };
-let todMode = localStorage.getItem('sb-tod') || 'auto', tod = 'sunset', todNight = .35;
+let todMode = localStorage.getItem('sg-sunset-tod') || 'auto', tod = 'sunset', todNight = .35;
 function clockTod() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 6.5 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night'; }
 function setTod(k) {
   const t = TOD[k]; tod = k; todNight = t.n;
@@ -1563,7 +1555,7 @@ function endScene() {   // back to the player, back to the real time of day
 function worldTodIfFree() { if (!CIN) worldTod(); }
 
 // ---------- loop ----------
-const clock = new THREE.Clock(); let fpsT = 0, fpsN = 0, autoT = 0, autoFrames = 0, started = false, total = 0;
+const clock = new THREE.Clock(); let autoT = 0, autoFrames = 0, started = false, total = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV1 = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 function step(dt) {
   total += dt; seaMat.uniforms.uT.value = total; skyMat.uniforms.uT.value = total; palmT.value = total; adT += dt; if (adT > 9) { adT = 0; adK++; adBoards.forEach((b, i) => b.redraw(adK + i)); } roofCone.visible = treatOn && S.veh === 'car';
@@ -1746,8 +1738,6 @@ function loop() {
     const f = $('camFlash'); f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); setTimeout(() => f.hidden = true, 700);
     window.SBFeel.snap && window.SBFeel.snap(); finish(url);
   }
-  fpsN++; fpsT += dt;
-  if (fpsT > 1) { $('fps').textContent = Math.round(fpsN / fpsT) + ' fps'; fpsN = 0; fpsT = 0; }
   if (started && quality === 'auto' && autoLevel > 0) {
     autoT += dt; autoFrames++;
     if (autoT > 4) { const f = autoFrames / autoT; autoT = 0; autoFrames = 0; if (f < 40) { autoLevel--; applyQuality(); } }
@@ -1761,7 +1751,7 @@ function markFeel() { document.querySelectorAll('#sndSeg button').forEach(b => b
 $('sndSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; window.SBFeel.unlock(); window.SBFeel.setSound(v === 'on'); markFeel(); };
 $('shkSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; window.SBFeel.setShake(v === 'on'); markFeel(); };
 markFeel();
-$('todSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; todMode = v; localStorage.setItem('sb-tod', v); worldTodIfFree(); };
+$('todSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; todMode = v; localStorage.setItem('sg-sunset-tod', v); worldTodIfFree(); };
 function respawn() { if (MS && MS.type === 'arrival') return startMission(MS, onDone); if (S.veh === 'boat') { setRide('boat', BEACH + 18, Math.max(0, Math.min(SIZE, pz_())), -Math.PI / 2); return; } if (S.veh === 'plane') { setRide('plane', PLANE_X, Math.max(60, Math.min(SIZE, pz_())), 0); return; } const z = Math.max(LINES[0], Math.min(LINES[N], pz_())); setRide(S.veh, LINES[lineNear(px_())] + 3.3, LINES[lineNear(z)], 0); }
 $('respawnBtn').onclick = () => { $('menuSheet').hidden = true; respawn(); };
 
@@ -1776,5 +1766,5 @@ window.SBGame = {
   get busy() { return busy; }, set busy(v) { busy = v; },
   landmarks: LMK.list.map(L => ({ name: L.name, district: L.district })), SEGS, TOTAL: LMK.TOTAL, DISTRICTS
 };
-window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, GAR, BONUS, useRide, openGarage, get homeRide() { return homeRide.id; }, setStars(n) { starsTotal = n; localStorage.setItem('sb-stars', n); BONUS.forEach(b => { if (b.need && b.need <= n) WON.add(b.id); }); saveWon(); }, get wallet() { return wallet(); }, WON, openBank, openTreat, coinGame, milestone, setSavings, get SAV() { return SAV; }, BANK, DBOX, TREAT, GOALB, CG() { return CG; }, get starsTotal() { return starsTotal; }, get CIN() { return CIN; } } };
+window.__sb = { S, ren, scene, solids, cam, get target() { return target; }, dbg: { pad, setRide, parked, VEH, toggleCar, toCar() { S.mode = 'car'; me.visible = false; syncButtons(); }, get mt() { return mt; }, get busy() { return busy; }, get MS() { return MS; }, M, ring, arrow, grandma, dog, START, SIZE, PROM, BEACH, CELL, ROAD, N, LINES, RT, LMK, FW, collide, stars, GAR, BONUS, useRide, openGarage, get homeRide() { return homeRide.id; }, setStars(n) { starsTotal = n; localStorage.setItem('sg-sunset-stars', n); BONUS.forEach(b => { if (b.need && b.need <= n) WON.add(b.id); }); saveWon(); }, get wallet() { return wallet(); }, WON, openBank, openTreat, coinGame, milestone, setSavings, get SAV() { return SAV; }, BANK, DBOX, TREAT, GOALB, CG() { return CG; }, get starsTotal() { return starsTotal; }, get CIN() { return CIN; } } };
 if (window.SBFlow) window.SBFlow.boot(window.SBGame);

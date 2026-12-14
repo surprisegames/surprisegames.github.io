@@ -3,8 +3,8 @@
 // iPhone silent switch where Safari allows it, and pauses when the app is in the background.
 (function () {
   let ac = null, master = null, eng = null, engGain = null, engFilt = null, noiseBuf = null;
-  let on = localStorage.getItem('sbt-sound') !== 'off';
-  const shakeOn = () => localStorage.getItem('sbt-shake') !== 'off';
+  let on = localStorage.getItem('sg-sunset-sound') !== 'off';
+  const shakeOn = () => localStorage.getItem('sg-sunset-shake') !== 'off';
 
   function unlock() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -36,8 +36,8 @@
     unlock,
     get sound() { return on; },
     get shake() { return shakeOn(); },
-    setSound(v) { on = v; localStorage.setItem('sbt-sound', v ? 'on' : 'off'); if (master) master.gain.value = v ? .7 : 0; },
-    setShake(v) { localStorage.setItem('sbt-shake', v ? 'on' : 'off'); },
+    setSound(v) { on = v; localStorage.setItem('sg-sunset-sound', v ? 'on' : 'off'); if (master) master.gain.value = v ? .7 : 0; },
+    setShake(v) { localStorage.setItem('sg-sunset-shake', v ? 'on' : 'off'); },
     engine(speed, inCar) { // called every frame
       if (!ac) return; const t = ac.currentTime, s = Math.abs(speed);
       const target = inCar ? .035 + Math.min(1, s / 21) * .05 : 0;

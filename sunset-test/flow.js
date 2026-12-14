@@ -5,7 +5,7 @@
    At the goal: the Festival parade and a certificate. Progress is paced by % saved, so 14, 30 and 60 days all work. */
 (function () {
   const $ = id => document.getElementById(id);
-  const KEY = 'sb-save';
+  const KEY = 'sg-sunset-save';
   let G = null, game = null, ctx = {};
   const draft = {};
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
@@ -13,8 +13,7 @@
   const E = () => window.SunsetEngine;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const CUR = [{ p: '£', s: '' }, { p: '$', s: '' }, { p: '€', s: '' }, { p: '', s: ' zł' }, { p: '', s: '' }];
-  const cur = () => CUR[G && G.cur !== undefined ? G.cur : draft.cur !== undefined ? draft.cur : 0];
+  const cur = () => ({ p: '', s: '' });   // no currency symbols: amounts are plain numbers
   const num = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('en-GB', Number.isInteger(r) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   const money = n => cur().p + num(n) + cur().s;
 
@@ -114,9 +113,9 @@
     if (!G || !G.setup) { game.setHud({ name: 'Sunset Bay', saved: 0, goal: 0 }); game.setSavings && game.setSavings(null); return; }
     const v = E().view(G.st);
     const log = G.st.log, dates = G.dates || [];
-    game.setSavings && game.setSavings({ setup: true, name: G.st.name, saved: v.saved, goal: v.goal, pct: v.pct, cur: G.cur || 0, unit: cur().p, unitS: cur().s, kid: G.who === 'family',
+    game.setSavings && game.setSavings({ setup: true, name: G.st.name, saved: v.saved, goal: v.goal, pct: v.pct, unit: '', unitS: '', kid: G.who === 'family',
       deposits: log.map((e, i) => ({ day: e.before ? e.before.day + 1 : i + 1, u: E().fromSteps(e.u, G.st.step), date: dates[i] || '' })), streak: streakNow(), best: G.streakBest || 0, todayDone: G.last === today(), done: G.st.done });
-    game.setHud({ name: G.st.name, saved: v.saved, goal: v.goal, wait: E().fromSteps(pendU(), G.st.step), day: G.last === today() ? G.st.day : G.st.day + 1, days: G.st.days, unit: cur().p, unitS: cur().s });
+    game.setHud({ name: G.st.name, saved: v.saved, goal: v.goal, wait: E().fromSteps(pendU(), G.st.step), day: G.last === today() ? G.st.day : G.st.day + 1, days: G.st.days });
   }
 
   // ---------- screens ----------
@@ -147,17 +146,14 @@
   function setup(n) {
     const step = `<p class="k">FOR GROWN-UPS · ${n} OF 4</p>`;
     if (n === 1) {
-      const ci = draft.cur !== undefined ? draft.cur : (navigator.language || '').startsWith('pl') ? 3 : (navigator.language || '') === 'en-US' ? 1 : 0;
       open(`${step}<h1>What are we saving for?</h1>
         <label class="lbl" for="gName">THE GOAL</label><input id="gName" class="inp" maxlength="24" placeholder="A new bike" value="${esc(draft.name || '')}">
         <label class="lbl" for="gAmt">HOW MUCH</label><input id="gAmt" class="inp" inputmode="decimal" placeholder="60" value="${draft.amt || ''}">
-        <div class="seg" id="curSeg">${CUR.map((c, i) => `<button data-v="${i}" class="${i === ci ? 'on' : ''}">${c.p || c.s.trim() || 'none'}</button>`).join('')}</div>
         <p class="err" id="sErr"></p>${btn('sNext', 'Next')}`);
-      let cIdx = ci; $('curSeg').onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; cIdx = +v; $('curSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
       $('sNext').onclick = () => {
         const name = $('gName').value.trim() || 'My goal', amt = Number(String($('gAmt').value).replace(',', '.'));
         if (!(amt >= 7)) { $('sErr').textContent = 'Type an amount of 7 or more.'; return; }
-        Object.assign(draft, { name, amt, cur: cIdx }); setup(2);
+        Object.assign(draft, { name, amt }); setup(2);
       };
     } else if (n === 2) {
       open(`${step}<h1>Who's playing?</h1>
@@ -182,7 +178,7 @@
   function finishSetup() {
     const r = E().newGame({ mode: draft.who === 'family' ? 'family' : 'grown', days: draft.days, goal: draft.amt, name: draft.name });
     if (!r.ok) { setup(3); return; }
-    Object.assign(G, { setup: true, st: r.st, who: draft.who, pin: draft.pin || null, cur: draft.cur, started: today() }); save(); hudSync();
+    Object.assign(G, { setup: true, st: r.st, who: draft.who, pin: draft.pin || null, started: today() }); save(); hudSync();
     firstDrop();   // the backup code lives in the menu
   }
   function firstDrop() {
@@ -327,7 +323,7 @@
 
   // ---------- backup code ----------
   function codeOf() {
-    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sb-stars') || 0), v: localStorage.getItem('sb-ride') || '', b: G.streakBest || 0, sp: +(localStorage.getItem('sb-spent') || 0), wn: localStorage.getItem('sb-won') || '' };
+    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sg-sunset-stars') || 0), v: localStorage.getItem('sg-sunset-ride') || '', b: G.streakBest || 0, sp: +(localStorage.getItem('sg-sunset-spent') || 0), wn: localStorage.getItem('sg-sunset-won') || '' };
     const b = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     let h = 7; for (const ch of b) h = (h * 31 + ch.charCodeAt(0)) % 1679616; // 4-char check, so typos are caught
     return 'SB1-' + b + '-' + h.toString(36).toUpperCase().padStart(4, '0');
@@ -341,8 +337,8 @@
       for (let i = 0; i < o.k; i++) E().save(r.st, 'full');
       const g = { v: 1, welcome: true, setup: true, st: r.st, who: o.w, pin: o.p || null, cur: o.c, pend: Array.from({ length: o.q }, () => ({ job: 'A helper job' })), finale: !!o.f, recent: [], lmDay: {}, started: o.t, lastEp: o.e < 0 ? undefined : o.e };
       const u = LM0 + LMREST * r.st.log.reduce((a, e) => a + e.u, 0) / r.st.goalU; game.landmarks.forEach((_, i) => { if (u >= (i + 1) * game.SEGS - 1e-6) g.lmDay[i] = 0; });
-      if (o.b) g.streakBest = o.b; if (o.sp) localStorage.setItem('sb-spent', o.sp); if (o.wn) localStorage.setItem('sb-won', o.wn);
-      if (o.r) { localStorage.setItem('sb-stars', Math.max(o.r, +(localStorage.getItem('sb-stars') || 0))); if (o.v) localStorage.setItem('sb-ride', o.v); }   // stars and bonus rides come back too
+      if (o.b) g.streakBest = o.b; if (o.sp) localStorage.setItem('sg-sunset-spent', o.sp); if (o.wn) localStorage.setItem('sg-sunset-won', o.wn);
+      if (o.r) { localStorage.setItem('sg-sunset-stars', Math.max(o.r, +(localStorage.getItem('sg-sunset-stars') || 0))); if (o.v) localStorage.setItem('sg-sunset-ride', o.v); }   // stars and bonus rides come back too
       return g;
     } catch (e) { return null; }
   }
@@ -435,13 +431,14 @@
 
   window.SBFlow = {
     boot(g) {
+      if (window.SSApp) window.SSApp.registerSW('../sw.js');   // works offline after the first visit, like the other games
       game = g; sheet = $('doneSheet'); body = $('doneBody'); G = load();
       if (G && G.setup && !G.st) G = null;
       $('goBtn').onclick = go; $('restoreBtn').onclick = restore;
       $('pendBtn').onclick = tickPending;
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
-      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sb-stars'); ['sb-ride', 'sb-spent', 'sb-won', 'sb-bankseen', 'sb-treat', 'sb-coin'].forEach(k => localStorage.removeItem(k)); location.reload(); } };
+      $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sg-sunset-stars'); ['sg-sunset-ride', 'sg-sunset-spent', 'sg-sunset-won', 'sg-sunset-bankseen', 'sg-sunset-treat', 'sg-sunset-coin'].forEach(k => localStorage.removeItem(k)); location.reload(); } };
       title(); hudSync();
     },
     menuOpen,
