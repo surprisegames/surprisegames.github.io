@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12141838';
-import { makeRoute } from './route.js?v=12141838';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12141848';
+import { makeRoute } from './route.js?v=12141848';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -784,7 +784,13 @@ function routeTo(x, z, sparks = true, golden = true) {
 }
 
 // ---------- missions ----------
-function setPop(text, title, tag) { $('popText').textContent = text; if (title !== undefined) $('popTitle').textContent = title; if (tag !== undefined) $('popTag').textContent = tag; }
+// The bottom note shows for 10 s when its message changes, then fades away (number-only updates don't bring it back).
+let popKey = '', popT = 0;
+function setPop(text, title, tag) {
+  $('popText').textContent = text; if (title !== undefined) $('popTitle').textContent = title; if (tag !== undefined) $('popTag').textContent = tag;
+  const k = ($('popTag').textContent + '|' + $('popTitle').textContent + '|' + text).replace(/[0-9▮▯]+/g, '#');
+  if (k !== popKey) { popKey = k; $('pop').classList.remove('gone'); clearTimeout(popT); popT = setTimeout(() => $('pop').classList.add('gone'), 10000); }
+}
 // ---------- free drive: lost stars to find around the bay ----------
 const STARN = 40, STARSET = 10;   // 40 stars are out at once: any 10 win the next bonus ride
 const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .48 : 1.15, a = i / 10 * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * r, y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
@@ -1317,6 +1323,7 @@ function finish(photo) {
 // ---------- HUD ----------
 let HUD = { name: 'Sunset Bay', saved: 0, goal: 0, day: 1, days: 30, wait: 0, unit: '', unitS: '' };
 function hud() {
+  setTimeout(hudWatch);
   $('goalLbl').textContent = HUD.name;
   $('barFill').style.width = (HUD.goal ? Math.min(100, 100 * HUD.saved / HUD.goal) : 0) + '%';
   const mo = n => HUD.unit + fmtN(n) + HUD.unitS;
@@ -1324,6 +1331,11 @@ function hud() {
   $('dayLbl').textContent = HUD.goal ? `DAY ${Math.min(HUD.day, HUD.days)} OF ${HUD.days}` : 'WELCOME';
   $('sparkLbl').textContent = MS ? `✦ ${RT.got}   ★ ${RT.gotG}/${RT.goldTotal}` : '';
 }
+// The top bar folds into a thin progress strip after 12 s. It opens again when the savings change, or on a tap.
+let hudKey = '', hudT = 0;
+function hudOpen() { $('hud').classList.remove('thin'); clearTimeout(hudT); hudT = setTimeout(() => $('hud').classList.add('thin'), 12000); }
+function hudWatch() { const k = [HUD.name, HUD.saved, HUD.goal, HUD.day, HUD.wait].join('|'); if (k !== hudKey) { hudKey = k; hudOpen(); } }
+$('hud').addEventListener('click', hudOpen);
 const fmtN = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('en-GB', Number.isInteger(r) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
 // ---------- time of day: follows the clock, the light-up is always at dusk ----------
@@ -1365,6 +1377,8 @@ sp.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && sp.ha
 const steerEnd = e => { if (e && e.pointerType === 'touch') return; pad.steer = 0; $('lBtn').classList.remove('on'); $('rBtn').classList.remove('on'); };
 sp.addEventListener('pointerup', steerEnd); sp.addEventListener('pointercancel', steerEnd); sp.addEventListener('lostpointercapture', steerEnd);
 function touchCtl(e) {
+  // A finger on an open panel or the start screen is for scrolling and tapping it, never for driving.
+  if (e.target.closest && e.target.closest('.sheet,.startIn,.start')) { if (pad.steer || pad.gas) releaseAll(); return; }
   const box = el => { if (el.hidden || el.closest('[hidden]')) return null; const r = el.getBoundingClientRect(); return r.width ? r : null; };
   const inB = (r, t, p) => r && t.clientX >= r.left - p && t.clientX <= r.right + p && t.clientY >= r.top - p && t.clientY <= r.bottom + p;
   const rs = box(sp), rg = box($('gasBtn'));

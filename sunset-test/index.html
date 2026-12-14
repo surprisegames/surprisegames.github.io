@@ -10,7 +10,7 @@
 @font-face{font-family:Anton;src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
 @font-face{font-family:DMS;src:url(fonts/DMSans.woff) format("woff");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-*{touch-action:none}.card,.startIn{touch-action:pan-y}
+*{touch-action:none}.card,.startIn,.card *,.startIn *{touch-action:pan-y}
 html,body{height:100%;overflow:hidden;background:#2a1a5e;font-family:DMS,system-ui,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(46px + env(safe-area-inset-top));max-width:460px;background:rgba(22,14,44,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:9px 13px;pointer-events:none}
@@ -114,6 +114,20 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
 .after h2.job{color:#ffcf3f;font-size:26px;line-height:1.1;margin:6px 0}
 .after .small{font-size:16px;color:#b9a9e6!important;margin:8px 0 0}.after .gold{color:#ffcf3f!important}.after .story{font-size:17px;text-align:left}
 .big.ghost{background:transparent;border:2px solid #ffffff55;font-size:17px;min-height:46px}
+.sheet:not(.start){padding:calc(46px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.card{max-height:calc(100vh - 58px);max-height:calc(100dvh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#garSheet .card{display:flex;flex-direction:column;overflow:hidden;padding:18px 18px 14px}
+#garSheet h2{margin:0 0 4px}#garSheet .k,#garNote,#garClose{flex:0 0 auto}
+#garList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;
+ background:linear-gradient(#160e2c 30%,#160e2c00) top/100% 36px no-repeat local,linear-gradient(#160e2c00,#160e2c 70%) bottom/100% 36px no-repeat local,
+ radial-gradient(farthest-side at 50% 0,#ffcf3fa0,#ffcf3f00) top/100% 14px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#ffcf3fa0,#ffcf3f00) bottom/100% 14px no-repeat scroll}
+#garList .gr{margin:6px 0;padding:8px 10px}
+/* the last button of a long panel stays in view while the panel scrolls */
+.card>.big:last-child,#xClose{position:sticky;bottom:0;z-index:2;box-shadow:0 -12px 14px 4px #160e2c}
+.card>.big.ghost:last-child,#xClose.ghost{background:#2c2152}
+.hud.thin{pointer-events:auto;padding:6px 12px}.hud.thin .r,.hud.thin .s{display:none}.hud.thin .g{font-size:16px;font-family:DMS,sans-serif;font-weight:800;letter-spacing:.06em;margin:0}.hud.thin .bar{margin-top:4px}
+.pop{transition:background .4s,opacity .6s}.pop.gone{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.pop{transition:none}}
 .pinDots{display:flex;gap:12px;justify-content:center;margin:12px 0 4px}.pinDots span{width:16px;height:16px;border-radius:50%;border:2px solid #ffcf3f}.pinDots span.on{background:#ffcf3f}
 .after .err{color:#ff8fc8!important;min-height:20px;font-size:16px;margin:2px 0}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:0 auto}
@@ -165,7 +179,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <body class="starting">
 <canvas id="gl"></canvas>
 <div class="brand"><span class="sgLogo"><b>SG</b>SURPRISEGAMES</span></div>
-<div class="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div></div>
+<div class="hud" id="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div></div>
 <canvas id="mapc" width="184" height="184"></canvas>
 <button id="menuBtn">☰ Menu</button>
 <div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
@@ -221,10 +235,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12141838"></script>
-<script src="sunset-engine.js?v=12141838"></script>
-<script src="feel.js?v=12141838"></script>
-<script src="flow.js?v=12141838"></script>
-<script type="module" src="game.js?v=12141838"></script>
+<script src="../core/app.js?v=12141848"></script>
+<script src="sunset-engine.js?v=12141848"></script>
+<script src="feel.js?v=12141848"></script>
+<script src="flow.js?v=12141848"></script>
+<script type="module" src="game.js?v=12141848"></script>
 </body>
 </html>
