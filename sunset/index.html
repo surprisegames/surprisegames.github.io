@@ -256,6 +256,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 .flashMsg.long{white-space:normal;width:min(420px,calc(100vw - 32px));text-align:center;font:700 16px/1.35 DMS,sans-serif;letter-spacing:0;border-radius:16px;padding:10px 16px}.flashMsg.long.go{animation:fmL 6s ease-out forwards}@keyframes fmL{0%{opacity:0}5%{opacity:1}90%{opacity:1}100%{opacity:0}}
 #deskSheet{z-index:60;background:rgba(20,12,40,.92)}#deskSheet .card{text-align:center;max-width:460px}#deskSheet h2{font:400 30px/1.15 Anton,Impact,sans-serif;letter-spacing:.02em;margin:6px 0 14px;color:#ffcf3f}#deskSheet .qr{display:block;width:200px;height:200px;margin:0 auto 14px;border-radius:12px;background:#fff;padding:8px}#deskSheet p{font-size:17px;margin:6px 0}#deskSheet .addr{font-weight:800;font-size:18px;color:#ffe08a;user-select:all}
 .startLinks{display:flex;flex-wrap:wrap;justify-content:center;column-gap:16px;row-gap:8px;margin-top:8px}.startLinks .linkBtn{margin:0!important}.startLinks .linkBtn[hidden]{display:none}#vidSheet .card{text-align:center}#howVid{display:block;margin:6px auto 0;max-width:100%;max-height:calc(100dvh - 190px);border-radius:12px;background:#000;aspect-ratio:9/16}
+@media (orientation:landscape) and (max-height:560px){#vidSheet .card.split{flex-direction:row;align-items:center;gap:12px;max-width:none;width:auto;padding:10px}#vidSheet .scr{overflow:visible;flex:none}#vidSheet .k{display:none}#howVid{margin:0;max-height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#vidSheet .foot{padding-top:0;align-self:stretch;align-items:flex-end}#vidSheet .foot .big{min-width:120px}}
 </style>
 </head>
 <body class="starting">
@@ -293,7 +294,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 <div class="sheet desk" id="deskSheet" hidden><div class="card">
   <p class="k">SUNSET BAY SAVINGS RUN</p>
   <h2>Sunset Bay is made for phones and tablets</h2>
-  <img class="qr" src="qr.svg?v=12152032" alt="QR code for surprisegames.github.io/sunset/" width="200" height="200">
+  <img class="qr" src="qr.svg?v=12152230" alt="QR code for surprisegames.github.io/sunset/" width="200" height="200">
   <p>Scan the code with your phone or tablet.</p>
   <p class="addr">surprisegames.github.io/sunset/</p>
   <button class="linkBtn" id="deskAnyway">Play here anyway</button>
@@ -329,10 +330,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12152032"></script>
-<script src="sunset-engine.js?v=12152032"></script>
-<script src="feel.js?v=12152032"></script>
-<script src="flow.js?v=12152032"></script>
-<script type="module" src="game.js?v=12152032"></script>
+<script src="../core/app.js?v=12152230"></script>
+<script src="sunset-engine.js?v=12152230"></script>
+<script src="feel.js?v=12152230"></script>
+<script src="flow.js?v=12152230"></script>
+<script type="module" src="game.js?v=12152230"></script>
 </body>
 </html>
