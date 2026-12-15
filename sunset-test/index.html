@@ -213,6 +213,15 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
  #garSheet .card{padding:10px 14px}#garSheet .k{display:none}#garSheet h2{font-size:22px;margin:0}
  #garNote{margin-top:4px}#garClose{min-height:46px;margin-top:8px}
 }
+/* sideways phones: the top bar is one slim row (goal · progress · stars) with the mission note under it */
+@media (orientation:landscape) and (max-height:560px){
+ .hud,.hud.thin{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;align-items:center;max-width:none;padding:5px 12px}
+ .hud .r,.hud.thin .r{display:contents!important}.hud #dayLbl{display:none}.hud #sparkLbl{grid-column:3;grid-row:1;letter-spacing:.04em;opacity:1}
+ .hud .g,.hud.thin .g{grid-column:1;grid-row:1;font:800 16px DMS,sans-serif;letter-spacing:.06em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+ .hud .bar,.hud.thin .bar{grid-column:2;grid-row:1;margin:0}
+ .hud .s,.hud.thin .s{display:none!important}
+ .hud .n{grid-column:1/-1;grid-row:2;margin-top:4px}
+}
 /* sideways with little height: GET OUT moves up next to Menu so it never meets GAS */
 @media (orientation:landscape) and (max-height:270px){
  #carBtn{top:calc(46px + env(safe-area-inset-top));right:auto;left:calc(110px + env(safe-area-inset-left));min-width:84px}
@@ -294,10 +303,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12150738"></script>
-<script src="sunset-engine.js?v=12150738"></script>
-<script src="feel.js?v=12150738"></script>
-<script src="flow.js?v=12150738"></script>
-<script type="module" src="game.js?v=12150738"></script>
+<script src="../core/app.js?v=12150836"></script>
+<script src="sunset-engine.js?v=12150836"></script>
+<script src="feel.js?v=12150836"></script>
+<script src="flow.js?v=12150836"></script>
+<script type="module" src="game.js?v=12150836"></script>
 </body>
 </html>
