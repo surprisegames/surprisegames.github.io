@@ -11,16 +11,16 @@ const URL = process.env.NT_URL || "http://localhost:8765/nighttrain-test/";
   await p.evaluate(async () => { await navigator.serviceWorker.register("../sw.js"); await navigator.serviceWorker.ready; });
   await p.reload();                                   // now controlled by the service worker
   await p.evaluate(async () => {                       // same warm-up list the game uses on https
-    const v = "?v=12152000";
-    const files = ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v];
+    const v = "?v=12152230";
+    const files = ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v];
     await Promise.all(files.map(f => fetch(f)));
     await new Promise(r => setTimeout(r, 800));
   });
   await ctx.setOffline(true);
   await p.reload();
   await p.fill("#gName", "Offline test"); await p.fill("#gAmt", "100");
-  await p.click("#board"); for (let k = 0; k < 3; k++) await p.click("#go"); await p.click("#paid"); await p.click("#read");
-  const ok = await p.evaluate(() => document.getElementById("app").dataset.view === "chapter" && !!document.querySelector(".paper"));
+  await p.click("#board"); for (let k = 0; k < 3; k++) await p.click("#go");
+  const ok = await p.evaluate(() => document.getElementById("app").dataset.view === "chapter" && !!document.querySelector(".paper") && !!document.querySelector("#scene svg"));
   console.log(ok && !errs.length ? "OFFLINE OK: game loads and plays with no network" : "OFFLINE FAILED " + errs.join("; "));
   await b.close();
   process.exit(ok && !errs.length ? 0 : 1);

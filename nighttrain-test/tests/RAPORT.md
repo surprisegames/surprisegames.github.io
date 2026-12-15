@@ -16,3 +16,13 @@
 - Listy dzielone na strony w całych zdaniach, bez przewijania: „Turn the page ›”, „‹ Back a page”, licznik stron, przesunięcie palcem.
 - Koniec: najpierw list z prawdą, potem złoty bilet.
 - Testy: symulacja 97 500 podróży, 0 błędów; Playwright w 11 rozmiarach (320, 390×664, 375×667, 360, 390, 430, 844×390, 667×300, 768, 1024×768, 1280), 0 błędów; offline OK.
+
+## Wersja 3 (historia najpierw, rysunki, akcja palcem)
+
+- Kolejność dnia (wybór A): po prologu od razu rozdział w Paryżu. Dzień: przyjazd → rozdział → akcja → wybór → dziennik → bilet do następnego miasta z zapowiedzią. Ostatnia opłata otwiera koniec gry.
+- 30 rozdziałów napisanych od nowa: dłuższe listy (6–9 zdań), całe zdania, ręczne liściki fioletowym atramentem.
+- 60 ilustracji piórkiem przy lampie (styl A): obrazek przed akcją i po niej (np. kartka z kieszeni, pusty przedział 7, mapa na serwetce, pozytywka, klucze).
+- W każdym rozdziale jedna akcja: stuknij obrazek albo przycisk (np. zapukaj 3 razy, wyjmij kartkę, nakręć pozytywkę).
+- Stare zapisy z wersji 1–2 działają dalej (bez utraty postępów).
+- Testy: symulacja 103 500 podróży (też ze starymi zapisami), 0 błędów; Playwright w 12 rozmiarach, w tym 667×225 (telefon poziomo z paskami); nowy strażnik nachodzenia (napisy, przyciski, powiadomienia), odstęp przycisków min. 8 px, górny pasek ≤ 1/3 ekranu; offline OK.
+- Zrzuty: `screens-sheet.png` (ekrany v3), `pictures-60.png` (wszystkie ilustracje).
