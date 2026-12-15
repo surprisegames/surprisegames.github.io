@@ -1,0 +1,228 @@
+/* The Night Train: game engine (no screen code).
+   Amounts are kept in halves ("units"): 1 unit = 0.5, so every sum is exact.
+   Works in the browser (window.NTEngine) and in Node (module.exports) for the simulation. */
+(function (root) {
+  "use strict";
+  const CHAPTERS = 30;
+  const GUESS = [10, 20];                 // chapters where the reader names a suspect
+  const LENGTHS = { 15: "Express", 30: "Classic", 60: "Grand Tour" };
+
+  function mulberry(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Split `units` halves into n amounts, each at least 1 half, varied, sum exact.
+     Same method as the approved sim.py. Large goals prefer whole numbers. */
+  function split(units, n, rng) {
+    rng = rng || Math.random;
+    if (!(n >= 1) || units < n) throw new Error("split: need at least one half per station");
+    const pick = [1, 1, 1, 2, 2, 3, 4];
+    const w = [];
+    for (let i = 0; i < n; i++) w.push(pick[Math.floor(rng() * pick.length)] * (0.8 + rng() * 0.45));
+    const s = w.reduce((a, b) => a + b, 0);
+    const b = w.map(x => Math.max(1, Math.floor(units * x / s)));
+    let diff = units - b.reduce((a, c) => a + c, 0);
+    let guard = 0;
+    while (diff !== 0) {
+      const j = Math.floor(rng() * n);
+      if (diff > 0) { b[j]++; diff--; }
+      else if (b[j] > 1) { b[j]--; diff++; }
+      if (++guard > 1e7) throw new Error("split: no progress");
+    }
+    if (units >= 4 * n) {                 // nudge odd halves into pairs: mostly whole numbers
+      const odd = [];
+      b.forEach((x, i) => { if (x % 2) odd.push(i); });
+      for (let i = 0; i + 1 < odd.length; i += 2) {
+        const a = odd[i], c = odd[i + 1];
+        if (b[c] >= 3) { b[a]++; b[c]--; } else if (b[a] >= 3) { b[a]--; b[c]++; }
+      }
+    }
+    return b;
+  }
+
+  /* Story plan: which chapter (or half a chapter) is read at each station.
+     items: [{ch, p}] where p=0 a whole chapter, p=2 the second half of a chapter already begun.
+     Returns L stations, each {segs:[[ch,part]], choice: ch or 0}. part 0 whole, 1 first half, 2 second half. */
+  function planStory(items, L) {
+    const n = items.length;
+    const out = [];
+    if (L <= n) {
+      const end = [];
+      for (let k = 0; k < L; k++) end.push(Math.round((k + 1) * n / L));
+      // try to end a station on each guess chapter, so the guess is that station's choice
+      GUESS.forEach(g => {
+        const gi = items.findIndex(it => it.ch === g);
+        if (gi < 0) return;
+        let k = 0; while (end[k] <= gi) k++;
+        if (end[k] === gi + 1) return;
+        const prevEnd = k ? end[k - 1] : 0;
+        if (k < L - 1 && gi + 1 > prevEnd) end[k] = gi + 1;
+        else if (k > 0 && gi + 1 < end[k] && (k < 2 || end[k - 2] < gi + 1)) end[k - 1] = gi + 1;
+      });
+      let s = 0;
+      for (let k = 0; k < L; k++) {
+        out.push({ segs: items.slice(s, end[k]).map(it => [it.ch, it.p]) });
+        s = end[k];
+      }
+    } else {
+      const full = [];
+      items.forEach((it, i) => { if (it.p === 0) full.push(i); });
+      const extra = L - n;
+      if (extra > full.length) throw new Error("planStory: too many stations");
+      const splitSet = new Set();
+      for (let j = 0; j < extra; j++) splitSet.add(full[Math.floor((j + 0.5) * full.length / extra)]);
+      items.forEach((it, i) => {
+        if (splitSet.has(i)) { out.push({ segs: [[it.ch, 1]] }); out.push({ segs: [[it.ch, 2]] }); }
+        else out.push({ segs: [[it.ch, it.p]] });
+      });
+    }
+    out.forEach(stn => {
+      const done = stn.segs.filter(sg => sg[1] !== 1).map(sg => sg[0]);
+      const g = done.filter(c => GUESS.includes(c));
+      stn.choice = g.length ? g[g.length - 1] : (done.length ? done[done.length - 1] : 0);
+    });
+    return out;
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function sum(a) { return a.reduce((x, y) => x + y, 0); }
+  function savedU(S) { return sum(S.am.slice(0, S.st)); }
+
+  /* Chapters still to read after the paid stations: [{ch,p}] */
+  function remainingItems(S) {
+    let lastCh = 0, mid = 0;
+    for (let i = 0; i < S.st; i++) S.plan[i].segs.forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
+    const items = [];
+    if (mid) items.push({ ch: mid, p: 2 });
+    for (let c = lastCh + 1; c <= CHAPTERS; c++) items.push({ ch: c, p: 0 });
+    return items;
+  }
+  function capacity(items) { return items.reduce((a, it) => a + (it.p === 0 ? 2 : 1), 0); }
+
+  /* Re-plan the stations still ahead so they add up to restU halves. */
+  function replanAhead(S, restU, rng) {
+    const items = remainingItems(S);
+    const L = Math.min(S.want - S.st, restU, capacity(items));
+    S.am = S.am.slice(0, S.st).concat(L > 0 ? split(restU, L, rng) : []);
+    S.plan = S.plan.slice(0, S.st).concat(L > 0 ? planStory(items, L) : []);
+  }
+
+  function newJourney(opts) {
+    const goalU = Math.round(Number(opts.goal) * 2);
+    const want = Number(opts.want);
+    if (!(goalU >= 1)) throw new Error("Goal must be at least 0.5");
+    if (!LENGTHS[want]) throw new Error("Journey length must be 15, 30 or 60");
+    const S = {
+      game: "nighttrain", v: 1, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
+      am: [], plan: [], st: 0, view: "prologue", picks: [], last: 0, prev: null,
+      started: opts.today || "", lastPay: "", done: false
+    };
+    replanAhead(S, goalU, opts.rng);
+    return S;
+  }
+
+  function stationCount(S) { return S.am.length; }
+  function canHalf(S) { return S.st < S.am.length - 1 && S.am[S.st] >= 2; }
+  function halfOf(S) { return Math.max(1, Math.floor(S.am[S.st] / 2)); }
+
+  /* Pay today's fare (or half of it). Returns the units paid. */
+  function pay(S, half, today) {
+    if (S.st >= S.am.length) throw new Error("pay: journey already complete");
+    const snap = clone(S); snap.prev = null;
+    let a = S.am[S.st];
+    if (half) {
+      if (!canHalf(S)) throw new Error("pay: half fare not possible here");
+      const p = halfOf(S);
+      S.am[S.st + 1] += a - p; S.am[S.st] = p; a = p;
+    }
+    S.prev = snap;
+    S.st++; S.last = a; S.view = "arrive"; S.lastPay = today || S.lastPay;
+    return a;
+  }
+
+  /* Choice at the station just paid: 'a' or 'b'. story = chapters array (n, a:[text,suspect], b:[...]) */
+  function choose(S, opt, story) {
+    const i = S.st - 1;
+    const stn = S.plan[i];
+    if (!stn) throw new Error("choose: no station");
+    if (stn.choice) {
+      const ch = story[stn.choice - 1];
+      const pick = ch[opt];
+      S.picks[i] = { ch: stn.choice, o: opt, s: pick[1] };
+    }
+    S.view = "journal";
+  }
+
+  /* After the journal: on to the next ticket, or the end of the line. */
+  function nextDay(S) {
+    if (S.st >= S.am.length) { S.done = true; S.view = "finale"; }
+    else S.view = "ticket";
+  }
+
+  /* Change the goal (and its name). Never lower than what is already set aside.
+     Equal to it means "arrive now". Returns false when the amount is not allowed. */
+  function changeGoal(S, newGoalU, name, rng) {
+    newGoalU = Math.round(newGoalU);
+    const saved = savedU(S);
+    if (!(newGoalU >= Math.max(1, saved))) return false;
+    if (newGoalU > saved && Math.min(S.want - S.st, capacity(remainingItems(S))) < 1) return false;
+    if (name != null && String(name).trim()) S.name = String(name).trim().slice(0, 40);
+    S.goalU = newGoalU;
+    replanAhead(S, newGoalU - saved, rng);
+    S.prev = null;                         // undo covers the last payment only, not a goal change
+    if (S.st >= S.am.length && S.view === "ticket") { S.done = true; S.view = "finale"; }
+    return true;
+  }
+
+  function canUndo(S) { return !!S.prev; }
+  function undo(S) {
+    if (!S.prev) return S;
+    const p = S.prev;
+    Object.keys(S).forEach(k => delete S[k]);
+    Object.assign(S, p);
+    S.view = "ticket"; S.done = false; S.prev = null;
+    return S;
+  }
+
+  function points(S) {
+    const pt = { C: 0, V: 0, M: 0 };
+    S.picks.forEach(p => { if (p) pt[p.s]++; });
+    return pt;
+  }
+  /* Ending = suspect with most points; tie goes to the one chosen most recently. */
+  function ending(S) {
+    const pt = points(S);
+    const last = { C: -1, V: -1, M: -1 };
+    S.picks.forEach((p, i) => { if (p) last[p.s] = i; });
+    let best = "C";
+    ["C", "V", "M"].forEach(k => {
+      if (pt[k] > pt[best] || (pt[k] === pt[best] && last[k] > last[best])) best = k;
+    });
+    return best;
+  }
+  function guesses(S) {
+    const g = {};
+    S.picks.forEach(p => { if (p && GUESS.includes(p.ch)) g[p.ch] = p.s; });
+    return g;
+  }
+  /* Story progress: chapters finished so far (whole or second half read). */
+  function chaptersRead(S) {
+    const r = [];
+    const upto = S.view === "arrive" || S.view === "chapter" ? S.st - 1 : S.st;
+    for (let i = 0; i < upto; i++) S.plan[i].segs.forEach(sg => { if (sg[1] !== 1) r.push(sg[0]); });
+    return r;
+  }
+
+  const api = { CHAPTERS, GUESS, LENGTHS, mulberry, split, planStory, newJourney, savedU, stationCount,
+    canHalf, halfOf, pay, choose, nextDay, changeGoal, canUndo, undo, points, ending, guesses,
+    chaptersRead, remainingItems };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.NTEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);
