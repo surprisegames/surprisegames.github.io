@@ -547,7 +547,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12151500";
+      const v = "?v=12151800";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
