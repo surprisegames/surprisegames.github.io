@@ -13,7 +13,7 @@ const T0 = Date.now(); const cuts = []; let cutFrom = null;
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(URL + '?v=video'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(2500);
 const style = `#cap{position:fixed;left:28px;right:28px;bottom:28px;z-index:99;background:rgba(22,14,44,.9);border:3px solid #ffcf3f;border-radius:24px;padding:16px 22px;text-align:center;font:400 44px/1.1 Anton,Impact,sans-serif;letter-spacing:.02em;color:#ffcf3f;pointer-events:none}
-  #cap.top{bottom:auto;top:330px}#cap small{display:block;font:700 28px/1.3 DMS,sans-serif;letter-spacing:0;color:#fff;margin-top:8px}
+  #cap.top{bottom:auto;top:470px}#cap small{display:block;font:700 28px/1.3 DMS,sans-serif;letter-spacing:0;color:#fff;margin-top:8px}
   #vcard{position:fixed;inset:0;z-index:98;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;background:linear-gradient(180deg,#2a1a5e,#ff5fa2 70%,#ffcf3f);color:#fff;padding:40px}
   #vcard h1{font:400 96px/1 Anton,Impact,sans-serif;color:#ffcf3f;text-shadow:0 6px 0 #2a1240}#vcard h2{font:400 54px/1.05 Anton,Impact,sans-serif;letter-spacing:.04em}#vcard p{font:700 36px/1.35 DMS,sans-serif}
   #tap{position:fixed;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#ffcf3f99;border:4px solid #fff;z-index:100;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -94,7 +94,7 @@ await cover(async () => { await r; await wait(400); });
 await seg(6, async () => { await p.waitForSelector('#hGo', { timeout: 90000 }); });   // the first light-up, sped up
 await seg(4, async () => { await cap('Now hand the phone to a grown-up'); await wait(3000); await tapAt('#hGo'); });
 await seg(5, async () => { await cap('Pick a goal together', 'What are you saving for?'); await wait(800); await p.type('#gName', 'New bike', { delay: 90 }); await p.type('#gAmt', '90', { delay: 120 }); await wait(800); await tapAt('#sNext'); });
-await seg(5, async () => { await cap('Who adds the money', 'and for how many days'); await wait(1500); await tapAt('.choice[data-v="family"]'); await wait(1000); await tapAt('.choice[data-v="30"]'); });
+await seg(5, async () => { await cap('Who is playing?', 'and for how many days'); await wait(1500); await tapAt('.choice[data-v="family"]'); await wait(1000); await tapAt('.choice[data-v="30"]'); });
 await seg(4, async () => { await cap('The grown-up picks a secret code'); await wait(1000); await pin(); await wait(500); });
 await seg(4, async () => { await cap('Put real money in a jar', 'then tap'); await wait(2500); await tapAt('#dGo'); await cap(''); });
 await seg(6, async () => { await cap('The city lights up!', '', 1); await p.waitForSelector('#eGo', { timeout: 90000 }); await cap(''); });
