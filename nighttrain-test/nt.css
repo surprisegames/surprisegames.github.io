@@ -86,6 +86,8 @@ header:empty{display:none}
 .paper .ch{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--rose);font-size:1.15em;line-height:1.2}
 .paper .pt{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.3em;line-height:1.38;margin-top:.35em}
 .paper .orn{text-align:center;color:var(--cop2);margin:.6em 0 .2em;font-size:1.1em;letter-spacing:.6em}
+.paper .you{font-family:Inter,sans-serif;font-size:16px;font-weight:600;color:var(--wine2);margin-bottom:.5em}
+.paper .you::before{content:"› "}
 .paper .cont{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15em;color:var(--rose);margin-top:.6em}
 .ask{font-size:16px;letter-spacing:.12em;font-weight:700;color:var(--cop);text-transform:uppercase;text-align:center}
 .choice{display:block;width:100%;min-height:48px;border:1.5px solid var(--cop2);background:var(--paper);color:var(--ink);border-radius:999px;padding:.55em 1em;font:700 max(16px,.95em) Inter,sans-serif;line-height:1.25}

@@ -170,7 +170,7 @@ async function run(size, browser) {
   await p.click("#board");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let acts = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let acts = 0, replies = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -240,6 +240,17 @@ async function run(size, browser) {
       if (c) { await shot("06-chapter-choice"); const all = await p.$$(".choice"); await all[stations % 2].click(); } else await p.click("#cont");
       continue;
     }
+    if (v === "reply") {
+      // the answer to your choice: shown before the journal
+      await check("reply"); await shot("06-chapter-reply"); replies++;
+      const txt = await p.textContent(".ltIn").catch(() => "");
+      if (!/\w{3,}/.test(txt || "")) issues.push(size.n + ": empty reply");
+      let t2 = 0;
+      while (await p.$("#turn")) { if (++t2 > 6) { issues.push(size.n + ": reply too many pages"); break; } await p.click("#turn"); await check("reply page " + (t2 + 1)); }
+      await p.click("#toJournal");
+      if (await view() !== "journal") issues.push(size.n + ": reply did not lead to the journal");
+      continue;
+    }
     if (v === "journal") {
       await check("journal"); await shot("07-journal");
       const guess = await p.$(".hintBox"); if (guess) await shot("08-guess-hint");
@@ -285,7 +296,8 @@ async function run(size, browser) {
   // Grand Tour: 30 first halves on the way; the first (Paris) is read straight after the prologue, the other 29 come after an arrival
   if (s.am.length === 60 && wayScenes !== 29) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way arrivals, expected 29");
   if (acts < 15) issues.push(size.n + ": only " + acts + " hands-on moments");
-  return { acts, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  if (replies < 15) issues.push(size.n + ": only " + replies + " replies to choices");
+  return { acts, replies, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
@@ -294,7 +306,7 @@ async function run(size, browser) {
   for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser);
     results.push(r);
-    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }

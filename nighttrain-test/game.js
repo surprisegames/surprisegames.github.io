@@ -84,14 +84,14 @@
     scene.onpointerdown = scene.onpointerup = null; scene.classList.remove("tapOn", "pic");
     if (!S) return start();
     app.dataset.view = S.view;
-    ({ prologue, ticket, arrive, chapter, journal, finale })[S.view]();
+    ({ prologue, ticket, arrive, chapter, reply, journal, finale })[S.view]();
     body.scrollTop = 0;
     fit();
   }
   /* one screen, no scrolling: when the content is too tall, show a more compact version */
   function fit() {
     app.classList.remove("tight", "tighter");
-    if (S && S.view === "chapter") return;
+    if (S && (S.view === "chapter" || S.view === "reply")) return;
     const over = () => body.scrollHeight > body.clientHeight + 1;
     if (over()) app.classList.add("tight");
     if (over()) app.classList.add("tighter");
@@ -333,7 +333,7 @@
     };
     show();
     swipeTurn(paper, d => { const n = chPage + d; if (n >= 0 && n < pages.length) { chPage = n; show(); } });
-    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (S && (S.view === "chapter" || S.view === "finale")) render(); });
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (S && (S.view === "chapter" || S.view === "reply" || S.view === "finale")) render(); });
   }
 
   /* a chapter: the letter and its picture, one small thing to do, what you find, then the choice */
@@ -376,7 +376,7 @@
     } else if (stn.choice) {
       const cc = CH[stn.choice - 1];
       lastAct = `<p class="ask">${cc.guess ? "Who wrote to you? Your guess" : "What do you do?"}</p><div class="row2b"><button class="choice" data-o="a">${esc(cc.a[0])}</button><button class="choice" data-o="b">${esc(cc.b[0])}</button></div>`;
-      bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => { E.choose(S, b.dataset.o, CH); save(); render(); });
+      bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => { const c = stn.choice, o = b.dataset.o; E.choose(S, o, CH); S.rep = { c, o }; S.view = "reply"; save(); render(); });
     } else {
       lastAct = `<button class="btn" id="cont">Into the journal</button>`;
       bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); save(); render(); }; };
@@ -401,6 +401,22 @@
       }
     }
     showLetter(list, "c" + i + ":" + cs.seg + ":" + stage + ":" + S.goalU, lastAct, bind);
+  }
+
+  /* what happens after your choice: the answer you asked for */
+  function reply() {
+    const r = S.rep;
+    if (!r || !CH[r.c - 1] || !CH[r.c - 1].reply) { S.view = "journal"; return journal(); }
+    const ch = CH[r.c - 1], pic = PICS.get(r.c), opt = r.o === "b" ? ch.b : ch.a;
+    app.dataset.view = "chapter";
+    head(`Chapter ${r.c}`, ch.city, money(), true);
+    scene.classList.add("pic");
+    scene.innerHTML = pic.after;
+    const list = [{ t: "b", keep: true, h: `<div class="you">${esc(opt[0])}</div>` }];
+    const txt = ch.reply[r.o === "b" ? 1 : 0];
+    (txt.match(SENT) || []).map(x => x.trim()).filter(Boolean).forEach(x => list.push({ t: "s", p: "rep", h: esc(x) }));
+    const lastAct = `<button class="btn" id="toJournal">Into the journal ›</button>`;
+    showLetter(list, "r" + S.rd + ":" + r.o + ":" + S.goalU, lastAct, () => { $("toJournal").onclick = () => { S.rep = null; setView("journal"); }; });
   }
 
   function guessHint(ch) {
@@ -513,7 +529,7 @@
     dBody.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
       const ch = CH[+b.dataset.c - 1];
       const part = f => { const t = ch[f], k = ch.note ? t.indexOf(ch.note) : -1; return k >= 0 ? `<div class="pt">${esc(t.slice(0, k))}</div><div class="ink">${esc(ch.note)}</div><div class="pt">${esc(t.slice(k + ch.note.length))}</div>` : `<div class="pt">${esc(t)}</div>`; };
-      openDlg(`<h2 id="dlgTitle">Chapter ${ch.n} · ${esc(ch.city)}</h2><article class="paper"><div class="ch">${esc(ch.head)}</div>${part("text")}<div class="orn" aria-hidden="true">· · ·</div>${part("after")}</article>`,
+      openDlg(`<h2 id="dlgTitle">Chapter ${ch.n} · ${esc(ch.city)}</h2><article class="paper"><div class="ch">${esc(ch.head)}</div>${part("text")}<div class="orn" aria-hidden="true">· · ·</div>${part("after")}${(() => { const pk = S.picks.find(x => x && x.ch === ch.n); return pk && ch.reply ? `<div class="orn" aria-hidden="true">· · ·</div><div class="you">${esc((pk.o === "b" ? ch.b : ch.a)[0])}</div><div class="pt">${esc(ch.reply[pk.o === "b" ? 1 : 0])}</div>` : ""; })()}</article>`,
         [{ t: "Back to the journal", sec: true, fn: () => { setTimeout(journalDialog); } }]);
     });
   }
@@ -603,7 +619,7 @@
     const s = store.get(KEY);
     if (s && s.game === "nighttrain" && Array.isArray(s.am) && s.am.length && s.plan && s.plan.length >= s.am.length) {
       S = E.migrate(s);
-      if (!["prologue", "ticket", "arrive", "chapter", "journal", "finale"].includes(S.view)) S.view = "ticket";
+      if (!["prologue", "ticket", "arrive", "chapter", "reply", "journal", "finale"].includes(S.view)) S.view = "ticket";
       if (S.view === "ticket" && S.st >= S.am.length) { S.view = (S.rd || 0) < S.plan.length ? "arrive" : "finale"; S.done = S.view === "finale"; }
       if (S.view === "ticket" && S.lastPay && daysBetween(S.lastPay, today()) >= 2) setTimeout(() => toast("Welcome back. The train waited for you, no penalty."), 400);
     }
@@ -616,7 +632,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12152230";
+      const v = "?v=12152330";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

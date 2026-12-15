@@ -26,3 +26,10 @@
 - Stare zapisy z wersji 1–2 działają dalej (bez utraty postępów).
 - Testy: symulacja 103 500 podróży (też ze starymi zapisami), 0 błędów; Playwright w 12 rozmiarach, w tym 667×225 (telefon poziomo z paskami); nowy strażnik nachodzenia (napisy, przyciski, powiadomienia), odstęp przycisków min. 8 px, górny pasek ≤ 1/3 ekranu; offline OK.
 - Zrzuty: `screens-sheet.png` (ekrany v3), `pictures-60.png` (wszystkie ilustracje).
+
+## Wersja 4 (odpowiedź na każdy wybór)
+
+- Po kliknięciu wyboru pojawia się krótka scena z odpowiedzią (60 odpowiedzi, po jednej na każdą opcję), z rysunkiem rozdziału. Potem „Into the journal”.
+- Odpowiedzi nie zdradzają sprawcy: każdy podejrzany dalej może być autorem liścików.
+- W dzienniku („Read chapter again”) widać też Twój wybór i odpowiedź.
+- Stare zapisy działają dalej.
