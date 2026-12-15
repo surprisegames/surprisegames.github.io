@@ -211,7 +211,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
  .startIn .brandS{grid-column:1/3;margin-bottom:6px}
  .startIn .logo{grid-column:1;grid-row:2/4;padding:12px 14px 10px}.logo b{font-size:clamp(34px,7vw,52px)}.logo i{font-size:18px;margin-top:4px}
  .startIn .tagS{grid-column:2;grid-row:2;align-self:end;justify-self:center;margin-top:0;text-align:center}
- .startIn .startBtns{display:contents}.startIn #goBtn{grid-column:2;grid-row:3;margin:0}.startIn #restoreBtn{grid-column:2;grid-row:4;margin:0!important;align-self:start}
+ .startIn .startBtns{display:contents}.startIn #goBtn{grid-column:2;grid-row:3;margin:0}.startIn .startLinks{grid-column:2;grid-row:4;align-self:start}
  .startIn .startTip:not([hidden]){display:block;grid-column:1;grid-row:4;align-self:start;margin:0;font-size:16px;line-height:1.25;text-align:center;background:rgba(22,14,44,.8);border-radius:12px;padding:5px 10px}.startBtns .linkBtn{margin-top:8px}.startBtns .big{min-height:54px;font-size:24px}
  /* panels sideways: beside the logo, full height, buttons side by side so the list keeps room */
  .sheet:not(.start){padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(206px + env(safe-area-inset-left))}
@@ -253,6 +253,9 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 }
 .hud{transition:opacity .3s}.hud.away{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}#mapc{pointer-events:auto;cursor:pointer}
 #menuBtn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;background:rgba(22,14,44,.32);border:1px solid #ffffff40;text-shadow:0 1px 3px #000a}
+.flashMsg.long{white-space:normal;width:min(420px,calc(100vw - 32px));text-align:center;font:700 16px/1.35 DMS,sans-serif;letter-spacing:0;border-radius:16px;padding:10px 16px}.flashMsg.long.go{animation:fmL 6s ease-out forwards}@keyframes fmL{0%{opacity:0}5%{opacity:1}90%{opacity:1}100%{opacity:0}}
+#deskSheet{z-index:60;background:rgba(20,12,40,.92)}#deskSheet .card{text-align:center;max-width:460px}#deskSheet h2{font:400 30px/1.15 Anton,Impact,sans-serif;letter-spacing:.02em;margin:6px 0 14px;color:#ffcf3f}#deskSheet .qr{display:block;width:200px;height:200px;margin:0 auto 14px;border-radius:12px;background:#fff;padding:8px}#deskSheet p{font-size:17px;margin:6px 0}#deskSheet .addr{font-weight:800;font-size:18px;color:#ffe08a;user-select:all}
+.startLinks{display:flex;flex-wrap:wrap;justify-content:center;column-gap:16px;row-gap:8px;margin-top:8px}.startLinks .linkBtn{margin:0!important}.startLinks .linkBtn[hidden]{display:none}#vidSheet .card{text-align:center}#howVid{display:block;margin:6px auto 0;max-width:100%;max-height:calc(100dvh - 190px);border-radius:12px;background:#000;aspect-ratio:9/16}
 </style>
 </head>
 <body class="starting">
@@ -278,9 +281,24 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
   <p class="tagS" id="startInfo">Drive, help your neighbours and light up the city with your savings.</p>
   <div class="startBtns">
     <button class="big" id="goBtn">Play</button>
-    <button class="linkBtn" id="restoreBtn">Have a backup code? Restore</button>
+    <div class="startLinks"><button class="linkBtn" id="howBtn">New here? ▶ Watch how to play</button><button class="linkBtn" id="restoreBtn">Have a backup code? Restore</button></div>
   </div>
 </div></div>
+<div class="sheet" id="vidSheet" hidden><div class="card vidCard">
+  <p class="k">HOW TO PLAY</p>
+  <video id="howVid" controls playsinline preload="none" poster="how-to-play.jpg" src="how-to-play.mp4"></video>
+  <p class="small" id="vidOff" hidden>The video needs the internet the first time you watch it.</p>
+  <button class="big" id="vidClose">Close</button>
+</div></div>
+<div class="sheet desk" id="deskSheet" hidden><div class="card">
+  <p class="k">SUNSET BAY SAVINGS RUN</p>
+  <h2>Sunset Bay is made for phones and tablets</h2>
+  <img class="qr" src="qr.svg?v=12152032" alt="QR code for surprisegames.github.io/sunset/" width="200" height="200">
+  <p>Scan the code with your phone or tablet.</p>
+  <p class="addr">surprisegames.github.io/sunset/</p>
+  <button class="linkBtn" id="deskAnyway">Play here anyway</button>
+</div></div>
+<script>(function(){try{var t=navigator.maxTouchPoints>1||'ontouchstart' in window||matchMedia('(any-pointer:coarse)').matches;if(!t&&matchMedia('(pointer:fine)').matches){var d=document.getElementById('deskSheet');d.hidden=false;document.getElementById('deskAnyway').onclick=function(){d.hidden=true;};}}catch(e){}})();</script>
 
 <div class="sheet" id="menuSheet" hidden><div class="card">
   <h2>Menu</h2>
@@ -290,6 +308,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
   <p class="lbl">SCREEN SHAKE ON BUMPS</p>
   <div class="seg" id="shkSeg"><button data-v="on">On</button><button data-v="off">Off</button></div>
   <button class="big ghost" id="codeBtn" hidden>Backup code</button>
+  <button class="big ghost" id="howMenuBtn">Watch how to play</button>
   <button class="big" id="respawnBtn" style="background:#1f6fe0">Stuck? Back to the road</button>
   <button class="big ghost" id="fullBtn" hidden>Play full screen</button>
   <p class="tip" id="homeTip" hidden>No browser bars: tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Sunset Bay from its new icon and it plays full screen.</p>
@@ -317,10 +336,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12151726"></script>
-<script src="sunset-engine.js?v=12151726"></script>
-<script src="feel.js?v=12151726"></script>
-<script src="flow.js?v=12151726"></script>
-<script type="module" src="game.js?v=12151726"></script>
+<script src="../core/app.js?v=12152032"></script>
+<script src="sunset-engine.js?v=12152032"></script>
+<script src="feel.js?v=12152032"></script>
+<script src="flow.js?v=12152032"></script>
+<script type="module" src="game.js?v=12152032"></script>
 </body>
 </html>
