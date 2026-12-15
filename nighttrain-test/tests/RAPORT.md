@@ -33,3 +33,4 @@
 - Odpowiedzi nie zdradzają sprawcy: każdy podejrzany dalej może być autorem liścików.
 - W dzienniku („Read chapter again”) widać też Twój wybór i odpowiedź.
 - Stare zapisy działają dalej.
+- Testy: symulacja 103 500 podróży, 0 błędów; Playwright w 12 rozmiarach, 0 błędów, odpowiedź sprawdzona w każdym; offline OK. Arkusz `screens-sheet.png` odświeżony (z ekranem „Odpowiedź”).
