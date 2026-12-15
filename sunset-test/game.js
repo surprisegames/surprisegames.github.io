@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12150733';
-import { makeRoute } from './route.js?v=12150733';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12150738';
+import { makeRoute } from './route.js?v=12150738';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -790,6 +790,10 @@ function setPop(text, title, tag) {
   $('popText').textContent = text; if (title !== undefined) $('popTitle').textContent = title; if (tag !== undefined) $('popTag').textContent = tag;
   const k = ($('popTag').textContent + '|' + $('popTitle').textContent + '|' + text).replace(/[0-9▮▯]+/g, '#');
   if (k !== popKey) { popKey = k; $('pop').classList.remove('gone'); clearTimeout(popT); popT = setTimeout(() => $('pop').classList.add('gone'), 10000); }
+  // shown in the top bar: one yellow line, with a short flash when the message really changes
+  const n = $('noteLbl'), was = n.textContent; n.textContent = text; n.hidden = !text;
+  n.style.borderLeftColor = $('pop').style.background || '';
+  if (k !== n.dataset.k) { n.dataset.k = k; if (was) { n.classList.remove('new'); void n.offsetWidth; n.classList.add('new'); } }
 }
 // ---------- free drive: lost stars to find around the bay ----------
 const STARN = 40, STARSET = 10;   // 40 stars are out at once: any 10 win the next bonus ride
@@ -1358,6 +1362,20 @@ let hudKey = '', hudT = 0;
 function hudOpen() { $('hud').classList.remove('thin'); clearTimeout(hudT); hudT = setTimeout(() => $('hud').classList.add('thin'), 12000); }
 function hudWatch() { const k = [HUD.name, HUD.saved, HUD.goal, HUD.day, HUD.wait].join('|'); if (k !== hudKey) { hudKey = k; hudOpen(); } }
 $('hud').addEventListener('click', hudOpen);
+// Menu, map and GET OUT sit just under the top bar, which grows and shrinks (mission note, folding).
+// Sideways phones use their own fixed row layout from the CSS instead.
+const sideways = matchMedia('(orientation:landscape) and (max-height:560px)');
+function placeUnderHud() {
+  const els = [$('menuBtn'), $('mapc'), $('carBtn')];
+  if (sideways.matches) { els.forEach(e => { e.style.top = ''; }); return; }
+  const hr = $('hud').getBoundingClientRect(); if (!hr.height) return;
+  const m = $('menuBtn'); m.style.top = '100px'; const f = m.getBoundingClientRect().top / 100 || 1;   // tablets draw these bigger (zoom)
+  const top = hr.bottom + 10, mapH = $('mapc').getBoundingClientRect().height || 92 * f;
+  m.style.top = $('mapc').style.top = (top / f) + 'px';
+  $('carBtn').style.top = ((top + mapH + 12) / f) + 'px';
+}
+new ResizeObserver(placeUnderHud).observe($('hud'));
+addEventListener('resize', placeUnderHud); sideways.addEventListener('change', placeUnderHud);
 const fmtN = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('en-GB', Number.isInteger(r) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
 // ---------- time of day: follows the clock, the light-up is always at dusk ----------

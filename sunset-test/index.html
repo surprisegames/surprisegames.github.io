@@ -130,6 +130,12 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
 .card.split>.foot{flex:none}.card.split>.foot>:first-child{margin-top:10px}
 .hud.thin{pointer-events:auto;padding:6px 12px}.hud.thin .r,.hud.thin .s{display:none}.hud.thin .g{font-size:16px;font-family:DMS,sans-serif;font-weight:800;letter-spacing:.06em;margin:0}.hud.thin .bar{margin-top:4px}
 .pop{transition:background .4s,opacity .6s}.pop.gone{opacity:0!important}
+/* Mission notes live in the top bar (option C): no box over the road. The old bottom note stays hidden. */
+.pop{display:none!important}
+.hud .n{font-size:16px;line-height:1.3;font-weight:700;color:#ffe08a;margin-top:5px;padding-left:8px;border-left:4px solid #ffcf3f;max-height:2.6em;overflow:hidden}
+.hud.thin .n{display:block}.hud .n[hidden]{display:none!important}
+.hud .n.new{animation:noteIn 1.2s ease-out}@keyframes noteIn{0%,30%{background:#ffcf3f55}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.hud .n.new{animation:none}}
 @media (prefers-reduced-motion:reduce){.pop{transition:none}}
 .pinDots{display:flex;gap:12px;justify-content:center;margin:12px 0 4px}.pinDots span{width:16px;height:16px;border-radius:50%;border:2px solid #ffcf3f}.pinDots span.on{background:#ffcf3f}
 .after .err{color:#ff8fc8!important;min-height:20px;font-size:16px;margin:2px 0}
@@ -207,6 +213,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
  #garSheet .card{padding:10px 14px}#garSheet .k{display:none}#garSheet h2{font-size:22px;margin:0}
  #garNote{margin-top:4px}#garClose{min-height:46px;margin-top:8px}
 }
+/* sideways with little height: GET OUT moves up next to Menu so it never meets GAS */
+@media (orientation:landscape) and (max-height:270px){
+ #carBtn{top:calc(46px + env(safe-area-inset-top));right:auto;left:calc(110px + env(safe-area-inset-left));min-width:84px}
+}
 /* very short sideways screens (big browser bars): squeeze the start screen a little more */
 @media (orientation:landscape) and (max-height:215px){
  .startIn{row-gap:4px}.startIn .brandS{margin-bottom:0}.logo b{font-size:30px}.logo i{font-size:16px}
@@ -226,7 +236,7 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 <body class="starting">
 <canvas id="gl"></canvas>
 <div class="brand"><span class="sgLogo"><b>SG</b>SURPRISEGAMES</span></div>
-<div class="hud" id="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div></div>
+<div class="hud" id="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div><div class="n" id="noteLbl" hidden></div></div>
 <canvas id="mapc" width="184" height="184"></canvas>
 <button id="menuBtn">☰ Menu</button>
 <div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
@@ -284,10 +294,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12150733"></script>
-<script src="sunset-engine.js?v=12150733"></script>
-<script src="feel.js?v=12150733"></script>
-<script src="flow.js?v=12150733"></script>
-<script type="module" src="game.js?v=12150733"></script>
+<script src="../core/app.js?v=12150738"></script>
+<script src="sunset-engine.js?v=12150738"></script>
+<script src="feel.js?v=12150738"></script>
+<script src="flow.js?v=12150738"></script>
+<script type="module" src="game.js?v=12150738"></script>
 </body>
 </html>
