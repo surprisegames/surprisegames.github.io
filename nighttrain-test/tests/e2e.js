@@ -244,7 +244,9 @@ async function run(size, browser) {
       await check("journal"); await shot("07-journal");
       const guess = await p.$(".hintBox"); if (guess) await shot("08-guess-hint");
       if (size.extras && stations === 6) {
-        await p.click("#allClues"); await check("journal dialog"); await shot("11-journal-list");
+        // the link hides on a tight screen; the Menu always has the journal
+        if (await p.isVisible("#allClues")) await p.click("#allClues"); else { await p.click("#menuBtn"); await p.click('[data-m="journal"]'); }
+        await check("journal dialog"); await shot("11-journal-list");
         const s = await swipe(p, ".dBody"); if (s.needed && !s.moved) issues.push(size.n + ": journal list does not scroll by finger");
         await p.click(".dAct button");
       }
