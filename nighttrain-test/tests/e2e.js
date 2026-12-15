@@ -282,7 +282,8 @@ async function run(size, browser) {
   if (await view() !== "finale") issues.push(size.n + ": finale lost after reopening");
   if (size.extras) { await p.click("#menuBtn"); await p.click('[data-m="how"]'); await check("how to play"); await shot("13-how-to-play"); const h = await swipe(p, ".dBody"); if (h.needed && !h.moved) issues.push(size.n + ": how to play does not scroll by finger"); }
   await ctx.close();
-  if (s.am.length === 60 && wayScenes !== 30) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way scenes, expected 30");
+  // Grand Tour: 30 first halves on the way; the first (Paris) is read straight after the prologue, the other 29 come after an arrival
+  if (s.am.length === 60 && wayScenes !== 29) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way arrivals, expected 29");
   if (acts < 15) issues.push(size.n + ": only " + acts + " hands-on moments");
   return { acts, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
