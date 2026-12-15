@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12150836';
-import { makeRoute } from './route.js?v=12150836';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12150850';
+import { makeRoute } from './route.js?v=12150850';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -911,7 +911,7 @@ document.querySelectorAll('.sheet:not(#garSheet) .card').forEach(c => { splitCar
 {
   const fsOK = document.fullscreenEnabled || document.webkitFullscreenEnabled, req = el => (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
   const app = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
-  const sync = () => { const fs = document.fullscreenElement || document.webkitFullscreenElement; $('fullBtn').hidden = !fsOK || !!fs || app(); $('homeTip').hidden = !!fsOK || app(); };
+  const sync = () => { const fs = document.fullscreenElement || document.webkitFullscreenElement; $('fullBtn').hidden = !fsOK || !!fs || app(); $('homeTip').hidden = !!fsOK || app(); $('startTip').hidden = $('homeTip').hidden; };
   $('fullBtn').onclick = () => { try { Promise.resolve(req(document.documentElement)).catch(() => {}); } catch (e) {} };
   document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync); sync();
 }
