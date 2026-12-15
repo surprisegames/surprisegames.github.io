@@ -46,7 +46,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .card p{font-size:16px;line-height:1.45;margin:10px 0}
 .card ul{font-size:16px;line-height:1.45;margin:8px 0 8px 20px}
 .big{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:#ff2fa8;color:#fff;font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin-top:14px}
-.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg{display:flex;gap:8px;margin:6px 0 12px}
 .seg button{flex:1;min-height:44px;border-radius:10px;border:2px solid #d9d4e6;background:#fff;font:700 16px DMS,sans-serif;color:#1d1b26}
 .seg button.on{border-color:#ff2fa8;background:#ffe3f2}
 .pop.dim{opacity:.55}
@@ -121,7 +121,7 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
 #garList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;
  background:linear-gradient(#160e2c 30%,#160e2c00) top/100% 36px no-repeat local,linear-gradient(#160e2c00,#160e2c 70%) bottom/100% 36px no-repeat local,
  radial-gradient(farthest-side at 50% 0,#ffcf3fa0,#ffcf3f00) top/100% 14px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#ffcf3fa0,#ffcf3f00) bottom/100% 14px no-repeat scroll}
-#garList .gr{margin:6px 0;padding:8px 10px}
+#garList{display:flex;flex-direction:column;gap:10px;padding-top:6px;padding-bottom:6px}#garList .gr{margin:0;padding:8px 10px;flex:none}
 /* panels: the buttons at the end sit in a fixed footer; only the text above scrolls (set up in game.js) */
 .card.split{display:flex;flex-direction:column;overflow:hidden}
 .card.split>.scr{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -8px;padding:0 8px;
@@ -211,8 +211,8 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
  .startIn .brandS{grid-column:1/3;margin-bottom:6px}
  .startIn .logo{grid-column:1;grid-row:2/4;padding:12px 14px 10px}.logo b{font-size:clamp(34px,7vw,52px)}.logo i{font-size:18px;margin-top:4px}
  .startIn .tagS{grid-column:2;grid-row:2;align-self:end;justify-self:center;margin-top:0;text-align:center}
- .startIn .startBtns{grid-column:2;grid-row:3/5;align-self:start;padding-top:0;margin:0}
- .startIn .startTip:not([hidden]){display:block;grid-column:1;grid-row:4;align-self:start;margin:0;font-size:16px;line-height:1.25;text-align:center;background:rgba(22,14,44,.8);border-radius:12px;padding:5px 10px}.startBtns .linkBtn{margin-top:2px}.startBtns .big{min-height:54px;font-size:24px}
+ .startIn .startBtns{display:contents}.startIn #goBtn{grid-column:2;grid-row:3;margin:0}.startIn #restoreBtn{grid-column:2;grid-row:4;margin:0!important;align-self:start}
+ .startIn .startTip:not([hidden]){display:block;grid-column:1;grid-row:4;align-self:start;margin:0;font-size:16px;line-height:1.25;text-align:center;background:rgba(22,14,44,.8);border-radius:12px;padding:5px 10px}.startBtns .linkBtn{margin-top:8px}.startBtns .big{min-height:54px;font-size:24px}
  /* panels sideways: beside the logo, full height, buttons side by side so the list keeps room */
  .sheet:not(.start){padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(206px + env(safe-area-inset-left))}
  .card{max-width:520px;padding:12px 16px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
@@ -237,8 +237,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 }
 /* very short sideways screens (big browser bars): squeeze the start screen a little more */
 @media (orientation:landscape) and (max-height:215px){
- .startIn{row-gap:4px}.startIn .brandS{margin-bottom:0}.logo b{font-size:30px}.logo i{font-size:16px}
- .startBtns .big{min-height:46px;font-size:22px}.startBtns .linkBtn{margin-top:0}
+ .sheet.start{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+ .startIn .brandS{margin-bottom:0}.logo b{font-size:30px}.logo i{font-size:16px}
+ .startIn .tagS{padding:4px 12px}.startIn .startTip:not([hidden]){padding:3px 8px;line-height:1.2}
+ .startBtns .big{min-height:44px;font-size:22px}
 }
 /* Tablets (shorter side 700 px or more): on-screen parts 35% bigger, panels 20% bigger. Phones are unchanged.
    Driving buttons use transform, because steering reads their place on screen. */
@@ -313,10 +315,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12151021"></script>
-<script src="sunset-engine.js?v=12151021"></script>
-<script src="feel.js?v=12151021"></script>
-<script src="flow.js?v=12151021"></script>
-<script type="module" src="game.js?v=12151021"></script>
+<script src="../core/app.js?v=12151100"></script>
+<script src="sunset-engine.js?v=12151100"></script>
+<script src="feel.js?v=12151100"></script>
+<script src="flow.js?v=12151100"></script>
+<script type="module" src="game.js?v=12151100"></script>
 </body>
 </html>
