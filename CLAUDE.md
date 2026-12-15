@@ -39,6 +39,8 @@ Wydruki czytelne w czerni i bieli, druk 100%.
 - Pełne przejście w przeglądarce (Playwright) od startu do końca, 0 błędów JS; zamknięcie i ponowne otwarcie bez utraty postępów.
 - Ekrany w 7 rozmiarach: 320, 360, 390, 430, 768, 1280 i telefon poziomo. Nic poza ekranem, brak poziomego przewijania, nic nie nachodzi.
 - Wszystkie testy i zrzuty robimy we wszystkich 4 układach (telefon pion/poziom, tablet pion/poziom), np. 390×844, 844×390 (też niski, ok. 667×300, jak w Safari z paskami), 768×1024, 1024×768. W każdym: przejście gry, panele z przewijaniem palcem, klikalność przycisków.
+- Nachodzenie: w każdym układzie (plus niski poziom ok. 667×225, jak telefon z paskami przeglądarki) automatyczny strażnik podczas pełnego przejścia gry co chwilę sprawdza wszystkie widoczne napisy, przyciski, powiadomienia i animacje. Nic nie może na siebie nachodzić (wyjątek: rzecz całkiem zasłonięta nieprzezroczystym panelem). Każde wykrycie to zrzut i poprawka przed oddaniem.
+- Zrzuty każdego stanu w każdym układzie oglądamy pod kątem odstępów i czytelności: start, panele, animacje, ekrany dnia i misji, powiadomienia, komunikaty.
 - Kopia offline działa bez sieci. PDF-y: podgląd każdej strony.
 - Teksty: brak „scary”, starej nazwy, nazwiska; jedna nazwa gry wszędzie.
 - Krótki raport dla Matta po polsku i jeden arkusz zrzutów ekranu.

@@ -182,7 +182,15 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 .flashMsg[hidden],.camFlash[hidden]{display:none}.flashMsg.go{animation:fm 1.8s ease-out forwards}@keyframes fm{0%{transform:translate(-50%,10px) scale(.8);opacity:0}12%{transform:translate(-50%,0) scale(1.06);opacity:1}80%{opacity:1}100%{opacity:0}}
 .camFlash{position:fixed;inset:0;background:#fff;pointer-events:none}
 .fade{position:fixed;inset:0;background:#140a24;opacity:0;transition:opacity .35s;pointer-events:none;z-index:4}.fade.on{opacity:1}.fade[hidden]{display:none}.camFlash.go{animation:cf .7s ease-out forwards}@keyframes cf{from{opacity:1}to{opacity:0}}
-@media (orientation:landscape) and (max-height:560px){.luAmt{bottom:110px}.luNote{bottom:84px}.jar{transform:scale(.75);bottom:8px}}
+/* while a panel is open, the light-up words step aside so they never sit on top of the panel */
+body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
+/* light-up scene sideways: sizes follow the screen height; jar bottom-left, note bottom-centre */
+@media (orientation:landscape) and (max-height:560px){
+ .luTitle{top:max(40px,16vh);font-size:min(52px,13vh);padding:0 120px}
+ .luAmt{top:35vh;bottom:auto;font-size:min(92px,22vh)}
+ .luNote{left:120px;right:120px;bottom:calc(10px + env(safe-area-inset-bottom));font-size:16px;line-height:1.3}
+ .jar{left:calc(20px + env(safe-area-inset-left));margin-left:0;bottom:calc(10px + env(safe-area-inset-bottom));transform:scale(.7);transform-origin:left bottom}
+}
 /* Phones held sideways: logo, top bar and map in one row along the top, buttons in the corners */
 @media (orientation:landscape) and (max-height:560px){
  .brand{top:calc(6px + env(safe-area-inset-top))}
@@ -305,10 +313,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12150850"></script>
-<script src="sunset-engine.js?v=12150850"></script>
-<script src="feel.js?v=12150850"></script>
-<script src="flow.js?v=12150850"></script>
-<script type="module" src="game.js?v=12150850"></script>
+<script src="../core/app.js?v=12151021"></script>
+<script src="sunset-engine.js?v=12151021"></script>
+<script src="feel.js?v=12151021"></script>
+<script src="flow.js?v=12151021"></script>
+<script type="module" src="game.js?v=12151021"></script>
 </body>
 </html>

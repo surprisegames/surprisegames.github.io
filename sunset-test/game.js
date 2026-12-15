@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12150850';
-import { makeRoute } from './route.js?v=12150850';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12151021';
+import { makeRoute } from './route.js?v=12151021';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -793,6 +793,7 @@ function setPop(text, title, tag) {
   // shown in the top bar: one yellow line, with a short flash when the message really changes
   const n = $('noteLbl'), was = n.textContent; n.textContent = text; n.hidden = !text;
   n.style.borderLeftColor = $('pop').style.background || '';
+  try { placeUnderHud(); } catch (e) { }
   if (k !== n.dataset.k) { n.dataset.k = k; if (was) { n.classList.remove('new'); void n.offsetWidth; n.classList.add('new'); } }
 }
 // ---------- free drive: lost stars to find around the bay ----------
@@ -1359,7 +1360,7 @@ function hud() {
 }
 // The top bar folds into a thin progress strip after 12 s. It opens again when the savings change, or on a tap.
 let hudKey = '', hudT = 0;
-function hudOpen() { $('hud').classList.remove('thin'); clearTimeout(hudT); hudT = setTimeout(() => $('hud').classList.add('thin'), 12000); }
+function hudOpen() { $('hud').classList.remove('thin'); try { placeUnderHud(); } catch (e) { } clearTimeout(hudT); hudT = setTimeout(() => { $('hud').classList.add('thin'); placeUnderHud(); }, 12000); }
 function hudWatch() { const k = [HUD.name, HUD.saved, HUD.goal, HUD.day, HUD.wait].join('|'); if (k !== hudKey) { hudKey = k; hudOpen(); } }
 $('hud').addEventListener('click', hudOpen);
 // Menu, map and GET OUT sit just under the top bar, which grows and shrinks (mission note, folding).
@@ -1367,12 +1368,15 @@ $('hud').addEventListener('click', hudOpen);
 const sideways = matchMedia('(orientation:landscape) and (max-height:560px)');
 function placeUnderHud() {
   const els = [$('menuBtn'), $('mapc'), $('carBtn')];
-  if (sideways.matches) { els.forEach(e => { e.style.top = ''; }); return; }
+  if (sideways.matches) { [...els, $('flashMsg')].forEach(e => { e.style.top = ''; }); return; }
   const hr = $('hud').getBoundingClientRect(); if (!hr.height) return;
   const m = $('menuBtn'); m.style.top = '100px'; const f = m.getBoundingClientRect().top / 100 || 1;   // tablets draw these bigger (zoom)
   const top = hr.bottom + 10, mapH = $('mapc').getBoundingClientRect().height || 92 * f;
   m.style.top = $('mapc').style.top = (top / f) + 'px';
   $('carBtn').style.top = ((top + mapH + 12) / f) + 'px';
+  // short yellow messages appear under the map and buttons, never on the bar
+  const cb = $('carBtn').getBoundingClientRect(), below = Math.max(top + mapH, cb.height ? cb.bottom : 0) + 12;
+  $('flashMsg').style.top = (below / f) + 'px';
 }
 new ResizeObserver(placeUnderHud).observe($('hud'));
 addEventListener('resize', placeUnderHud); sideways.addEventListener('change', placeUnderHud);
