@@ -459,7 +459,7 @@ var NTStory = {
 "n": 28,
 "city": "Granada",
 "head": "Granada, the red palace",
-"text": "Under the red palace the train stops longer than it should. The conductor unpins a small brass key from inside his cap and places it beside yours. 'I promised to hand it over,' he says, 'only to someone who paid every fare herself.'",
+"text": "Under the red palace the train stops longer than it should. The conductor unpins a small brass key from inside his cap and places it beside yours. 'I promised to hand it over,' he says, 'only to someone who paid every fare themselves.'",
 "a": [
 "Take the key with both hands",
 "C"
