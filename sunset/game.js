@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12151726';
-import { makeRoute } from './route.js?v=12151726';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12152032';
+import { makeRoute } from './route.js?v=12152032';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -1446,7 +1446,24 @@ function touchCtl(e) {
 const keys = {};
 function releaseAll() { pad.steer = 0; pad.gas = false; for (const k in keys) keys[k] = false; ['lBtn', 'rBtn', 'gasBtn'].forEach(i => $(i).classList.remove('on')); }
 addEventListener('blur', releaseAll); addEventListener('pagehide', releaseAll);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); window.SBFeel.pause(); } else { window.SBFeel.resume(); clock.getDelta(); worldTodIfFree(); } });
+// keep the screen on while you play: Wake Lock, or a tiny silent looping video on older phones; a tip if neither works
+let awLock = null, awVideo = null, awWanted = false, awHow = '', awTipped = false;
+async function awake() {
+  awWanted = true;
+  if ('wakeLock' in navigator) {
+    try { if (!awLock && document.visibilityState === 'visible') { awLock = await navigator.wakeLock.request('screen'); awLock.addEventListener('release', () => { awLock = null; }); } awHow = 'lock'; return; } catch (e) { awLock = null; }
+  }
+  try {
+    if (!awVideo) { awVideo = document.createElement('video'); awVideo.src = 'keepawake.mp4'; awVideo.muted = true; awVideo.loop = true; awVideo.setAttribute('playsinline', ''); awVideo.setAttribute('muted', ''); awVideo.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0'; document.body.appendChild(awVideo); }
+    await awVideo.play(); awHow = 'video';
+  } catch (e) {
+    awHow = 'none';
+    if (!awTipped) { awTipped = true; setTimeout(() => flashMsg('Tip: turn off auto-lock in your settings for a while, so the screen stays on.', 6000), 2500); }
+  }
+}
+// after the screen comes back: ask again (the browser drops the lock when you leave), and retry the video on the next tap
+document.addEventListener('pointerdown', () => { if (awWanted && awHow !== 'lock' && awVideo && awVideo.paused) awake(); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); window.SBFeel.pause(); } else { window.SBFeel.resume(); clock.getDelta(); worldTodIfFree(); if (awWanted) awake(); } });
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return; keys[e.code] = true; if (e.code === 'KeyE') toggleCar(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -1786,7 +1803,7 @@ function step(dt) {
   drawMap(ax, az, S.mode === 'car' ? S.h : S.ph);
 }
 let flashT = 0;
-function flashMsg(t) { const f = $('flashMsg'); f.textContent = t; f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); clearTimeout(flashT); flashT = setTimeout(() => f.hidden = true, 1800); }
+function flashMsg(t, ms = 1800) { const f = $('flashMsg'); f.textContent = t; f.hidden = false; f.classList.toggle('long', ms > 1800); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); clearTimeout(flashT); flashT = setTimeout(() => f.hidden = true, ms); }
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 1 / 20);
@@ -1824,7 +1841,7 @@ worldTod(); applyQuality(); syncButtons(); hud();
 ride.position.set(S.x, 0, S.z);
 loop();
 window.SBGame = {
-  begin() { window.SBFeel.unlock(); document.body.classList.remove('starting'); started = true; clock.getDelta(); S.camCut = true; },
+  begin() { window.SBFeel.unlock(); awake(); document.body.classList.remove('starting'); started = true; clock.getDelta(); S.camCut = true; },
   startMission, cruise, lightUp, endScene, setLights, respawn, backToCar,
   setHud(o) { Object.assign(HUD, o); hud(); }, setSavings, milestone,
   get busy() { return busy; }, set busy(v) { busy = v; },

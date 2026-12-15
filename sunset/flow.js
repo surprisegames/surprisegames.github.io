@@ -430,10 +430,22 @@
 
   window.SBFlow = {
     boot(g) {
-      if (window.SSApp) window.SSApp.registerSW('../sw.js');   // works offline after the first visit, like the other games
+      if (window.SSApp) window.SSApp.registerSW('../sw.js');
+      // keep the video for offline play too (the service worker saves what we fetch)
+      if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.ready.then(() => setTimeout(() => ['how-to-play.mp4', 'how-to-play.jpg', 'keepawake.mp4', 'qr.svg'].forEach(u => fetch(u).catch(() => {})), 8000)).catch(() => {});   // works offline after the first visit, like the other games
       game = g; sheet = $('doneSheet'); body = $('doneBody'); G = load();
       if (G && G.setup && !G.st) G = null;
       $('goBtn').onclick = go; $('restoreBtn').onclick = restore;
+      // the "Watch how to play" video: offered on the start screen (louder the first time) and in the menu
+      const vid = $('howVid'), openVid = () => { $('menuSheet').hidden = true; $('vidOff').hidden = true; $('vidSheet').hidden = false; try { vid.play().catch(() => {}); } catch (e) { } };
+      vid.onerror = () => {   // offline: play the saved copy from the cache as a blob (Safari can't stream it from the service worker)
+        if (vid.dataset.blob || !window.caches) { $('vidOff').hidden = false; return; }
+        vid.dataset.blob = 1;
+        caches.match('how-to-play.mp4', { ignoreSearch: true }).then(r => r ? r.blob() : null).then(b => { if (!b) { $('vidOff').hidden = false; return; } vid.src = URL.createObjectURL(b); vid.play().catch(() => {}); }).catch(() => { $('vidOff').hidden = false; });
+      };
+      $('howBtn').onclick = openVid; $('howMenuBtn').onclick = openVid;
+      $('vidClose').onclick = () => { try { vid.pause(); } catch (e) { } $('vidSheet').hidden = true; };
+      if (G && G.setup) $('howBtn').textContent = '▶ Watch how to play';
       $('pendBtn').onclick = tickPending;
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       title(); hudSync();
