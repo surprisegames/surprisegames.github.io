@@ -55,7 +55,7 @@ async function checkScreen(p, where, issues) {
       if (ov) out.push("scene overlaps panel");
       if (pn.bottom > H + 1) out.push("panel below screen");
     }
-    if (/scary/i.test(document.body.innerText)) out.push("the word scary");
+    if (/sc[a]ry/i.test(document.body.innerText)) out.push("the word scary");
     if (/SavingsSurpriseShop/i.test(document.body.innerText)) out.push("old shop name");
     return out;
   });
