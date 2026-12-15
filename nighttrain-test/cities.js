@@ -518,6 +518,273 @@
   /* fallback for any city without a drawing (never used by the route) */
   C._generic = k => { EDGE(k, 20, 40); street(k, 0, 280, 22, 60); };
 
+  /* ---------------- on the way: 30 scenes before each city (Grand Tour, first half of a chapter) ---------------- */
+  const FAR = "#7a2c3c", MIDC = "#4a1424";
+  const W = {};
+  function wayKit(k) {
+    k.ridge = (color, pts) => k.behind(`<path d="M-470 301L${pts.map(p => p.join(" ")).join("L")}L750 301Z" fill="${color}"/>`);
+    k.land = pts => k.p(`M-470 301L${pts.map(p => p.join(" ")).join("L")}L750 301Z`);
+    k.water = y => { k.top.push(`<rect x="-470" y="${y}" width="1220" height="${302 - y}" fill="#3a0e1b"/>`); k.glow(`<g fill="${LIT}" opacity=".35">${[0, 1, 2, 3].map(i => `<rect x="${226 - i * 3}" y="${y + 3 + i * 4}" width="${20 + i * 6}" height="1.4"/>`).join("")}</g>`); return k; };
+    k.house = (x, w, h, lit) => { k.gable(x, w, h, w * .55); if (lit !== false) k.litRect(x + w / 2 - 1.5, 300 - h + 4, 3, 4); return k; };
+    k.church = (x, h) => k.box(x, 14, 16).p(`M${x - 1} 285L${x + 7} 278L${x + 15} 285Z`).rect(x + 3, 300 - h, 8, h - 14).spire(x + 7, 300 - h + 1, 9, 16);
+    k.onionChurch = (x, h) => k.box(x, 16, 18).rect(x + 4, 300 - h, 8, h - 16).onion(x + 8, 300 - h + 1, 10, 13).rect(x + 7.4, 300 - h - 18, 1.2, 6, false);
+    k.windmill = (x, h, a) => {
+      k.p(`M${x - 7} 301L${x - 4} ${300 - h}H${x + 4}L${x + 7} 301Z`).p(`M${x - 5} ${300 - h}Q${x} ${300 - h - 7} ${x + 5} ${300 - h}Z`);
+      const cy = 300 - h + 2, L = h * .85, r = (a || 20) * Math.PI / 180;
+      for (let i = 0; i < 4; i++) { const t = r + i * Math.PI / 2; k.line(x, cy, x + Math.cos(t) * L, cy + Math.sin(t) * L, 2.4); }
+      k.litRect(x - 1.5, 300 - h * .45, 3, 4); return k;
+    };
+    k.turbine = (x, h, a) => { k.line(x, 301, x, 300 - h, 1.6); const r = (a || 0) * Math.PI / 180; for (let i = 0; i < 3; i++) { const t = r + i * 2 * Math.PI / 3; k.line(x, 300 - h, x + Math.cos(t) * h * .42, 300 - h + Math.sin(t) * h * .42, 1.2); } k.glow(`<circle cx="${x}" cy="${300 - h}" r="1.4" fill="#f0b192"/>`); return k; };
+    k.spruce = (x, h) => k.p(`M${x} ${300 - h}L${x + h * .22} ${300 - h * .55}H${x + h * .1}L${x + h * .3} ${300 - h * .15}H${x + 2}V301H${x - 2}V${300 - h * .15}H${x - h * .3}L${x - h * .1} ${300 - h * .55}H${x - h * .22}Z`);
+    k.poplar = (x, h) => k.cypress(x, h);
+    k.birch = (x, h) => { k.stroke(`M${x} 301V${300 - h * .6}`, 1.6); return k.p(`M${x - 7} ${300 - h * .45}Q${x - 8} ${300 - h} ${x} ${300 - h}Q${x + 8} ${300 - h} ${x + 7} ${300 - h * .45}Z`); };
+    k.olive = (x, r) => { k.stroke(`M${x} 301V${300 - r * 1.2}`, 2); return k.p(`M${x - r * 1.4} ${300 - r * .9}Q${x - r * 1.3} ${300 - r * 2.3} ${x} ${300 - r * 2.2}Q${x + r * 1.4} ${300 - r * 2.3} ${x + r * 1.4} ${300 - r * .9}Z`); };
+    k.fence = (x1, x2) => { for (let x = x1; x < x2; x += 8) k.line(x, 301, x, 293, 1); k.line(x1, 295, x2, 295, .8); return k; };
+    k.pylon = x => { k.stroke(`M${x - 6} 301L${x} 230L${x + 6} 301M${x - 10} 240H${x + 10}M${x - 7} 256H${x + 7}`, 1.3); return k; };
+    k.lighthouse = (x, h) => { k.p(`M${x - 6} 301L${x - 4} ${300 - h}H${x + 4}L${x + 6} 301Z`).rect(x - 5, 300 - h - 10, 10, 10, false).p(`M${x - 6} ${300 - h - 10}L${x} ${300 - h - 16}L${x + 6} ${300 - h - 10}Z`); k.behind(`<path d="M${x} ${296 - h}L${x - 150} ${270 - h}L${x - 150} ${300 - h}Z" fill="${LIT}" opacity=".12"/>`); k.glow(`<rect x="${x - 3}" y="${300 - h - 8}" width="6" height="6" fill="${LIT}"/>`); return k; };
+    k.village = (x, n) => { for (let i = 0; i < n; i++) k.house(x + i * 15, 13, 12 + ((i * 7) % 6)); return k; };
+    return k;
+  }
+
+  W.Paris = k => {      // the night train waits under the station roof
+    k.box(-470, 1220, 50).rect(-470, 160, 1220, 12, false);
+    k.p("M20 250V170Q140 70 260 170V250H246V176Q140 92 34 176V250Z");
+    k.glow(`<path d="M34 176Q140 92 246 176V250H34Z" fill="${LIT}" opacity=".16"/>`);
+    k.stroke("M140 102V250M86 124V250M194 124V250M40 172H240M60 146H220", 1.4);
+    k.clock(140, 196, 9);
+    for (let x = -460; x < 740; x += 60) if (x < 10 || x > 270) k.litArch(x + 20, 266, 14, 20);
+  };
+  W.Brussels = k => {
+    k.ridge(FAR, [[-200, 280], [100, 272], [400, 280]]);
+    k.land([[-470, 288], [740, 286]]);
+    [-80, -50, 30, 46, 62, 210, 226, 300].forEach(x => k.poplar(x, 46));
+    k.village(100, 4).church(170, 58);
+    k.pylon(268);
+  };
+  W.Amsterdam = k => {
+    k.land([[-470, 290], [740, 290]]);
+    k.windmill(40, 54, 25).windmill(190, 64, 10).windmill(300, 46, 35).windmill(-70, 50, 5);
+    k.house(90, 16, 14).house(110, 14, 12);
+    k.water(294);
+  };
+  W.Berlin = k => {
+    k.ridge(MIDC, [[-470, 268], [740, 270]]);
+    for (let x = -460; x < 740; x += 11) k.spruce(x + (x % 3), 30 + ((x * 7) % 22));
+    k.turbine(70, 86, 20).turbine(150, 100, 70).turbine(232, 80, 40);
+    k.water(292);
+  };
+  W.Prague = k => {      // sandstone cliffs along the Elbe
+    k.ridge(FAR, [[-300, 240], [-60, 220], [120, 238], [360, 226]]);
+    k.p("M-470 301V250L-60 240L-20 200L0 214L14 176L30 196V158L48 188L62 146L80 194L96 222V301Z");
+    k.p("M200 301V210L214 170L228 196L238 140L252 186L262 156L276 200L292 178L310 222L340 236L740 250V301Z");
+    k.spruce(214, 30).spruce(240, 24).spruce(292, 26);
+    k.p("M90 301V266L200 264V301Z");
+    k.village(110, 3);
+    k.water(290);
+  };
+  W.Salzburg = k => {
+    k.ridge(FAR, [[-400, 230], [-200, 160], [-60, 210], [60, 150], [170, 205], [300, 140], [460, 210]]);
+    k.behind(`<path d="M48 162L60 150L72 162L62 158ZM288 152L300 140L314 154L302 150Z" fill="#f8e6dc" opacity=".8"/>`);
+    k.ridge(MIDC, [[-470, 262], [-100, 244], [80, 262], [240, 246], [740, 262]]);
+    k.land([[-470, 282], [740, 286]]);
+    k.onionChurch(110, 66); k.village(40, 4).village(140, 2);
+    k.spruce(230, 34).spruce(246, 28);
+  };
+  W.Vienna = k => {      // the abbey above the Danube, vineyards below
+    k.ridge(MIDC, [[-470, 262], [-60, 236], [120, 250], [740, 258]]);
+    k.p("M-470 301V266L-40 250L60 224L200 226L300 252L740 264V301Z");
+    k.rect(70, 196, 120, 30).rect(150, 170, 14, 30).rect(176, 170, 14, 30).onion(157, 172, 14, 22).onion(183, 172, 14, 22).dome(120, 196, 14, 22).rect(119, 164, 2, 12, false);
+    for (let x = 76; x < 186; x += 10) k.litRect(x, 206, 3, 5);
+    for (let r = 0; r < 4; r++) k.stroke(`M-60 ${262 + r * 7}Q60 ${248 + r * 7} 300 ${266 + r * 7}`, .8);
+    k.water(290);
+  };
+  W.Budapest = k => {    // the wide river plain, a stork on its pole
+    k.ridge(MIDC, [[-470, 270], [100, 262], [740, 270]]);
+    k.land([[-470, 286], [740, 284]]);
+    k.line(70, 300, 70, 236, 2);
+    k.p("M58 236H82L78 230H62Z").p("M66 230Q70 218 76 228L72 230Z").line(74, 224, 80, 220, 1.2);
+    [140, 156, 250, 266, -40].forEach(x => k.poplar(x, 44));
+    k.village(170, 3);
+    k.stroke("M-470 292Q0 288 740 292", 1);
+    k.water(294);
+  };
+  W["Kraków"] = k => {   // wooden church in the hills
+    k.ridge(FAR, [[-400, 240], [-150, 200], [50, 232], [220, 196], [420, 236]]);
+    k.ridge(MIDC, [[-470, 268], [0, 250], [180, 262], [740, 256]]);
+    k.land([[-470, 286], [740, 284]]);
+    k.box(90, 34, 26).p("M86 276L107 256L128 276Z").rect(112, 232, 12, 30).p("M110 234L118 216L126 234Z").onion(118, 232, 8, 10);
+    k.litRect(100, 284, 4, 6);
+    for (let x = 140; x < 290; x += 14) k.spruce(x, 30 + (x % 5) * 3);
+    k.village(-10, 4);
+  };
+  W.Warsaw = k => {      // birches and a quiet level crossing
+    k.ridge(MIDC, [[-470, 274], [740, 274]]);
+    k.land([[-470, 288], [740, 288]]);
+    for (let x = -460; x < 740; x += 26) if (x < 60 || x > 220) k.birch(x, 40 + (Math.abs(x) % 4) * 6);
+    k.house(90, 18, 16).house(112, 16, 14);
+    k.line(200, 300, 200, 258, 1.6);
+    k.top.push(`<path d="M190 262L210 274M190 274L210 262" stroke="${DARK}" stroke-width="3"/>`);
+    k.glow(`<circle cx="196" cy="282" r="2.6" fill="#f0b192"/><circle cx="204" cy="282" r="2.6" fill="#f0b192" opacity=".4"/>`);
+    k.fence(130, 190);
+  };
+  W["Gdańsk"] = k => {   // the great brick castle by the river
+    k.land([[-470, 286], [740, 286]]);
+    k.box(40, 170, 56).crenel(40, 244, 170, 16);
+    k.rect(60, 200, 24, 46).p("M58 202L72 180L86 202Z").rect(150, 186, 30, 60).p("M148 188L165 164L182 188Z").rect(196, 210, 20, 40).crenel(196, 210, 20, 3);
+    for (let x = 48; x < 206; x += 12) k.litArch(x, 256, 5, 10);
+    k.tree(-20, 14).tree(260, 12).tree(282, 16);
+    k.water(290);
+  };
+  W.Copenhagen = k => {  // the train ferry at sea
+    k.water(270);
+    k.p("M-20 262H230L250 248V262L270 270H-20Z").rect(20, 232, 170, 22).rect(60, 214, 90, 20).rect(120, 196, 18, 20).rect(122, 186, 14, 10, false);
+    for (let x = 26; x < 186; x += 10) k.litRect(x, 240, 4, 5);
+    for (let x = 66; x < 146; x += 10) k.litRect(x, 220, 4, 4);
+    k.lighthouse(292, 48);
+    k.stroke("M200 120q6-5 12 0q6-5 12 0M30 150q5-4 10 0q5-4 10 0", 1.2);
+  };
+  W.Stockholm = k => {   // forest lakes and red wooden houses
+    k.ridge(MIDC, [[-470, 262], [-100, 250], [140, 258], [740, 252]]);
+    for (let x = -460; x < 740; x += 12) if (x < 40 || x > 200) k.spruce(x, 34 + (Math.abs(x) % 5) * 5);
+    k.land([[-470, 284], [740, 284]]);
+    k.house(40, 20, 22).house(64, 16, 20).house(200, 18, 20);
+    k.water(288);
+  };
+  W.Oslo = k => {        // the fjord between steep mountains
+    k.ridge(FAR, [[-300, 230], [-80, 170], [40, 216], [160, 180], [320, 226], [500, 170]]);
+    k.behind(`<path d="M-92 180L-80 170L-66 182ZM150 188L160 180L172 190Z" fill="#f8e6dc" opacity=".75"/>`);
+    k.p("M-470 301V200L-300 190L-120 220L20 268L40 301Z").p("M200 301L230 262L330 226L740 214V301Z");
+    k.spruce(250, 22).spruce(270, 26).house(-40, 14, 12).house(-20, 12, 10).house(286, 14, 12);
+    k.water(282);
+  };
+  W.Hamburg = k => {     // the dike, sheep and wind wheels
+    k.ridge(MIDC, [[-470, 276], [740, 276]]);
+    k.land([[-470, 300], [-300, 270], [740, 270]]);
+    k.turbine(-20, 70, 10).turbine(40, 84, 60).turbine(250, 76, 30);
+    k.box(110, 40, 46).p("M106 256L130 232L154 256Z").litRect(120, 276, 4, 6).litRect(136, 276, 4, 6);
+    [170, 186, 200].forEach(x => k.p(`M${x} 270Q${x} 262 ${x + 8} 262Q${x + 14} 262 ${x + 13} 268L${x + 12} 272H${x + 1}Z`));
+    k.line(-470, 298, 740, 298, 1);
+  };
+  W.Cologne = k => {     // the old mining country: pit tower and chimneys
+    k.ridge(MIDC, [[-470, 270], [740, 268]]);
+    k.box(-30, 70, 40).box(170, 90, 34);
+    k.stroke("M70 300L84 190L98 300M74 266H94M78 230H90", 2.4);
+    k.p("M66 196H102V186H66Z").glow(`<circle cx="76" cy="191" r="6" fill="none" stroke="${LIT}" stroke-width="1.5" opacity=".7"/><circle cx="92" cy="191" r="6" fill="none" stroke="${LIT}" stroke-width="1.5" opacity=".7"/>`);
+    k.rect(200, 180, 8, 90).rect(226, 200, 7, 70).rect(-10, 210, 7, 60);
+    k.glow(`<circle cx="204" cy="178" r="1.6" fill="#f0b192"/><circle cx="229.5" cy="198" r="1.6" fill="#f0b192"/>`);
+  };
+  W.Zurich = k => {      // a castle above the Rhine, vineyards on the slopes
+    k.ridge(MIDC, [[-470, 250], [-120, 214], [60, 236], [740, 246]]);
+    k.p("M-470 301V240L-160 200L-10 206L80 216L110 268L-470 290Z").p("M180 301L210 230L320 210L740 230V301Z");
+    k.rect(20, 168, 26, 40).crenel(20, 168, 26, 4).rect(46, 184, 40, 26).p("M44 184L66 170L88 184Z");
+    k.litRect(30, 182, 4, 6).litRect(60, 192, 4, 5);
+    k.rect(256, 182, 22, 32).crenel(256, 182, 22, 3);
+    for (let r = 0; r < 4; r++) k.stroke(`M190 ${250 + r * 10}L330 ${224 + r * 10}`, .8);
+    k.p("M120 290H170L176 284H116Z").litRect(128, 286, 3, 2).litRect(150, 286, 3, 2);
+    k.water(288);
+  };
+  W.Milan = k => {       // the high mountains and a little white church
+    k.ridge(FAR, [[-400, 220], [-220, 130], [-80, 200], [60, 120], [190, 210], [320, 136], [480, 200]]);
+    k.behind(`<path d="M44 136L60 120L78 140L62 134ZM302 152L320 136L338 156L322 150ZM-236 146L-220 130L-204 148Z" fill="#f8e6dc" opacity=".85"/>`);
+    k.ridge(MIDC, [[-470, 258], [-60, 238], [140, 252], [740, 244]]);
+    k.land([[-470, 278], [740, 280]]);
+    k.church(120, 60);
+    k.p("M200 301V262Q220 236 240 262V301Z"); k.glow(`<path d="M206 301V264Q220 246 234 264V301Z" fill="#5e1a2c"/>`);
+    k.spruce(20, 34).spruce(36, 26).spruce(270, 30);
+  };
+  W.Venice = k => {      // the long bridge over the lagoon
+    k.water(266);
+    k.p("M-470 258H750V266H-470Z");
+    for (let x = -460; x < 740; x += 22) k.p(`M${x} 266H${x + 22}V276H${x + 19}Q${x + 11} 268 ${x + 3} 276H${x}Z`);
+    [[20, 286], [44, 290], [210, 288], [260, 284]].forEach(([x, y]) => { k.rect(x, y - 10, 3, 14, false).rect(x + 5, y - 8, 3, 12, false); });
+    k.behind(`<path d="M300 258V236H320V226H330V258ZM346 258V240L356 230L366 240V258Z" fill="${FAR}"/>`);
+    for (let x = -440; x < 720; x += 44) k.litRect(x, 252, 2, 6, .7);
+  };
+  W.Florence = k => {    // soft hills, cypresses and a farmhouse
+    k.ridge(FAR, [[-400, 250], [-200, 220], [0, 244], [180, 214], [400, 246]]);
+    k.ridge(MIDC, [[-470, 276], [-150, 256], [60, 272], [260, 254], [740, 276]]);
+    k.land([[-470, 294], [100, 284], [740, 292]]);
+    k.box(150, 40, 26).p("M146 276L170 262L194 276Z").rect(180, 254, 12, 22).p("M178 256L186 248L194 256Z").litRect(160, 284, 4, 6);
+    [60, 76, 92, 110, 220, 236, 252].forEach((x, i) => k.cypress(x, 44 + (i % 3) * 8));
+  };
+  W.Rome = k => {        // a town high on its rock
+    k.ridge(MIDC, [[-470, 272], [740, 272]]);
+    k.p("M-30 301V240L-10 224H250L270 240V301Z");
+    let x = -6; [[18, 22], [14, 16], [20, 26], [16, 18], [24, 30], [14, 14], [20, 22], [18, 20], [22, 24], [16, 18], [18, 22], [20, 26], [16, 14]].forEach(([w, h], i) => { k.box(x, w, 76 + h).rect(x, 224 - h, w, h + 2); if (i % 2) k.litRect(x + 5, 228 - h + 4, 3, 4); x += w; });
+    k.rect(104, 150, 50, 50).spire(116, 150, 8, 30).spire(142, 150, 8, 30).p("M104 150L129 128L154 150Z");
+    k.litArch(124, 170, 10, 18);
+    k.cypress(-50, 50).cypress(290, 46);
+  };
+  W.Naples = k => {      // old arches across the countryside
+    k.ridge(FAR, [[-300, 250], [0, 232], [300, 246]]);
+    k.land([[-470, 290], [740, 290]]);
+    k.p("M-470 236H340V246H-470Z");
+    for (let x = -460; x < 340; x += 30) k.p(`M${x} 246H${x + 30}V301H${x + 24}V270A9 12 0 0 0 ${x + 6} 270V301H${x}Z`);
+    k.p("M340 236L380 230L400 246V301H340Z");
+    k.pine(380, 74).pine(420, 60).pine(-40, 64);
+  };
+  W.Nice = k => {        // coloured villages on the cliffs, the sea below
+    k.water(276);
+    k.p("M-470 301V200L-200 180L0 196L70 236L96 276L-470 290Z").p("M180 280L220 236L300 210L460 196L740 200V301Z");
+    let x = 0; [[14, 220], [16, 214], [12, 222], [14, 216], [16, 226], [14, 234]].forEach(([w, y]) => { k.rect(x, y, w, 30); k.litRect(x + 5, y + 6, 3, 4); x += w; });
+    x = 228; [[14, 236], [16, 228], [14, 222], [12, 216]].forEach(([w, y]) => { k.rect(x, y, w, 30); k.litRect(x + 5, y + 6, 3, 4); x += w; });
+    k.church(-40, 70);
+    k.p("M110 286H150L156 280H104Z").rect(128, 266, 2, 14, false);
+  };
+  W.Marseille = k => {   // white cliffs and pines by the sea
+    k.water(274);
+    k.p("M-470 301V210L-300 180L-160 196L-60 170L20 200L60 274H-470Z").p("M170 280L200 224L260 190L320 210L400 186L740 200V301Z");
+    k.stroke("M-60 172L-30 220M260 192L240 250", 1);
+    k.pine(10, 110).pine(300, 116).pine(-60, 92);
+    k.p("M120 284H150L154 279H116Z").rect(134, 262, 1.6, 18, false);
+  };
+  W.Barcelona = k => {   // the saw-tooth mountain
+    k.ridge(MIDC, [[-470, 268], [740, 266]]);
+    k.p("M-60 301V240Q-50 210 -36 226Q-28 190 -14 206Q-4 160 10 188Q22 150 36 176Q48 140 62 170Q76 146 86 176Q98 156 108 184Q122 166 130 198Q142 186 150 214Q162 204 172 232L200 260V301Z");
+    k.box(40, 40, 52).rect(50, 228, 14, 22).litRect(46, 262, 4, 6).litRect(60, 262, 4, 6);
+    k.land([[-470, 288], [740, 288]]);
+    k.olive(230, 10).olive(262, 12).olive(-100, 10);
+  };
+  W.Madrid = k => {      // olive groves and a castle on the hill
+    k.ridge(FAR, [[-400, 250], [-100, 236], [200, 246], [500, 230]]);
+    k.p("M-40 301Q60 210 160 212Q240 220 300 301Z");
+    k.rect(70, 182, 70, 30).crenel(70, 182, 70, 7).rect(64, 166, 20, 46).crenel(64, 166, 20, 3).rect(128, 172, 18, 40).crenel(128, 172, 18, 3);
+    k.litRect(100, 196, 3, 5).litRect(72, 180, 3, 5);
+    k.land([[-470, 290], [740, 290]]);
+    for (let x = -440; x < 740; x += 34) if (x < -40 || x > 300) k.olive(x, 9);
+  };
+  W.Seville = k => {     // a white village on the hill
+    k.ridge(FAR, [[-300, 246], [0, 226], [300, 244]]);
+    k.p("M-60 301Q80 196 220 222Q280 240 320 301Z");
+    let x = 10; [[16, 248], [14, 238], [18, 228], [16, 220], [14, 214], [18, 218], [16, 230], [14, 242], [18, 252]].forEach(([w, y]) => { k.glow(`<rect x="${x}" y="${y}" width="${w - 1}" height="${300 - y}" fill="#c07a74"/><rect x="${x + 5}" y="${y + 6}" width="3" height="4" fill="${LIT}"/>`); x += w; });
+    k.glow(`<rect x="92" y="186" width="12" height="30" fill="#c07a74"/><path d="M92 186L98 176L104 186Z" fill="#c07a74"/>`);
+    k.land([[-470, 290], [740, 290]]);
+    for (let x = -440; x < 740; x += 30) if (x < -40 || x > 260) k.olive(x, 8);
+  };
+  W.Granada = k => {     // snowy peaks above the orchards
+    k.ridge(FAR, [[-400, 220], [-160, 140], [0, 200], [120, 120], [260, 196], [420, 136]]);
+    k.behind(`<path d="M100 140L120 120L142 142L124 136ZM-180 160L-160 140L-138 162ZM400 156L420 136L442 158Z" fill="#f8e6dc" opacity=".85"/>`);
+    k.ridge(MIDC, [[-470, 262], [740, 258]]);
+    k.land([[-470, 286], [740, 286]]);
+    for (let x = -440; x < 740; x += 26) k.tree(x, 8 + (Math.abs(x) % 3) * 2);
+    k.house(150, 18, 18).house(172, 14, 14);
+  };
+  W.Porto = k => {       // terraced vineyards along the river
+    k.p("M-470 301V190L-100 180L40 206L100 262L-470 290Z").p("M180 262L230 214L330 196L740 200V301Z");
+    for (let r = 0; r < 7; r++) { k.stroke(`M-470 ${196 + r * 11}L${40 + r * 9} ${214 + r * 7}`, .9); k.stroke(`M${228 - r * 8} ${222 + r * 9}L740 ${206 + r * 11}`, .9); }
+    k.rect(30, 186, 30, 18).p("M26 186L45 174L64 186Z").litRect(42, 192, 4, 5);
+    k.water(282);
+    k.p("M110 288Q130 294 160 288L156 284H114Z").rect(132, 264, 2, 22, false).rect(124, 266, 16, 14, false);
+  };
+  W.Lisbon = k => {      // the Atlantic coast and a lighthouse
+    k.water(278);
+    k.p("M-470 301V230L-200 220L10 266L80 270L100 280L-470 290Z").p("M170 280L200 250L300 236L740 236V301Z");
+    k.lighthouse(222, 58);
+    k.house(28, 16, 16).house(48, 14, 14);
+    k.stroke("M60 120q5-4 10 0q5-4 10 0", 1.2);
+  };
+  Object.keys(W).forEach(n => { const f = W[n]; W[n] = k => f(wayKit(k)); });
+
   /* windows lit in the zones */
   function lights(k, density) {
     let o = "";
@@ -543,15 +810,16 @@
     if (vw < 280) { vw = 280; vh = vw / asp; }
     const x0 = 140 - vw / 2, y0 = bottom - vh;
     const k = Kit(1000 + index * 97);
-    (C[city] || C._generic)(k);
+    ((opts.way ? W[city] : C[city]) || C._generic)(k);
     const id = "s" + index + (opts.id || "");
     const moonX = Math.min(x0 + vw - 46, 236), moonY = Math.max(y0 + 50, 50);
     const stars = [];
     const r = mulberry(index + 7);
     for (let i = 0; i < 26; i++) stars.push(`<circle cx="${f(x0 + r() * vw)}" cy="${f(y0 + r() * Math.max(40, 230 - y0) )}" r="${(.5 + r() * .8).toFixed(1)}"/>`);
     const name = (opts.label || city).toUpperCase();
-    const plateW = name.length * 13 + 40;
-    const plate = opts.noPlate ? "" : `<g><rect x="${140 - plateW / 2}" y="262" width="${plateW}" height="30" rx="3" fill="#f8e6dc"/><rect x="${140 - plateW / 2 + 3}" y="265" width="${plateW - 6}" height="24" rx="2" fill="none" stroke="#c0704f" stroke-width=".8"/><text x="140" y="283.5" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="700" font-size="17" fill="#3a0e1b" letter-spacing="2.5">${esc(name)}</text></g>`;
+    const fs = Math.min(17, 236 / (name.length * .95));
+    const plateW = Math.min(268, name.length * fs * .78 + 40);
+    const plate = opts.noPlate ? "" : `<g><rect x="${140 - plateW / 2}" y="262" width="${plateW}" height="30" rx="3" fill="#f8e6dc"/><rect x="${140 - plateW / 2 + 3}" y="265" width="${plateW - 6}" height="24" rx="2" fill="none" stroke="#c0704f" stroke-width=".8"/><text x="140" y="283.5" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="700" font-size="${f(fs)}" fill="#3a0e1b" letter-spacing="${fs < 15 ? 1.5 : 2.5}">${esc(name)}</text></g>`;
     const train = opts.noTrain ? "" : `<rect x="${x0 - 2}" y="300" width="${vw + 4}" height="${bottom - 298}" fill="${DARK}"/><path d="M${x0} 300H${x0 + vw}" stroke="#c0704f" stroke-width="2"/><g fill="#f0b192">${carriages(x0, vw)}</g>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(x0)} ${f(y0)} ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(city)} at night">
 <defs><linearGradient id="sky${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(Math.min(y0, 40))}" x2="0" y2="300"><stop offset="0" stop-color="#5e1a2c"/><stop offset="1" stop-color="#d9826e"/></linearGradient>
@@ -559,7 +827,7 @@
 <rect x="${f(x0 - 5)}" y="${f(y0 - 5)}" width="${f(vw + 10)}" height="${f(vh + 10)}" fill="url(#sky${id})"/>
 <g fill="#fff" opacity=".5">${stars.join("")}</g>
 <circle cx="${f(moonX)}" cy="${f(moonY)}" r="50" fill="url(#moon${id})"/><circle cx="${f(moonX)}" cy="${f(moonY)}" r="17" fill="#ffe3d1"/>
-${k.back.join("")}<path d="${k.d.join(" ")}" fill="${DARK}"/>${k.top.join("")}${k.lit.join("")}${lights(k, opts.density)}
+${opts.way ? `<rect x="${f(x0 - 5)}" y="268" width="${f(vw + 10)}" height="40" fill="${DARK}"/><g transform="translate(0 -30) translate(140 300) scale(1.2) translate(-140 -300)">` : ""}${k.back.join("")}<path d="${k.d.join(" ")}" fill="${DARK}"/>${k.top.join("")}${k.lit.join("")}${lights(k, opts.density)}${opts.way ? "</g>" : ""}
 ${train}${plate}</svg>`;
   }
   function carriages(x0, vw) {
@@ -570,7 +838,7 @@ ${train}${plate}</svg>`;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-  const api = { svg, names: Object.keys(C).filter(n => n[0] !== "_") };
+  const api = { svg, names: Object.keys(C).filter(n => n[0] !== "_"), ways: Object.keys(W) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NTCities = api;
 })(typeof window !== "undefined" ? window : globalThis);

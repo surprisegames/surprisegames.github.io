@@ -48,9 +48,14 @@
 <g class="hills"><path d="M0 220L60 150L100 190L150 128L200 196L235 165L280 205V300H0Z" fill="#5e1a2c"/><path d="M0 250L80 205L135 238L205 208L280 245V300H0Z" fill="#3a0e1b"/></g><rect y="272" width="280" height="30" fill="#1c060d"/></g>
 <path d="M20 292V130A120 112 0 0 1 260 130V292" fill="none" stroke="#f0b192" stroke-width="3"/><path d="M8 292H272" stroke="#c0704f" stroke-width="3"/></svg>`;
   }
+  /* Grand Tour: the first half of a chapter happens on the way, before the city itself */
+  function onTheWay(i) { const sg = S.plan[i].segs; return sg.length === 1 && sg[0][1] === 1; }
+  function wayLabel(i) { return S.plan[i].segs[0][0] === 1 ? "Gare de l'Est" : "Towards " + cityOf(i); }
   function cityScene(i, opts) {
     const r = scene.getBoundingClientRect();
-    return CITIES.svg(cityOf(i), S.plan[i].choice || i, r.width, r.height, opts);
+    opts = Object.assign({}, opts);
+    if (onTheWay(i)) { opts.way = true; opts.label = wayLabel(i); }
+    return CITIES.svg(cityOf(i), S.plan[i].choice || S.plan[i].segs[0][0], r.width, r.height, opts);
   }
   function face(k) {
     const hat = k === "C" ? `<path d="M30 30h40v7H30z" fill="#c0704f"/><path d="M26 37h48v4H26z" fill="#c0704f"/>` : "";
@@ -173,7 +178,7 @@
     scene.innerHTML = cityScene(i);
     const left = N() - S.st;
     body.innerHTML = `<div class="arr"><div><span class="plus">+${num(S.last)}</span></div>
-      <div>Station ${S.st} of ${N()} · ${left ? `${left} to go` : "the last station"}</div>
+      <div>Station ${S.st} of ${N()} · ${left ? `${left} to go` : "the last station"}</div>${onTheWay(i) ? `<div class="small muted">${S.plan[i].segs[0][0] === 1 ? "The train is still waiting in Paris." : "On the way to " + esc(cityOf(i)) + ". You arrive at the next station."}</div>` : ""}
       ${E.canUndo(S) ? `<button class="lnk" id="undo">Tapped by mistake? Undo</button>` : ""}</div>`;
     const lbl = chapterLabel(S.plan[i]);
     act.innerHTML = `<button class="btn" id="read">Read ${lbl}</button>`;
@@ -410,7 +415,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12151200";
+      const v = "?v=12151500";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

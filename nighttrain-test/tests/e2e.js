@@ -12,8 +12,8 @@ const SIZES = [
   { n: "phone-land-844", w: 844, h: 390, layout: "phone landscape", want: 30, goal: "3000", shots: true, extras: true },
   { n: "phone-land-667x300", w: 667, h: 300, layout: "phone landscape (low)", want: 15, goal: "7.5", shots: true },
   { n: "tablet-768", w: 768, h: 1024, layout: "tablet portrait", want: 30, goal: "2500", shots: true, extras: true },
-  { n: "tablet-land-1024", w: 1024, h: 768, layout: "tablet landscape", want: 15, goal: "800", shots: true, extras: true },
-  { n: "desktop-1280", w: 1280, h: 800, layout: "tablet landscape (wide)", want: 30, goal: "100" }
+  { n: "tablet-land-1024", w: 1024, h: 768, layout: "tablet landscape", want: 60, goal: "800", shots: true, extras: true },
+  { n: "desktop-1280", w: 1280, h: 800, layout: "tablet landscape (wide)", want: 60, goal: "2000" }
 ];
 const money = s => Number(String(s).replace(/[^0-9.]/g, ""));
 
@@ -97,7 +97,7 @@ async function run(size, browser) {
   const sw0 = await swipe(p, "#body"); if (sw0.needed && !sw0.moved) issues.push(size.n + ": prologue does not scroll by finger");
   await p.click("#go");
 
-  let paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -128,7 +128,12 @@ async function run(size, browser) {
       }
       continue;
     }
-    if (v === "arrive") { await check("arrive"); await shot("05-arrive"); await p.click("#read"); continue; }
+    if (v === "arrive") {
+      const w = await p.evaluate(() => { const S = NTGame.state, sg = S.plan[S.st - 1].segs; const part1 = sg.length === 1 && sg[0][1] === 1; const t = document.querySelector("#scene svg text"); return { part1, plate: t ? t.textContent : "" }; });
+      if (w.part1 && !/^(TOWARDS |GARE DE L)/.test(w.plate)) issues.push(size.n + ": first half of a chapter without the on-the-way scene: " + w.plate);
+      if (!w.part1 && /^TOWARDS /.test(w.plate)) issues.push(size.n + ": on-the-way scene in a city: " + w.plate);
+      if (w.part1) wayScenes++;
+      await check("arrive"); await shot("05-arrive"); await p.click("#read"); continue; }
     if (v === "chapter") {
       await check("chapter"); await shot("06-chapter");
       if (swipes < 2) { const s = await swipe(p, "#body"); if (s.needed) { swipes++; if (!s.moved) issues.push(size.n + ": chapter does not scroll by finger"); } }
@@ -171,7 +176,8 @@ async function run(size, browser) {
   if (await view() !== "finale") issues.push(size.n + ": finale lost after reopening");
   if (size.extras) { await p.click("#menuBtn"); await p.click('[data-m="how"]'); await check("how to play"); await shot("13-how-to-play"); const h = await swipe(p, ".dBody"); if (h.needed && !h.moved) issues.push(size.n + ": how to play does not scroll by finger"); }
   await ctx.close();
-  return { size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  if (s.am.length === 60 && wayScenes !== 30) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way scenes, expected 30");
+  return { wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
@@ -180,7 +186,7 @@ async function run(size, browser) {
   for (const size of SIZES) {
     const r = await run(size, browser);
     results.push(r);
-    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }
