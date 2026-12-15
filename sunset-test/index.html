@@ -252,6 +252,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
  .card{zoom:1.2;max-height:calc((100vh - 70px) / 1.2);max-height:calc((100dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.2)}
 }
 .hud{transition:opacity .3s}.hud.away{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}#mapc{pointer-events:auto;cursor:pointer}
+#menuBtn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;background:rgba(22,14,44,.32);border:1px solid #ffffff40;text-shadow:0 1px 3px #000a}
 </style>
 </head>
 <body class="starting">
@@ -259,7 +260,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 <div class="brand"><span class="sgLogo"><b>SG</b>SURPRISEGAMES</span></div>
 <div class="hud" id="hud"><div class="r"><span id="dayLbl">WELCOME</span><span id="sparkLbl"></span></div><div class="g" id="goalLbl">Sunset Bay</div><div class="bar"><i id="barFill"></i></div><div class="s" id="savedLbl">Your savings light up the city</div><div class="n" id="noteLbl" hidden></div></div>
 <canvas id="mapc" width="184" height="184"></canvas>
-<button id="menuBtn">☰ Menu</button>
+<button id="menuBtn" aria-label="Menu">☰</button>
 <div class="pop" id="pop"><span class="tag" id="popTag"></span><b id="popTitle"></b><span id="popText"></span></div>
 <div class="flashMsg" id="flashMsg" hidden></div>
 <div class="camFlash" id="camFlash" hidden></div>
@@ -316,10 +317,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12151458"></script>
-<script src="sunset-engine.js?v=12151458"></script>
-<script src="feel.js?v=12151458"></script>
-<script src="flow.js?v=12151458"></script>
-<script type="module" src="game.js?v=12151458"></script>
+<script src="../core/app.js?v=12151726"></script>
+<script src="sunset-engine.js?v=12151726"></script>
+<script src="feel.js?v=12151726"></script>
+<script src="flow.js?v=12151726"></script>
+<script type="module" src="game.js?v=12151726"></script>
 </body>
 </html>
