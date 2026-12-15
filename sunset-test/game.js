@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12151100';
-import { makeRoute } from './route.js?v=12151100';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12151225';
+import { makeRoute } from './route.js?v=12151225';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -898,12 +898,14 @@ function setSavings(o) {
 // Runs again whenever a panel's content is replaced (bank, coin game, day screens…).
 function splitCard(card) {
   for (const w of [...card.children]) if (w.classList.contains('scr') || w.classList.contains('foot')) w.replaceWith(...w.childNodes);
-  const kids = [...card.children]; let i = kids.length;
+  const kids = [...card.children]; let e = kids.length;
+  while (e > 0 && kids[e - 1].matches('p.small')) e--;   // a small note after the buttons stays in the scrolling part
+  let i = e;
   while (i > 0 && kids[i - 1].matches('.big,.row2')) i--;
-  if (i === kids.length || i === 0) { card.classList.remove('split'); return; }
+  if (i === e || i === 0) { card.classList.remove('split'); return; }
   const scr = document.createElement('div'), foot = document.createElement('div'); scr.className = 'scr'; foot.className = 'foot';
-  const nodes = [...card.childNodes], cut = nodes.indexOf(kids[i]);
-  nodes.slice(0, cut).forEach(n => scr.appendChild(n)); nodes.slice(cut).forEach(n => foot.appendChild(n));
+  const nodes = [...card.childNodes], cut = nodes.indexOf(kids[i]), end = e < kids.length ? nodes.indexOf(kids[e]) : nodes.length;
+  nodes.slice(0, cut).forEach(n => scr.appendChild(n)); nodes.slice(end).forEach(n => scr.appendChild(n)); nodes.slice(cut, end).forEach(n => foot.appendChild(n));
   card.append(scr, foot); card.classList.add('split');
 }
 const cardObs = new MutationObserver(recs => { const done = new Set(); for (const r of recs) { const c = r.target; if (done.has(c)) continue; done.add(c); cardObs.takeRecords(); splitCard(c); cardObs.takeRecords(); } });
@@ -1006,9 +1008,11 @@ function checkCoins() {
 async function milestone(m) {
   const t = { 25: ['25% SAVED!', 'A quarter of the way there!'], 50: ['HALFWAY THERE!', 'Half your goal is saved. Brilliant!'], 75: ['75% SAVED!', 'Three quarters done. Nearly there!'] }[m];
   if (!t) return;
+  const own = !document.body.classList.contains('cine'); if (own) document.body.classList.add('cine');   // keep the bar and buttons out of the way
   $('lu').classList.remove('done'); $('luAmt').textContent = ''; $('luTitle').textContent = t[0]; $('luNote').textContent = t[1];
   for (let k = 0; k < 4; k++) { FW.show(camLook.x, camLook.y, camLook.z, 4, 40); LMK.list.forEach(x => FW.show(x.center.x, x.center.y, x.center.z, 1, 18)); window.SBFeel.done(); await wait(1100); }
   $('lu').classList.add('done');
+  if (own) document.body.classList.remove('cine');
 }
 // places you can stop at in free drive
 const ZONES = [

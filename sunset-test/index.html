@@ -232,7 +232,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
  .hud .n{grid-column:1/-1;grid-row:2;margin-top:4px}
 }
 /* sideways with little height: GET OUT moves up next to Menu so it never meets GAS */
-@media (orientation:landscape) and (max-height:270px){
+@media (orientation:landscape) and (max-height:270px){.hud .n{margin-top:2px;line-height:1.25;max-height:2.5em}
  #carBtn{top:calc(46px + env(safe-area-inset-top));right:auto;left:calc(110px + env(safe-area-inset-left));min-width:84px}
 }
 /* very short sideways screens (big browser bars): squeeze the start screen a little more */
@@ -315,10 +315,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12151100"></script>
-<script src="sunset-engine.js?v=12151100"></script>
-<script src="feel.js?v=12151100"></script>
-<script src="flow.js?v=12151100"></script>
-<script type="module" src="game.js?v=12151100"></script>
+<script src="../core/app.js?v=12151225"></script>
+<script src="sunset-engine.js?v=12151225"></script>
+<script src="feel.js?v=12151225"></script>
+<script src="flow.js?v=12151225"></script>
+<script type="module" src="game.js?v=12151225"></script>
 </body>
 </html>
