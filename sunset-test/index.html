@@ -207,6 +207,11 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
  #garSheet .card{padding:10px 14px}#garSheet .k{display:none}#garSheet h2{font-size:22px;margin:0}
  #garNote{margin-top:4px}#garClose{min-height:46px;margin-top:8px}
 }
+/* very short sideways screens (big browser bars): squeeze the start screen a little more */
+@media (orientation:landscape) and (max-height:215px){
+ .startIn{row-gap:4px}.startIn .brandS{margin-bottom:0}.logo b{font-size:30px}.logo i{font-size:16px}
+ .startBtns .big{min-height:46px;font-size:22px}.startBtns .linkBtn{margin-top:0}
+}
 /* Tablets (shorter side 700 px or more): on-screen parts 35% bigger, panels 20% bigger. Phones are unchanged.
    Driving buttons use transform, because steering reads their place on screen. */
 @media (min-width:700px) and (min-height:700px){
@@ -279,10 +284,10 @@ a.big{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12150720"></script>
-<script src="sunset-engine.js?v=12150720"></script>
-<script src="feel.js?v=12150720"></script>
-<script src="flow.js?v=12150720"></script>
-<script type="module" src="game.js?v=12150720"></script>
+<script src="../core/app.js?v=12150733"></script>
+<script src="sunset-engine.js?v=12150733"></script>
+<script src="feel.js?v=12150733"></script>
+<script src="flow.js?v=12150733"></script>
+<script type="module" src="game.js?v=12150733"></script>
 </body>
 </html>
