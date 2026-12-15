@@ -1,0 +1,434 @@
+[
+ {
+  "sens": "gentle",
+  "cafe": "Teddy Tea Room",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 1.26,
+   "zero": 44,
+   "le1": 57
+  },
+  "run": {
+   "avg": 4.86,
+   "zero": 1,
+   "le1": 2
+  }
+ },
+ {
+  "sens": "gentle",
+  "cafe": "Scoop Shop",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 1.32,
+   "zero": 47,
+   "le1": 51
+  },
+  "run": {
+   "avg": 5.41,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "gentle",
+  "cafe": "Pizza Pronto",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 1.16,
+   "zero": 40,
+   "le1": 58
+  },
+  "run": {
+   "avg": 4.26,
+   "zero": 2,
+   "le1": 3
+  }
+ },
+ {
+  "sens": "gentle",
+  "cafe": "Cake Tower",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 1.69,
+   "zero": 39,
+   "le1": 39
+  },
+  "run": {
+   "avg": 5.68,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "gentle",
+  "cafe": "Goldfish Express",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 1,
+   "zero": 39,
+   "le1": 73
+  },
+  "run": {
+   "avg": 14.2,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "gentle",
+  "cafe": "Farm Breakfast",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 1.25,
+   "zero": 39,
+   "le1": 61
+  },
+  "run": {
+   "avg": 5.36,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "normal",
+  "cafe": "Teddy Tea Room",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.11,
+   "zero": 95,
+   "le1": 95
+  },
+  "fast": {
+   "avg": 3.71,
+   "zero": 2,
+   "le1": 6
+  },
+  "run": {
+   "avg": 6.64,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "normal",
+  "cafe": "Scoop Shop",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.08,
+   "zero": 96,
+   "le1": 97
+  },
+  "fast": {
+   "avg": 4.4,
+   "zero": 2,
+   "le1": 3
+  },
+  "run": {
+   "avg": 6.93,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "normal",
+  "cafe": "Pizza Pronto",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.04,
+   "zero": 96,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 2.56,
+   "zero": 13,
+   "le1": 17
+  },
+  "run": {
+   "avg": 6.53,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "normal",
+  "cafe": "Cake Tower",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.19,
+   "zero": 92,
+   "le1": 92
+  },
+  "fast": {
+   "avg": 4.4,
+   "zero": 1,
+   "le1": 1
+  },
+  "run": {
+   "avg": 7.11,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "normal",
+  "cafe": "Goldfish Express",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.07,
+   "zero": 93,
+   "le1": 100
+  },
+  "fast": {
+   "avg": 3.88,
+   "zero": 0,
+   "le1": 4
+  },
+  "run": {
+   "avg": 15.47,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "normal",
+  "cafe": "Farm Breakfast",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.1,
+   "zero": 92,
+   "le1": 98
+  },
+  "fast": {
+   "avg": 2.83,
+   "zero": 7,
+   "le1": 21
+  },
+  "run": {
+   "avg": 6.2,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "tricky",
+  "cafe": "Teddy Tea Room",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.78,
+   "zero": 60,
+   "le1": 73
+  },
+  "fast": {
+   "avg": 5.05,
+   "zero": 1,
+   "le1": 1
+  },
+  "run": {
+   "avg": 9.18,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "tricky",
+  "cafe": "Scoop Shop",
+  "careful": {
+   "avg": 0.26,
+   "zero": 74,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 1.03,
+   "zero": 49,
+   "le1": 71
+  },
+  "fast": {
+   "avg": 6.52,
+   "zero": 0,
+   "le1": 0
+  },
+  "run": {
+   "avg": 9.54,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "tricky",
+  "cafe": "Pizza Pronto",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.28,
+   "zero": 75,
+   "le1": 97
+  },
+  "fast": {
+   "avg": 3.89,
+   "zero": 5,
+   "le1": 5
+  },
+  "run": {
+   "avg": 8.72,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "tricky",
+  "cafe": "Cake Tower",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 1.28,
+   "zero": 51,
+   "le1": 51
+  },
+  "fast": {
+   "avg": 6.44,
+   "zero": 0,
+   "le1": 0
+  },
+  "run": {
+   "avg": 10.43,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "tricky",
+  "cafe": "Goldfish Express",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.58,
+   "zero": 59,
+   "le1": 86
+  },
+  "fast": {
+   "avg": 13.25,
+   "zero": 0,
+   "le1": 0
+  },
+  "run": {
+   "avg": 17.23,
+   "zero": 0,
+   "le1": 0
+  }
+ },
+ {
+  "sens": "tricky",
+  "cafe": "Farm Breakfast",
+  "careful": {
+   "avg": 0,
+   "zero": 100,
+   "le1": 100
+  },
+  "normal": {
+   "avg": 0.65,
+   "zero": 56,
+   "le1": 82
+  },
+  "fast": {
+   "avg": 4.02,
+   "zero": 4,
+   "le1": 5
+  },
+  "run": {
+   "avg": 7.93,
+   "zero": 0,
+   "le1": 0
+  }
+ }
+]

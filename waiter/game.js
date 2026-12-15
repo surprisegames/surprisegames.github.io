@@ -156,6 +156,7 @@
   function set(v, o) {
     o = o || {};
     stopCarry();
+    if (v !== "end") $("confetti").innerHTML = "";
     view = v; app.dataset.view = v;
     if (o.noscene) app.dataset.noscene = ""; else delete app.dataset.noscene;
     hd.innerHTML = o.hd || ""; scene.innerHTML = o.scene || ""; body.innerHTML = o.body || ""; act.innerHTML = o.act || "";
@@ -570,6 +571,7 @@
     $("sReset").onclick = () => confirmDlg("Reset all progress?", "All stars, stamps and the diploma count go back to zero. This can't be undone.", "Yes, reset everything", () => { const keep = S.set; S = fresh(); S.set = keep; S.seen = 1; save(); toast("Progress reset."); go("home"); });
   }
   function video() {
+    if (FILE) return dlg(`<h2 id="dlgTitle">How to play video</h2><p>Open file 5 from your download: <b>5-Watch-How-To-Play.mp4</b>. Or watch it in the game on your phone.</p>`, [{ t: "OK" }]);
     dlg(`<h2 id="dlgTitle" class="vh">How to play</h2><video id="vid" controls playsinline preload="metadata" poster="how-to-play.jpg" src="how-to-play.mp4"></video>
       <p class="small" id="vidOff" hidden>The video needs the internet the first time you watch it.</p>`, [{ t: "Close", fn: () => { try { $("vid").pause(); } catch (e) {} } }]);
     const vEl = $("vid"); vEl.onerror = () => { $("vidOff").hidden = false; };
@@ -586,7 +588,7 @@
   if (A) {
     A.registerSW("../sw.js");
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12151200";
+      const v = "?v=12150935";
       ["./", "waiter.css" + v, "art.js" + v, "ww-engine.js" + v, "game.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg", "icon-192.png", "how-to-play.jpg", "how-to-play.mp4",
         ...["chewy-latin-400-normal", "nunito-latin-600-normal", "nunito-latin-700-normal", "nunito-latin-800-normal", "nunito-latin-900-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Wobbly Waiter · Printables · SurpriseGames</title>
+<style>
+@font-face{font-family:'Chewy';font-weight:400;src:url(fonts/chewy-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--w:794px;--h:1123px}
+:root.letter{--w:816px;--h:1056px}
+@page{margin:0;size:A4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,sans-serif;font-weight:700;color:#222;background:#999}
+@media print{body{background:#fff}}
+.page{width:var(--w);height:var(--h);background:#fff;position:relative;margin:0 auto;overflow:hidden;page-break-after:always;break-after:page;padding:44px}
+.page:last-child{page-break-after:auto;break-after:auto}
+@media screen{.page{margin-bottom:24px}}
+.ft{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:12px;color:#555}
+.ft b{display:inline-block;background:#222;color:#fff;border-radius:50%;width:18px;height:18px;line-height:18px;font-size:9px;vertical-align:1px;margin-right:4px}
+.line *{stroke:#222;stroke-width:2.5;fill:#fff}
+.line [fill="#2d2a32"],.line [fill="#3a2418"],.line [fill="#222"],.line [fill="#2f2f36"],.line [fill="#5a3420"]{fill:#222}
+.line [opacity]{display:none}.line text{fill:#222;stroke:none}
+.stripe{border:12px solid transparent;border-image:repeating-linear-gradient(45deg,#bbb 0 10px,#fff 10px 20px) 12;border-radius:26px}
+.halves{display:flex;flex-direction:column;height:calc(100% - 14px);gap:36px}
+.half{flex:1;position:relative}
+.cutline{position:absolute;left:30px;right:30px;top:calc(50% - 7px);border-top:2px dashed #999}
+.cutline:before{content:"✂ cut";position:absolute;left:0;top:-10px;background:#fff;font-size:12px;color:#777;padding-right:6px}
+.tc{height:100%;display:flex;align-items:center;gap:22px;padding:16px 26px}
+.tc .num{font-family:Chewy;font-size:150px;line-height:.8;width:150px;text-align:center}
+.tc .num small{display:block;font-family:Nunito;font-weight:800;font-size:20px;letter-spacing:1px;margin-top:10px}
+.tc .mid{flex:1;text-align:center}.tc .mid svg{width:230px;height:230px}
+.tc .nm{font-family:Chewy;font-size:50px}
+.tc .sg{width:150px;text-align:center}.tc .sg svg{width:130px;height:130px}.tc .sg div{font-size:16px;font-weight:800}
+.half .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:14px;color:#444}
+.sign{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.sign svg{width:170px;height:170px}
+.sign h2{font-family:Chewy;font-weight:400;font-size:46px}
+.sign .open{font-family:Chewy;font-size:84px;letter-spacing:4px;border:6px solid #222;border-radius:20px;padding:0 30px;line-height:1.2}
+.cards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:16px;height:calc(100% - 76px)}
+.cc{border:3px dashed #999;border-radius:20px;display:flex;align-items:center;gap:14px;padding:14px 18px}
+.cc .ic{flex:0 0 76px;height:76px;border:4px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Chewy;font-size:36px}
+.cc b{font-family:Chewy;font-weight:400;font-size:28px;display:block;line-height:1.05}
+.cc span{font-size:16px;color:#333}
+h1.pt{font-family:Chewy;font-weight:400;font-size:44px;text-align:center;margin-bottom:14px}
+.slips{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:16px;height:calc(100% - 82px)}
+.slip{border:3px dashed #999;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:700}
+.slip .box{flex:1;border:3px solid #222;border-radius:12px;position:relative}
+.slip .box:after{content:"draw the order";position:absolute;bottom:6px;right:10px;font-size:12px;color:#888;font-weight:600}
+.badge{border:3px dashed #999;border-radius:22px;height:290px;display:flex;align-items:center;gap:20px;padding:20px 28px;margin-bottom:20px}
+.badge svg{width:180px;height:180px}
+.badge h2{font-family:Chewy;font-weight:400;font-size:46px}
+.badge .bl{border-bottom:3px solid #222;width:320px;height:46px}
+.stamp{border:3px solid #222;border-radius:22px;padding:16px 20px}
+.stamp h2{font-family:Chewy;font-weight:400;font-size:34px;margin-bottom:8px}
+.srow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.srow svg{width:54px;height:54px}.srow .vn{width:190px;font-family:Chewy;font-size:22px}
+.srow i{width:52px;height:52px;border:3px dashed #888;border-radius:50%;display:inline-block}
+:root.letter .srow{margin:3px 0}:root.letter .srow svg{width:48px;height:48px}:root.letter .srow i{width:48px;height:48px}:root.letter .badge{height:260px}
+.setup h1{font-family:Chewy;font-weight:400;font-size:54px;text-align:center}
+.setup .st{display:flex;gap:18px;align-items:center;margin:16px 0;font-size:20px;line-height:1.35}
+:root.letter .setup .st{margin:11px 0}
+.setup .n{flex:0 0 60px;height:60px;border-radius:50%;border:4px solid #222;font-family:Chewy;font-size:34px;display:flex;align-items:center;justify-content:center}
+.dip .stripe{height:calc(100% - 14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.dip h1{font-family:Chewy;font-weight:400;font-size:76px}.dip p{font-size:22px}
+.stars{display:flex;gap:6px;justify-content:center}.stars svg{width:46px;height:46px}
+.blank{border-bottom:3px solid #222;width:440px;height:48px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<div id="pages"></div>
+<script src="art.js"></script>
+<script>
+if (/letter/i.test(location.search)) { document.documentElement.classList.add("letter"); document.styleSheets[0].insertRule("@page{margin:0;size:letter}", document.styleSheets[0].cssRules.length); }
+const { DEFS, CUSTOMERS, SYMS, face, VENUES, mkItem, drawItem, TRAY, CHALLENGES } = window.WWArt;
+document.getElementById("defs").innerHTML = DEFS;
+const P = [];
+const ft = () => `<div class="ft"><b>SG</b>SurpriseGames · Wobbly Waiter · surprisegames.github.io/waiter</div>`;
+const L = (vb, inner, cls = "line") => `<svg class="${cls}" viewBox="${vb}">${inner}</svg>`;
+// 1 set up
+P.push(`<div class="page setup"><h1>Set up your café</h1>
+${["Pick a café on the phone: tea room, ice cream, pizza, cake, pet shop or farm.", "Cut out the table cards. Put each one next to a plush toy, anywhere in your home.", "Hang the café sign on a door and say today's prize out loud.", "Hold the phone flat with two hands. Walk, don't run!", "At the table, find the secret sign on the card and tap it on the phone.", "Colour in your cards, collect stamps and earn your Master Waiter diploma."].map((t, i) => `<div class="st"><div class="n">${i + 1}</div><div>${t}</div></div>`).join("")}
+<div style="display:flex;justify-content:center;gap:10px;margin-top:18px">${CUSTOMERS.slice(0, 6).map(c => L("-66 -80 132 140", face(c, "happy"))).join("").replace(/<svg /g, '<svg style="width:96px;height:96px" ')}</div>
+${ft()}</div>`);
+// 2-7 table cards
+for (let p = 0; p < 6; p++) {
+  P.push(`<div class="page"><div class="halves">${[0, 1].map(i => { const c = CUSTOMERS[p * 2 + i]; return `<div class="half stripe"><div class="tc"><div class="num">${c.table}<small>TABLE</small></div><div class="mid">${L("-66 -82 132 140", face(c, "happy"))}<div class="nm">${c.name}</div></div><div class="sg">${L("-50 -50 100 100", SYMS[c.sym])}<div>secret sign</div></div></div><div class="hint">Colour me in! Put me next to ${c.name}'s plush toy.</div></div>`; }).join("")}</div><div class="cutline"></div>${ft()}</div>`);
+}
+// 8 your own guests: tables 13 and 14 (Real guests mode on the phone)
+P.push(`<div class="page"><div class="halves">${[13, 14].map(n => `<div class="half stripe"><div class="tc"><div class="num">${n}<small>TABLE</small></div><div class="mid"><div style="width:230px;height:230px;border:4px dashed #999;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#777;font-size:18px">draw your guest</div><div class="nm" style="font-size:24px;color:#555">name: ____________</div></div><div class="sg"><div style="width:130px;height:130px;border:4px dashed #999;border-radius:20px;margin:0 auto"></div><div>secret sign</div></div></div><div class="hint">Your own guest! On the phone, choose Real guests and table ${n}.</div></div>`).join("")}</div><div class="cutline"></div>${ft()}</div>`);
+// 9-11 café signs
+for (let p = 0; p < 3; p++) {
+  P.push(`<div class="page"><div class="halves">${[0, 1].map(i => { const v = VENUES[p * 2 + i]; const it = mkItem(v.items[0], 0, 0); return `<div class="half stripe"><div class="sign">${L("-70 -70 140 140", `<circle r="66"/>` + drawItem(it, true))}<h2>${v.name}</h2><div class="open">OPEN</div><div style="font-size:16px;color:#444">Hang it on the door when your café opens</div></div></div>`; }).join("")}</div><div class="cutline"></div>${ft()}</div>`);
+}
+// 12-13 challenge cards
+for (let p = 0; p < 2; p++) P.push(`<div class="page"><h1 class="pt">Challenge cards</h1><div class="cards">${CHALLENGES.slice(p * 8, p * 8 + 8).map((c, i) => `<div class="cc"><div class="ic">${p * 8 + i + 1}</div><div><b>${c[0]}</b><span>${c[1]}</span></div></div>`).join("")}</div>${ft()}</div>`);
+// 14 order pad
+P.push(`<div class="page"><h1 class="pt">Order pad: real guests</h1><div class="slips">${Array.from({ length: 6 }, () => `<div class="slip"><div>Table: ______ &nbsp; Guest: ______________</div><div class="box"></div><div>Waiter: ______________</div></div>`).join("")}</div>${ft()}</div>`);
+// 15 badge + stamp card
+P.push(`<div class="page"><div class="badge">${L("-66 -80 132 140", face(CUSTOMERS[0], "happy"))}<div><h2>Waiter</h2><div style="font-size:18px">Name:</div><div class="bl"></div><div style="font-size:18px;margin-top:10px">Café:</div><div class="bl"></div></div></div>
+<div class="stamp"><h2>Stamp card: one stamp for every shift</h2>${VENUES.map(v => `<div class="srow">${L("-70 -70 140 140", `<circle r="66"/>` + drawItem(mkItem(v.items[0], 0, 0), true))}<div class="vn">${v.name}</div>${"<i></i>".repeat(5)}</div>`).join("")}</div>${ft()}</div>`);
+// 16 draw your menu
+P.push(`<div class="page"><h1 class="pt">Draw your café's menu</h1><div style="border:4px solid #222;border-radius:24px;height:calc(100% - 86px);padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:18px">${Array.from({ length: 8 }, (_, i) => `<div style="border:3px dashed #999;border-radius:16px;display:flex;align-items:flex-end;padding:8px 12px;font-size:16px;color:#555">dish ${i + 1}: ____________</div>`).join("")}</div>${ft()}</div>`);
+// 17 diploma
+P.push(`<div class="page dip"><div class="stripe">${L("0 0 200 140", '<ellipse cx="100" cy="90" rx="90" ry="40"/><ellipse cx="70" cy="80" rx="22" ry="12"/><ellipse cx="70" cy="78" rx="15" ry="8"/><ellipse cx="128" cy="86" rx="22" ry="12"/><path d="M114 88 l26 -10 l4 10z"/>').replace('<svg ', '<svg style="width:240px" ')}
+<h1>Master Waiter</h1><p>This diploma is proudly given to</p><div class="blank"></div>
+<p>for carrying the tray steady through 10 shifts.<br>Colour one star for every shift you finish:</p>
+<div class="stars">${Array.from({ length: 10 }, () => '<svg viewBox="-50 -50 100 100" class="line"><use href="#star"/></svg>').join("")}</div>
+<p>Date: ____________ &nbsp;&nbsp; Café manager: ____________</p></div>${ft()}</div>`);
+document.getElementById("pages").innerHTML = P.join("");
+</script></body></html>
