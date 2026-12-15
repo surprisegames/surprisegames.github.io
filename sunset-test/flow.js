@@ -435,6 +435,18 @@
       game = g; sheet = $('doneSheet'); body = $('doneBody'); G = load();
       if (G && G.setup && !G.st) G = null;
       $('goBtn').onclick = go; $('restoreBtn').onclick = restore;
+      // TEST ONLY (removed before sale): ?try=<mission> plays one mission straight away, without touching the saved game.
+      const tryM = new URLSearchParams(location.search).get('try');
+      if (tryM && MIS[tryM]) {
+        $('goBtn').textContent = 'Test: ' + MIS[tryM].title;
+        $('goBtn').onclick = () => {
+          $('startSheet').hidden = true; game.begin();
+          game.startMission(Object.assign({ type: tryM }, MIS[tryM]), () => {
+            open(`<p class="k">TEST RIDE</p><h1>Mission done!</h1><p>Your saved game was not changed.</p>${btn('tAgain', 'Play it again')}`);
+            $('tAgain').onclick = () => location.reload();
+          });
+        };
+      }
       $('pendBtn').onclick = tickPending;
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
