@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12151225';
-import { makeRoute } from './route.js?v=12151225';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12151458';
+import { makeRoute } from './route.js?v=12151458';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -794,6 +794,7 @@ function setPop(text, title, tag) {
   const n = $('noteLbl'), was = n.textContent; n.textContent = text; n.hidden = !text;
   n.style.borderLeftColor = $('pop').style.background || '';
   try { placeUnderHud(); } catch (e) { }
+  const k2 = text.replace(/[▮▯]+/g, ''); if (k2 !== n.dataset.k2) { n.dataset.k2 = k2; if (text) try { hudShow(Math.min(9000, Math.max(4500, text.length * 65))); } catch (e) { } }   // new news: show the bar for a few seconds
   if (k !== n.dataset.k) { n.dataset.k = k; if (was) { n.classList.remove('new'); void n.offsetWidth; n.classList.add('new'); } }
 }
 // ---------- free drive: lost stars to find around the bay ----------
@@ -1363,10 +1364,12 @@ function hud() {
   $('sparkLbl').textContent = MS ? `✦ ${RT.got}   ★ ${RT.gotG}/${RT.goldTotal}` : '';
 }
 // The top bar folds into a thin progress strip after 12 s. It opens again when the savings change, or on a tap.
+// the top bar only shows for a few seconds when something new happens, then fades away (tap the map to see it again)
 let hudKey = '', hudT = 0;
-function hudOpen() { $('hud').classList.remove('thin'); try { placeUnderHud(); } catch (e) { } clearTimeout(hudT); hudT = setTimeout(() => { $('hud').classList.add('thin'); placeUnderHud(); }, 12000); }
+function hudShow(ms) { const h = $('hud'); h.classList.remove('away'); clearTimeout(hudT); hudT = setTimeout(() => { h.classList.add('away', 'thin'); }, ms); }
+function hudOpen() { $('hud').classList.remove('thin'); try { placeUnderHud(); } catch (e) { } hudShow(7000); }
 function hudWatch() { const k = [HUD.name, HUD.saved, HUD.goal, HUD.day, HUD.wait].join('|'); if (k !== hudKey) { hudKey = k; hudOpen(); } }
-$('hud').addEventListener('click', hudOpen);
+$('hud').addEventListener('click', hudOpen); $('mapc').addEventListener('click', hudOpen);
 // Menu, map and GET OUT sit just under the top bar, which grows and shrinks (mission note, folding).
 // Sideways phones use their own fixed row layout from the CSS instead.
 const sideways = matchMedia('(orientation:landscape) and (max-height:560px)');
