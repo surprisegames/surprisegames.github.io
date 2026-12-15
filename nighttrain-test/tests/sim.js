@@ -9,7 +9,7 @@ const stats = { stations: {}, minAmt: Infinity, maxAmtFrac: 0, guessAligned: 0, 
 function fail(msg, ctx) { bad++; if (errs.length < 20) errs.push(msg + " " + JSON.stringify(ctx)); }
 
 function checkPlan(S, ctx) {
-  if (S.am.length !== S.plan.length) return fail("plan/amount length differ", ctx);
+  if (!(S.plan.length === S.am.length || S.plan.length === S.am.length + 1)) return fail("plan/amount length differ", Object.assign({ p: S.plan.length, a: S.am.length, rd: S.rd, st: S.st }, ctx));
   for (let i = 0; i < S.am.length; i++) {
     if (!Number.isInteger(S.am[i]) || S.am[i] < 1) return fail("dead or odd station", Object.assign({ i, a: S.am[i] }, ctx));
     if (!S.plan[i].segs.length) return fail("station without story", Object.assign({ i }, ctx));
@@ -25,7 +25,16 @@ function play(goal, want, rng, o) {
   checkPlan(S, ctx);
   stats.stations[want + "/" + S.am.length] = 1;
   let days = 0, changed = 0, arrivedNow = false;
-  S.view = "ticket";
+  function readOne() {
+    const i = S.rd || 0, stn = S.plan[i];
+    if (!stn) { fail("nothing to read", Object.assign({ i, st: S.st }, ctx)); S.done = true; return; }
+    E.choose(S, rng() < 0.5 ? "a" : "b", STORY);
+    if (stn.choice && !S.picks[i]) fail("choice not recorded", ctx);
+    E.nextDay(S);
+  }
+  // day one: the story starts at once in Paris, before any fare. o.v1: an old save (pay first, read after), brought up to date
+  if (o.v1) { S.view = "ticket"; delete S.rd; S.st = 0; E.migrate(S); S.view = "ticket"; }
+  else { S.view = "chapter"; readOne(); }
   let guard = 0;
   while (!S.done) {
     if (++guard > 5000) { fail("never ends", ctx); break; }
@@ -49,6 +58,9 @@ function play(goal, want, rng, o) {
         if (S.done) break;
       }
     }
+    if (S.view === "arrive" || S.view === "chapter") { readOne(); continue; }
+    if (S.view === "finale") break;
+    if (S.view !== "ticket") { fail("unexpected view " + S.view, ctx); break; }
     const before = S.am[S.st];
     const half = E.canHalf(S) && rng() < o.half;
     if (half) stats.halfFares++;
@@ -58,17 +70,15 @@ function play(goal, want, rng, o) {
     if (!Number.isInteger(paid) || paid < 1) fail("bad payment", ctx);
     if (!half && paid !== before) fail("paid wrong amount", ctx);
     stats.minAmt = Math.min(stats.minAmt, paid);
-    // sometimes undo, then pay again
     if (rng() < o.undo) {
       E.undo(S); stats.undos++;
       if (S.view !== "ticket") fail("undo view", ctx);
       E.pay(S, false);
     }
-    const stn = S.plan[S.st - 1];
-    E.choose(S, rng() < 0.5 ? "a" : "b", STORY);
-    if (stn.choice && !S.picks[S.st - 1]) fail("choice not recorded", ctx);
-    E.nextDay(S);
+    if (S.view === "arrive") readOne();
   }
+  if (S.view !== "finale" || !S.done) fail("did not reach the finale", Object.assign({ v: S.view }, ctx));
+  if (!arrivedNow && (S.rd !== S.plan.length || S.st !== S.am.length)) fail("finale before every station was read and paid", Object.assign({ rd: S.rd, st: S.st, n: S.am.length }, ctx));
   const saved = E.savedU(S);
   if (saved !== S.goalU) fail("sum differs from goal", Object.assign({ saved, g: S.goalU }, ctx));
   // story: every chapter exactly once and in order (unless the player chose to arrive early)
@@ -94,6 +104,11 @@ const rng = E.mulberry(42);
 const goals = [0.5, 1, 3, 7.5, 15, 22.5, 29.5, 30, 45, 100, 250.5, 1000, 3000, 12345.5, 1000000];
 for (const g of goals) for (const want of [15, 30, 60]) for (let t = 0; t < 1500; t++)
   play(g, want, rng, { skip: 0.2, half: 0.15, undo: 0.05, change: false });
+for (let t = 0; t < 6000; t++) {
+  const want = [15, 30, 60][t % 3];
+  const g = (Math.floor(rng() * 2 * 8000) + 1) / 2;
+  play(g, want, rng, { skip: 0.2, half: 0.2, undo: 0.08, change: true, v1: true });
+}
 for (let t = 0; t < 30000; t++) {
   const want = [15, 30, 60][t % 3];
   const g = (Math.floor(rng() * 2 * 8000) + 1) / 2;

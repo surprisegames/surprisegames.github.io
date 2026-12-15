@@ -95,10 +95,15 @@
   function sum(a) { return a.reduce((x, y) => x + y, 0); }
   function savedU(S) { return sum(S.am.slice(0, S.st)); }
 
-  /* Chapters still to read after the paid stations: [{ch,p}] */
+  /* Each day: read the station's chapter first, then set aside its fare to ride on.
+     S.rd = stations read, S.st = fares paid. Normally rd is st (about to read) or st+1 (read, fare still to pay).
+     Saves from the first version paid first and read after (rd = st-1 while reading); both orders work. */
+  function fixedStations(S) { return Math.max(S.rd || 0, S.st); }
+
+  /* Chapters not yet given to a station: [{ch,p}] */
   function remainingItems(S) {
     let lastCh = 0, mid = 0;
-    for (let i = 0; i < S.st; i++) S.plan[i].segs.forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
+    for (let i = 0; i < fixedStations(S); i++) S.plan[i].segs.forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
     const items = [];
     if (mid) items.push({ ch: mid, p: 2 });
     for (let c = lastCh + 1; c <= CHAPTERS; c++) items.push({ ch: c, p: 0 });
@@ -108,11 +113,20 @@
 
   /* Re-plan the stations still ahead so they add up to restU halves. */
   function replanAhead(S, restU, rng) {
+    const fx = fixedStations(S), owed = fx - S.st;      // owed: stations already fixed whose fare is still to pay (0 or 1)
+    if (restU <= 0) {                                    // arrive now
+      S.am = S.am.slice(0, S.st); S.plan = S.plan.slice(0, fx);   // a station already read stays in the story
+      return;
+    }
     const items = remainingItems(S);
-    const L = Math.min(S.want - S.st, restU, capacity(items));
-    S.am = S.am.slice(0, S.st).concat(L > 0 ? split(restU, L, rng) : []);
-    S.plan = S.plan.slice(0, S.st).concat(L > 0 ? planStory(items, L) : []);
+    const P = Math.max(0, Math.min(S.want - fx, restU - owed, capacity(items)));
+    const F = owed + P;
+    S.am = S.am.slice(0, S.st).concat(F > 0 ? split(restU, F, rng) : []);
+    S.plan = S.plan.slice(0, fx).concat(P > 0 ? planStory(items, P) : []);
+    // only the fare of a page already read is left, but chapters remain: they are read together after that fare
+    if (P === 0 && items.length) S.plan.push(planStory(items, 1)[0]);
   }
+  function canRaise(S) { return (fixedStations(S) - S.st) + Math.min(S.want - fixedStations(S), capacity(remainingItems(S))) >= 1; }
 
   function newJourney(opts) {
     const goalU = Math.round(Number(opts.goal) * 2);
@@ -120,7 +134,7 @@
     if (!(goalU >= 1)) throw new Error("Goal must be at least 0.5");
     if (!LENGTHS[want]) throw new Error("Journey length must be 15, 30 or 60");
     const S = {
-      game: "nighttrain", v: 1, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
+      game: "nighttrain", v: 2, rd: 0, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
       am: [], plan: [], st: 0, view: "prologue", picks: [], last: 0, prev: null,
       started: opts.today || "", lastPay: "", done: false
     };
@@ -143,13 +157,15 @@
       S.am[S.st + 1] += a - p; S.am[S.st] = p; a = p;
     }
     S.prev = snap;
-    S.st++; S.last = a; S.view = "arrive"; S.lastPay = today || S.lastPay;
+    S.st++; S.last = a; S.lastPay = today || S.lastPay;
+    if ((S.rd || 0) < S.plan.length) S.view = "arrive";
+    else { S.done = true; S.view = "finale"; }
     return a;
   }
 
   /* Choice at the station just paid: 'a' or 'b'. story = chapters array (n, a:[text,suspect], b:[...]) */
   function choose(S, opt, story) {
-    const i = S.st - 1;
+    const i = S.rd || 0;
     const stn = S.plan[i];
     if (!stn) throw new Error("choose: no station");
     if (stn.choice) {
@@ -157,13 +173,24 @@
       const pick = ch[opt];
       S.picks[i] = { ch: stn.choice, o: opt, s: pick[1] };
     }
+    S.rd = i + 1;
     S.view = "journal";
   }
 
   /* After the journal: on to the next ticket, or the end of the line. */
   function nextDay(S) {
-    if (S.st >= S.am.length) { S.done = true; S.view = "finale"; }
-    else S.view = "ticket";
+    if (S.st < S.am.length) S.view = "ticket";
+    else if ((S.rd || 0) < S.plan.length) S.view = "arrive";
+    else { S.done = true; S.view = "finale"; }
+  }
+  /* Bring a save from the first version (pay first, read after) into this one. */
+  function migrate(S) {
+    if (S.rd == null) {
+      if (S.st === 0) { S.rd = 0; if (S.view === "ticket") S.view = "prologue"; }
+      else S.rd = (S.view === "arrive" || S.view === "chapter") ? S.st - 1 : S.st;
+      S.v = 2;
+    }
+    return S;
   }
 
   /* Change the goal (and its name). Never lower than what is already set aside.
@@ -172,15 +199,16 @@
     newGoalU = Math.round(newGoalU);
     const saved = savedU(S);
     if (!(newGoalU >= Math.max(1, saved))) return false;
-    if (newGoalU > saved && Math.min(S.want - S.st, capacity(remainingItems(S))) < 1) return false;
+    if (newGoalU > saved && !canRaise(S)) return false;
     if (name != null && String(name).trim()) S.name = String(name).trim().slice(0, 40);
     S.goalU = newGoalU;
     replanAhead(S, newGoalU - saved, rng);
     S.prev = null;                         // undo covers the last payment only, not a goal change
-    if (S.st >= S.am.length && S.view === "ticket") { S.done = true; S.view = "finale"; }
+    if (S.st >= S.am.length && S.view === "ticket") E_end(S);
     return true;
   }
 
+  function E_end(S) { if ((S.rd || 0) < S.plan.length) S.view = "arrive"; else { S.done = true; S.view = "finale"; } }
   function canUndo(S) { return !!S.prev; }
   function undo(S) {
     if (!S.prev) return S;
@@ -215,13 +243,12 @@
   /* Story progress: chapters finished so far (whole or second half read). */
   function chaptersRead(S) {
     const r = [];
-    const upto = S.view === "arrive" || S.view === "chapter" ? S.st - 1 : S.st;
-    for (let i = 0; i < upto; i++) S.plan[i].segs.forEach(sg => { if (sg[1] !== 1) r.push(sg[0]); });
+    for (let i = 0; i < (S.rd || 0); i++) S.plan[i].segs.forEach(sg => { if (sg[1] !== 1) r.push(sg[0]); });
     return r;
   }
 
   const api = { CHAPTERS, GUESS, LENGTHS, mulberry, split, planStory, newJourney, savedU, stationCount,
-    canHalf, halfOf, pay, choose, nextDay, changeGoal, canUndo, undo, points, ending, guesses,
+    canHalf, halfOf, pay, choose, nextDay, migrate, changeGoal, canUndo, undo, points, ending, guesses,
     chaptersRead, remainingItems };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NTEngine = api;
