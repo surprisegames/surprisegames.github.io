@@ -160,7 +160,7 @@ async function run(size, browser) {
   watch(p);
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload();
   const shot = async name => { if (SHOTS && size.shots && !seen.has(name)) { seen.add(name); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/${size.n}--${name}.png` }); } };
-  const view = () => p.evaluate(() => document.getElementById("app").dataset.view);
+  const view = () => p.evaluate(() => { const S = NTGame.state; return S && S.view === "reply" ? "reply" : document.getElementById("app").dataset.view; });
   const check = async where => { await p.waitForTimeout(60); await checkScreen(p, size.n + " " + where, issues); };
 
   await check("start");
