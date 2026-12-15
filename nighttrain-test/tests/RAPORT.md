@@ -6,3 +6,13 @@
 - Teksty: brak „scary”, starej nazwy i nazwiska.
 - Grand Tour (60 stacji): pierwsza część każdego rozdziału dzieje się „w drodze”: 30 osobnych scen krajobrazu przed każdym miastem (np. wiatraki przed Amsterdamem, opactwo nad Dunajem przed Wiedniem, most przez lagunę przed Wenecją), druga część w samym mieście. Test sprawdza 30 scen w drodze w każdej podróży Grand Tour (telefon pion, tablet poziom, 1280).
 - Zrzuty: `screens-sheet.png` (4 układy, każdy ekran, miasta), `cities-30.png` (wszystkie 30 sylwetek miast), `ways-30.png` (30 scen w drodze).
+
+## Wersja 2 (po uwagach Matta)
+
+- Start i prolog bez przewijania w każdym rozmiarze (test sprawdza „ekran wymaga przewijania”).
+- Prolog: 3 krótkie strony z kropkami (koperta z liścikiem, pasażerowie z twarzami, Margit i misja), Dalej/Wstecz albo przesunięcie palcem.
+- W oknie pociągu na starcie widać Paryż; w prologu dworzec Gare de l'Est.
+- Liściki pisane ręcznie (fioletowy atrament, pismo odręczne) w 10 rozdziałach.
+- Listy dzielone na strony w całych zdaniach, bez przewijania: „Turn the page ›”, „‹ Back a page”, licznik stron, przesunięcie palcem.
+- Koniec: najpierw list z prawdą, potem złoty bilet.
+- Testy: symulacja 97 500 podróży, 0 błędów; Playwright w 11 rozmiarach (320, 390×664, 375×667, 360, 390, 430, 844×390, 667×300, 768, 1024×768, 1280), 0 błędów; offline OK.

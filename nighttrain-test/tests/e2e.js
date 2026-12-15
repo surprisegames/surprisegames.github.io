@@ -6,6 +6,8 @@ const URL = process.env.NT_URL || "http://localhost:8765/nighttrain-test/";
 const SHOTS = process.argv[2] || "";
 const SIZES = [
   { n: "phone-320", w: 320, h: 568, layout: "phone portrait", want: 15, goal: "450" },
+  { n: "phone-390x664-safari", w: 390, h: 664, layout: "phone portrait (Safari bars)", want: 15, goal: "900" },
+  { n: "phone-375x667-se", w: 375, h: 667, layout: "phone portrait (small)", want: 60, goal: "600" },
   { n: "phone-360", w: 360, h: 740, layout: "phone portrait", want: 30, goal: "1200" },
   { n: "phone-390", w: 390, h: 844, layout: "phone portrait", want: 30, goal: "3000", shots: true, extras: true },
   { n: "phone-430", w: 430, h: 932, layout: "phone portrait", want: 60, goal: "5000" },
@@ -18,6 +20,7 @@ const SIZES = [
 const money = s => Number(String(s).replace(/[^0-9.]/g, ""));
 
 async function checkScreen(p, where, issues) {
+  await p.evaluate(() => document.fonts.ready);
   const r = await p.evaluate(() => {
     const out = [];
     const W = innerWidth, H = innerHeight;
@@ -55,6 +58,11 @@ async function checkScreen(p, where, issues) {
       if (ov) out.push("scene overlaps panel");
       if (pn.bottom > H + 1) out.push("panel below screen");
     }
+    const bd = document.getElementById("body");
+    const lowLand = W > H && H < 360;
+    if (!dlg && bd && bd.offsetHeight && !lowLand && bd.scrollHeight > bd.clientHeight + 2) out.push("screen needs scrolling (" + bd.scrollHeight + " > " + bd.clientHeight + ")");
+    const lt = document.querySelector(".letter");
+    if (!dlg && lt && lt.scrollHeight > lt.clientHeight + 2) out.push("letter text cut off (" + lt.scrollHeight + " > " + lt.clientHeight + ")");
     if (/sc[a]ry/i.test(document.body.innerText)) out.push("the word scary");
     if (/SavingsSurpriseShop/i.test(document.body.innerText)) out.push("old shop name");
     return out;
@@ -77,6 +85,17 @@ async function swipe(p, sel) {
   return { needed: true, moved: after > box.before };
 }
 
+/* finger swipe to the left on the letter: turns the page */
+async function hswipe(p, sel) {
+  const b = await p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, sel);
+  const c = await p.context().newCDPSession(p);
+  const x0 = b.x + b.w * .3, x1 = b.x - b.w * .3;
+  await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: b.y }] });
+  for (let i = 1; i <= 6; i++) await c.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + (x1 - x0) * i / 6, y: b.y }] });
+  await c.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await p.waitForTimeout(200);
+}
+
 async function run(size, browser) {
   const issues = [], errors = [], seen = new Set();
   const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: size.w < 800 && size.layout.startsWith("phone"), deviceScaleFactor: 1 });
@@ -93,11 +112,9 @@ async function run(size, browser) {
   await p.click(`.len[data-n="${size.want}"]`);
   await shot("01-start");
   await p.click("#board");
-  await check("prologue"); await shot("02-prologue");
-  const sw0 = await swipe(p, "#body"); if (sw0.needed && !sw0.moved) issues.push(size.n + ": prologue does not scroll by finger");
-  await p.click("#go");
+  for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -136,7 +153,15 @@ async function run(size, browser) {
       await check("arrive"); await shot("05-arrive"); await p.click("#read"); continue; }
     if (v === "chapter") {
       await check("chapter"); await shot("06-chapter");
-      if (swipes < 2) { const s = await swipe(p, "#body"); if (s.needed) { swipes++; if (!s.moved) issues.push(size.n + ": chapter does not scroll by finger"); } }
+      if (!swipes && await p.$("#turn")) {
+        const before = await p.textContent(".pgN");
+        await hswipe(p, ".letter"); swipes++;
+        if (await p.textContent(".pgN") === before) issues.push(size.n + ": swiping the letter does not turn the page");
+      }
+      let turns = 0;
+      while (await p.$("#turn")) { if (++turns > 6) { issues.push(size.n + ": too many pages"); break; } await p.click("#turn"); await check("chapter page " + (turns + 1)); await shot("06-chapter-page-2"); }
+      if (turns) pagesTurned++;
+      await p.waitForSelector(".choice, #cont", { timeout: 4000 }).catch(() => issues.push(size.n + ": no choice under the last page"));
       const c = await p.$(".choice");
       if (c) { const all = await p.$$(".choice"); await all[stations % 2].click(); } else await p.click("#cont");
       continue;
@@ -164,29 +189,34 @@ async function run(size, browser) {
     issues.push(size.n + ": unknown view " + v); break;
   }
   await p.waitForTimeout(300);
-  await check("finale"); await shot("12-finale");
+  // the end: first the truth as a letter, then the gold ticket
+  await check("finale: the truth"); await shot("12-finale-truth");
+  const truth = await p.textContent("#body");
+  if (!/The stranger in Carriage 4 was/.test(truth)) issues.push(size.n + ": the ending does not name the stranger");
+  let ft = 0; while (await p.$("#turn") && ft++ < 5) { await p.click("#turn"); await check("finale: the truth, page " + (ft + 1)); }
+  await p.click("#toGold"); await p.waitForTimeout(300);
+  await check("finale: gold ticket"); await shot("12-finale-gold");
   const s = await p.evaluate(() => NTGame.state);
   if (s.view !== "finale") issues.push(size.n + ": did not reach the end");
   if (Math.abs(paidSum - goal) > 1e-9) issues.push(size.n + `: fares add up to ${paidSum}, goal ${goal}`);
   if (s.goalU / 2 !== goal) issues.push(size.n + ": goal in state differs");
-  const finaleText = await p.textContent("#body");
-  if (!/The stranger in Carriage 4 was/.test(finaleText) || !/Gold ticket/i.test(finaleText)) issues.push(size.n + ": finale text missing");
+  if (!/Gold ticket/i.test(await p.textContent("#body"))) issues.push(size.n + ": gold ticket missing");
   // the end survives reopening too
   await p.close(); p = await ctx.newPage(); watch(p); await p.goto(URL);
   if (await view() !== "finale") issues.push(size.n + ": finale lost after reopening");
   if (size.extras) { await p.click("#menuBtn"); await p.click('[data-m="how"]'); await check("how to play"); await shot("13-how-to-play"); const h = await swipe(p, ".dBody"); if (h.needed && !h.moved) issues.push(size.n + ": how to play does not scroll by finger"); }
   await ctx.close();
   if (s.am.length === 60 && wayScenes !== 30) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way scenes, expected 30");
-  return { wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  return { pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
   const browser = await chromium.launch();
   const results = [];
-  for (const size of SIZES) {
+  for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser);
     results.push(r);
-    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }

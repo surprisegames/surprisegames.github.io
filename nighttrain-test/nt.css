@@ -194,3 +194,79 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .row2b{display:flex;flex-direction:column;gap:.5em}
+
+/* ---- v2: one screen, no scrolling; letters in handwriting; pages instead of scrolling ---- */
+.app{grid-template-rows:auto auto minmax(70px,1fr) minmax(0,max-content)}
+.app[data-view=start],.app[data-view=prologue],.app[data-view=finale],.app[data-view=journal]{grid-template-rows:auto auto minmax(70px,1fr) minmax(0,max-content)}
+.app[data-view=chapter]{grid-template-rows:auto auto clamp(56px,13vh,150px) minmax(0,1fr)}
+.app[data-view=ticket] .panel,.app[data-view=arrive] .panel{max-height:none}
+.titleRow{text-align:center}
+.titleRow h1{font-size:1.9em}
+.two{display:flex;gap:.6em}
+.two .grow{flex:1 1 60%;min-width:0}
+.two .amt{flex:1 1 40%;min-width:0}
+.lens .len{min-height:56px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:2px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#f0b19255}
+.dots i.on{background:var(--cop)}
+.pair{display:flex;gap:.6em}
+.pair .sec{flex:0 0 32%}
+.slip{background:linear-gradient(#fbf0e8,#f2dfd3);border-radius:4px;padding:.8em 1.1em;transform:rotate(-2deg);box-shadow:0 8px 20px #0007;align-self:center;max-width:92%}
+.ink{font-family:Caveat,cursive;color:#5a2a78;font-size:1.55em;line-height:1.15;font-weight:500}
+.paper .ink{display:block;margin:.45em .2em .45em .6em;padding:.1em 0 .1em .7em;border-left:3px solid #8a5aa866;transform:rotate(-.6deg)}
+.slip .ink{font-size:1.8em;text-align:center;display:block}
+.app[data-view=chapter] .body{overflow:hidden;flex:1 1 auto}
+.app[data-view=chapter] .panel{min-height:0}
+.letter{flex:1 1 auto;min-height:0;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:.15em}
+.letter .pt{margin-top:.25em}
+.pgFoot{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;margin-top:.2em;color:var(--rose);font-size:16px}
+.pgBack{background:none;border:0;color:var(--rose);font:600 16px Inter,sans-serif;min-height:44px;text-decoration:underline;text-underline-offset:3px;padding:0}
+.pgN{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1em}
+.note .nl{margin-top:.2em}
+@media (orientation:landscape){
+  .app,.app[data-view]{grid-template-rows:auto auto minmax(0,1fr)}
+  .app[data-view=chapter] .body{padding-bottom:4px}
+}
+.reveal.ink2{font-family:'Playfair Display',serif;color:var(--ink);font-size:1.25em;text-align:center;margin-bottom:.4em}
+/* compact versions when a screen is short */
+.tight .face{width:2.4em;height:2.4em}
+.tight .sus b{display:inline}
+.tight .titleRow .tag,.tight .dots{display:none}
+.tight .note{font-size:1.25em;padding:.5em .8em}
+.tight .body{gap:.45em}
+.tight .hintBox{padding:.45em .7em}
+.tighter .face{display:none}
+.tighter .small.muted,.tighter #allClues{display:none}
+.tighter .hintBox .muted{display:none}
+.tighter .gold .tease{display:none}
+.tighter .serif{font-size:1.1em}
+.tighter .titleRow h1{font-size:1.5em}
+.tighter .lens .len{min-height:48px}
+@media (orientation:portrait) and (max-height:700px){
+  .app[data-view=chapter]{grid-template-rows:auto auto 0 minmax(0,1fr)}
+  .app[data-view=chapter] header .k{display:none}
+}
+.tighter #undo{display:none}
+.tighter .note{font-size:1.15em;line-height:1.1}
+.tighter .reveal{font-size:1.15em}
+.tighter .body{padding-top:4px}
+.ltIn{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.15em}
+.letter{padding-bottom:.4em}
+/* very low phone held sideways: the letter gets the whole width */
+@media (orientation:landscape) and (max-height:360px){
+  .app[data-view=chapter],.app[data-view=finale]{grid-template-columns:100%}
+  .app[data-view=chapter] .scene,.app[data-view=finale] .scene{display:none}
+  .app[data-view=chapter] .top,.app[data-view=chapter] header,.app[data-view=chapter] .panel,
+  .app[data-view=finale] .top,.app[data-view=finale] header,.app[data-view=finale] .panel{grid-column:1}
+  .app[data-view=chapter] .act,.app[data-view=finale] .act{flex-direction:row}
+  .app[data-view=chapter] .act .row2b{flex:1}
+  .app[data-view=chapter] .act > .btn{max-width:420px;margin:0 auto}
+  .app[data-view=chapter] .top,.app[data-view=finale] .top{min-height:40px}
+}
+@media (orientation:landscape) and (max-height:360px){
+  .app[data-view=chapter] header{display:none}
+  .app[data-view=chapter] .act .row2b .choice{min-height:44px}
+}
+@media (orientation:landscape) and (max-height:360px){
+  .app[data-view=chapter] .letter,.app[data-view=finale] .letter{padding:.6em 1em .3em}
+}

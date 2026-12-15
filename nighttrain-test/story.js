@@ -1,4 +1,4 @@
-/* The Night Train story: generated from design/night-train/chapters.json (approved). Teasers are the short ticket lines. */
+/* The Night Train story: generated from design/night-train/chapters.json (approved). Teasers are the short ticket lines. "note" marks the words written in violet ink (shown as a handwritten note). */
 var NTStory = {
 "title": "The Night Train",
 "premise": "A ticket arrives with your name and one line: Carriage 4. Do not be late. Notes in violet ink follow you across Europe. Three fellow passengers seem to know more than they say. All three knew your grandmother, Margit, who rode this train fifty years ago and never finished her journey. The note-writer wants you to finish it for her.",
@@ -27,7 +27,8 @@ var NTStory = {
 "V"
 ],
 "clue": "The conductor knew your name before you said it.",
-"tease": "a ticket you never bought"
+"tease": "a ticket you never bought",
+"note": "Carriage 4. Do not be late."
 },
 {
 "n": 2,
@@ -91,7 +92,8 @@ var NTStory = {
 "V"
 ],
 "clue": "An old timetable. One station crossed out by hand.",
-"tease": "an old timetable"
+"tease": "an old timetable",
+"note": "The train you are on is the one she never got off. Look at the old timetable."
 },
 {
 "n": 6,
@@ -123,7 +125,8 @@ var NTStory = {
 "M"
 ],
 "clue": "Violet ink. The conductor's pen is violet too... but so is the cartographer's.",
-"tease": "violet ink"
+"tease": "violet ink",
+"note": "Vienna is not where you think it is."
 },
 {
 "n": 8,
@@ -172,7 +175,8 @@ var NTStory = {
 ],
 "clue": "A photo of Margit, young, in Carriage 4.",
 "guess": true,
-"tease": "who is the stranger?"
+"tease": "who is the stranger?",
+"note": "Who do you think wrote to you? Write it down. You may change your mind."
 },
 {
 "n": 11,
@@ -252,7 +256,8 @@ var NTStory = {
 "M"
 ],
 "clue": "Margit saved for the trip for three years.",
-"tease": "a coin with a hole"
+"tease": "a coin with a hole",
+"note": "Halfway home. She saved for this journey for three years, one coin at a time. You are doing the same."
 },
 {
 "n": 16,
@@ -316,7 +321,8 @@ var NTStory = {
 "M"
 ],
 "clue": "The waltz has an ending after all.",
-"tease": "an envelope on the water"
+"tease": "an envelope on the water",
+"note": "Almost there."
 },
 {
 "n": 20,
@@ -333,7 +339,8 @@ var NTStory = {
 ],
 "clue": "All three suspects travelled with Margit long ago.",
 "guess": true,
-"tease": "who is the stranger now?"
+"tease": "who is the stranger now?",
+"note": "Who wrote to you? Change your answer if you like."
 },
 {
 "n": 21,
@@ -381,7 +388,8 @@ var NTStory = {
 "V"
 ],
 "clue": "Margit wanted to come back with someone.",
-"tease": "look in your pocket"
+"tease": "look in your pocket",
+"note": "She did not stop because she was afraid. She stopped because she wanted to come back with someone. Look in your own pocket."
 },
 {
 "n": 24,
@@ -477,7 +485,8 @@ var NTStory = {
 "M"
 ],
 "clue": "A letter from Margit, and one last ticket.",
-"tease": "both keys turn"
+"tease": "both keys turn",
+"note": "For whoever finishes my journey."
 },
 {
 "n": 30,
@@ -494,7 +503,8 @@ var NTStory = {
 ],
 "clue": "The journey is finished. So is your goal.",
 "final": true,
-"tease": "the end of the line"
+"tease": "the end of the line",
+"note": "I saved for this one coin at a time, and so did you. The journey was never about the last station. It was about the one who keeps going."
 }
 ]
 };

@@ -19,7 +19,7 @@ const URL = process.env.NT_URL || "http://localhost:8765/nighttrain-test/";
   await ctx.setOffline(true);
   await p.reload();
   await p.fill("#gName", "Offline test"); await p.fill("#gAmt", "100");
-  await p.click("#board"); await p.click("#go"); await p.click("#paid"); await p.click("#read");
+  await p.click("#board"); for (let k = 0; k < 3; k++) await p.click("#go"); await p.click("#paid"); await p.click("#read");
   const ok = await p.evaluate(() => document.getElementById("app").dataset.view === "chapter" && !!document.querySelector(".paper"));
   console.log(ok && !errs.length ? "OFFLINE OK: game loads and plays with no network" : "OFFLINE FAILED " + errs.join("; "));
   await b.close();
