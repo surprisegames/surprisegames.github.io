@@ -13,6 +13,7 @@ const SIZES = [
   { n: "phone-430", w: 430, h: 932, layout: "phone portrait", want: 60, goal: "5000" },
   { n: "phone-land-844", w: 844, h: 390, layout: "phone landscape", want: 30, goal: "3000", shots: true, extras: true },
   { n: "phone-land-667x300", w: 667, h: 300, layout: "phone landscape (low)", want: 15, goal: "7.5", shots: true },
+  { n: "phone-land-667x225", w: 667, h: 225, layout: "phone landscape (bars)", want: 30, goal: "640", shots: true },
   { n: "tablet-768", w: 768, h: 1024, layout: "tablet portrait", want: 30, goal: "2500", shots: true, extras: true },
   { n: "tablet-land-1024", w: 1024, h: 768, layout: "tablet landscape", want: 60, goal: "800", shots: true, extras: true },
   { n: "desktop-1280", w: 1280, h: 800, layout: "tablet landscape (wide)", want: 60, goal: "2000" }
@@ -61,8 +62,63 @@ async function checkScreen(p, where, issues) {
     const bd = document.getElementById("body");
     const lowLand = W > H && H < 360;
     if (!dlg && bd && bd.offsetHeight && !lowLand && bd.scrollHeight > bd.clientHeight + 2) out.push("screen needs scrolling (" + bd.scrollHeight + " > " + bd.clientHeight + ")");
+    const li = document.querySelector(".ltIn");
+    if (!dlg && li && li.scrollHeight > li.clientHeight + 2) out.push("letter page cut off (" + li.scrollHeight + " > " + li.clientHeight + ") " + li.innerText.slice(0, 80).replace(/\n/g, " / "));
     const lt = document.querySelector(".letter");
     if (!dlg && lt && lt.scrollHeight > lt.clientHeight + 2) out.push("letter text cut off (" + lt.scrollHeight + " > " + lt.clientHeight + ")");
+    // overlap guard: visible words, buttons and messages never sit on each other
+    const vis = el => { const cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > 0.05; };
+    const items = [];
+    const scope = dlg ? [dlg] : [document.getElementById("app"), document.getElementById("toast")].filter(Boolean);
+    scope.forEach(sc => {
+      // what can be seen of a box: cut to the scrolling panel it sits in
+      const cut = (el, r) => {
+        const c = el.closest(".body, .dBody, .ltIn"); if (!c) return r;
+        const q = c.getBoundingClientRect();
+        const t = Math.max(r.top, q.top), bt = Math.min(r.bottom, q.bottom);
+        if (bt - t < 2) return null;
+        return { left: r.left, right: r.right, top: t, bottom: bt, width: r.width, height: bt - t };
+      };
+      sc.querySelectorAll("button").forEach(b => { const r = cut(b, b.getBoundingClientRect()); if (r && r.width && r.height && vis(b)) items.push({ k: "button", el: b, r, name: b.textContent.trim().slice(0, 24) }); });
+      const tw = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = tw.nextNode())) {
+        if (!n.textContent.trim()) continue;
+        const el = n.parentElement;
+        if (el.closest("svg") || el.closest("button") || !vis(el)) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        [...rg.getClientRects()].forEach(r0 => {
+          if (!(r0.width > 1 && r0.height > 1)) return;
+          const r = cut(el, r0); if (!r) return;                     // scrolled out of its panel: not visible
+          items.push({ k: "text", el, r, name: n.textContent.trim().slice(0, 24) });
+        });
+      }
+    });
+    // line boxes of tightly set lines touch a little: count it only when glyphs would really meet
+    const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.max(1.5, 0.3 * Math.min(a.height, b.height));
+    for (let i = 0; i < items.length; i++) {
+      const a = items[i];
+      if (a.r.left < -1 || a.r.right > W + 1 || a.r.top < -1 || a.r.bottom > H + 1) {
+        if (!a.el.closest(".body, .dBody, .ltIn")) out.push("off screen: " + a.name);
+      }
+      for (let j = i + 1; j < items.length; j++) {
+        const b = items[j];
+        if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        if (hit(a.r, b.r)) {
+          const cx = (Math.max(a.r.left, b.r.left) + Math.min(a.r.right, b.r.right)) / 2, cy = (Math.max(a.r.top, b.r.top) + Math.min(a.r.bottom, b.r.bottom)) / 2;
+          const top = document.elementFromPoint(cx, cy);
+          const seesA = top && (a.el === top || a.el.contains(top) || top.contains(a.el)), seesB = top && (b.el === top || b.el.contains(top) || top.contains(b.el));
+          if (seesA || seesB) out.push("overlap: \"" + a.name + "\" and \"" + b.name + "\"");
+        }
+        if (a.k === "button" && b.k === "button" && !hit(a.r, b.r)) {
+          const gx = Math.max(b.r.left - a.r.right, a.r.left - b.r.right), gy = Math.max(b.r.top - a.r.bottom, a.r.top - b.r.bottom);
+          const gap = Math.max(gx, gy);
+          if (gap < 7.5) out.push("buttons closer than 8px: \"" + a.name + "\" and \"" + b.name + "\" (" + gap.toFixed(1) + ")");
+        }
+      }
+    }
+    const tb = document.querySelector(".top");
+    if (tb && tb.getBoundingClientRect().height > H / 3 + 1) out.push("top bar taller than a third of the screen");
     if (/sc[a]ry/i.test(document.body.innerText)) out.push("the word scary");
     if (/SavingsSurpriseShop/i.test(document.body.innerText)) out.push("old shop name");
     return out;
@@ -114,7 +170,7 @@ async function run(size, browser) {
   await p.click("#board");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let acts = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -138,6 +194,7 @@ async function run(size, browser) {
       if (!(amt > 0) || Math.round(amt * 2) !== amt * 2) issues.push(size.n + ": odd fare " + label);
       await p.click("#paid");
       paidSum += amt;
+      if (await view() === "finale") break;
       if (size.extras && stations === 4 && !didUndo) {      // undo once, then pay again
         await p.click("#undo"); didUndo = true; paidSum -= amt;
         if (await view() !== "ticket") issues.push(size.n + ": undo did not return to the ticket");
@@ -146,7 +203,7 @@ async function run(size, browser) {
       continue;
     }
     if (v === "arrive") {
-      const w = await p.evaluate(() => { const S = NTGame.state, sg = S.plan[S.st - 1].segs; const part1 = sg.length === 1 && sg[0][1] === 1; const t = document.querySelector("#scene svg text"); return { part1, plate: t ? t.textContent : "" }; });
+      const w = await p.evaluate(() => { const S = NTGame.state, sg = S.plan[S.rd].segs; const part1 = sg.length === 1 && sg[0][1] === 1; const t = document.querySelector("#scene svg text"); return { part1, plate: t ? t.textContent : "" }; });
       if (w.part1 && !/^(TOWARDS |GARE DE L)/.test(w.plate)) issues.push(size.n + ": first half of a chapter without the on-the-way scene: " + w.plate);
       if (!w.part1 && /^TOWARDS /.test(w.plate)) issues.push(size.n + ": on-the-way scene in a city: " + w.plate);
       if (w.part1) wayScenes++;
@@ -159,11 +216,28 @@ async function run(size, browser) {
         if (await p.textContent(".pgN") === before) issues.push(size.n + ": swiping the letter does not turn the page");
       }
       let turns = 0;
-      while (await p.$("#turn")) { if (++turns > 6) { issues.push(size.n + ": too many pages"); break; } await p.click("#turn"); await check("chapter page " + (turns + 1)); await shot("06-chapter-page-2"); }
+      const maxTurns = size.h < 260 ? 14 : 7;
+      while (await p.$("#turn")) { if (++turns > maxTurns) { issues.push(size.n + ": too many pages"); break; } await p.click("#turn"); await check("chapter page " + (turns + 1)); await shot("06-chapter-page-2"); }
       if (turns) pagesTurned++;
+      if (await p.$("#doAct")) {
+        // the hands-on moment: tap the picture (the first time) or the button, as many times as it asks
+        await shot("06-chapter-action");
+        const need = await p.evaluate(() => { const S = NTGame.state, c = S.plan[S.rd].segs[S.cs.seg][0]; return NTStory.chapters[c - 1].act.taps; });
+        for (let k = 0; k < need; k++) {
+          if (acts === 0) { const bb = await (await p.$("#scene")).boundingBox(); await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(100); if (k === 0 && await p.evaluate(() => NTGame.state.cs.taps === 0 && NTGame.state.cs.stage === 0)) issues.push(size.n + ": tapping the picture does nothing"); }
+          else await p.click("#doAct");
+          await p.waitForTimeout(120);
+        }
+        acts++;
+        await p.waitForTimeout(900);
+        if (await p.$("#doAct")) issues.push(size.n + ": the action did not reveal anything");
+        await check("chapter, after the action"); await shot("06-chapter-after");
+        continue;
+      }
+      if (await p.$("#readOn")) { await p.click("#readOn"); continue; }
       await p.waitForSelector(".choice, #cont", { timeout: 4000 }).catch(() => issues.push(size.n + ": no choice under the last page"));
       const c = await p.$(".choice");
-      if (c) { const all = await p.$$(".choice"); await all[stations % 2].click(); } else await p.click("#cont");
+      if (c) { await shot("06-chapter-choice"); const all = await p.$$(".choice"); await all[stations % 2].click(); } else await p.click("#cont");
       continue;
     }
     if (v === "journal") {
@@ -207,7 +281,8 @@ async function run(size, browser) {
   if (size.extras) { await p.click("#menuBtn"); await p.click('[data-m="how"]'); await check("how to play"); await shot("13-how-to-play"); const h = await swipe(p, ".dBody"); if (h.needed && !h.moved) issues.push(size.n + ": how to play does not scroll by finger"); }
   await ctx.close();
   if (s.am.length === 60 && wayScenes !== 30) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way scenes, expected 30");
-  return { pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  if (acts < 15) issues.push(size.n + ": only " + acts + " hands-on moments");
+  return { acts, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
@@ -216,7 +291,7 @@ async function run(size, browser) {
   for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser);
     results.push(r);
-    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }
