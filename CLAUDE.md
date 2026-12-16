@@ -23,6 +23,7 @@ Właściciel: Matt. Pisz do niego po polsku, krótko (czyta na telefonie). Decyz
 - Gracz nigdy nie utyka: podpowiedź zamiast blokady.
 - Logo SurpriseGames + SG w tym samym miejscu co w innych grach.
 - Bez zmyślonych faktów i opinii.
+- Gra ma być w miarę unikalna przez cały najdłuższy plan (np. 60 dni): ta sama misja/runda w identycznej formie najwyżej 2 razy w całej grze i nigdy, zanim gracz zagra we wszystkie pozostałe. Każde powtórzenie musi się wyraźnie różnić (miejsce, postać, pojazd, zwrot akcji, trudność). Przed oddaniem policz to dla najdłuższego planu i pokaż w raporcie.
 
 ## Wygląd i dostępność
 - Telefon najpierw. Tekst min. 16 px, przyciski min. 44 px, dobry kontrast, prefers-reduced-motion.
