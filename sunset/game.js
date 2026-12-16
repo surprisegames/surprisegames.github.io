@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12161615';
-import { makeRoute } from './route.js?v=12161615';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12161922';
+import { makeRoute } from './route.js?v=12161922';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -92,7 +92,9 @@ let envRT = null;
 function updateEnv() { const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; if (old) old.dispose(); }
 scene.environmentIntensity = .5;
 composer = new EffectComposer(ren); composer.addPass(new RenderPass(scene, cam));
-bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .3, .35, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
+bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .3, .35, .9);
+// a single bad pixel (NaN) must never spread into a black box through the glow blur
+bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); if ( any( isnan( texel ) ) || any( isinf( texel ) ) ) texel = vec4( 0.0 );'); bloom.materialHighPassFilter.needsUpdate = true; composer.addPass(bloom); composer.addPass(new OutputPass());
 
 
 // ---------- ground, roads, sea ----------
@@ -1607,7 +1609,7 @@ async function lightUp({ from, to, ready = 0, amt, unit = HUD.unit, unitS = HUD.
   // 1. the day's coins count up big, in gold
   if (amt !== undefined) {
     // whole steps only (halves in Grown-up), so no in-between number like 1.94 ever shows
-    const steps = 18, st = amt % 1 ? .5 : 1; for (let k = 1; k <= steps; k++) { $('luAmt').textContent = `+${unit}${fmtN(Math.round(amt * k / steps / st) * st)}${unitS}`; window.SBFeel.tick(k / steps); await wait(45); }
+    const steps = 18, st = amt % 1 ? .5 : 1; for (let k = 1; k <= steps; k++) { $('luAmt').textContent = `+${unit}${fmtN(Math.max(st, Math.round(amt * k / steps / st) * st))}${unitS}`; window.SBFeel.tick(k / steps); await wait(45); }
     $('luAmt').textContent = `+${unit}${fmtN(amt)}${unitS}`; $('luAmt').classList.add('pop');
   }
   await wait(500);
