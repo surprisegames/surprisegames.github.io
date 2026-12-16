@@ -167,8 +167,24 @@
   function savedU() { return G.st ? G.st.log.reduce((a, e) => a + e.u, 0) : 0; }
   function pendU() { const n = (G.pend || []).length; return n ? G.st.log.slice(-n).reduce((a, e) => a + e.u, 0) : 0; }
   // pending are always the latest drops; when ticked they turn gold in order
-  function units() { if (!G || !G.setup) return G && G.welcome ? LM0 : 0; return LM0 + LMREST * savedU() / G.st.goalU; }
-  function readyUnits() { return G && G.setup ? LMREST * pendU() / G.st.goalU : 0; }
+  // after a goal change the lights already on stay on (lb), and the rest fill up evenly to the new goal
+  function lightsAt(s, goalU, lb = G.lb) {
+    if (!lb) return LM0 + LMREST * s / goalU;
+    if (goalU <= lb.s) return LM0 + LMREST;
+    return Math.max(LM0, Math.min(LM0 + LMREST, lb.u + (LM0 + LMREST - lb.u) * (s - lb.s) / (goalU - lb.s)));
+  }
+  function units() { if (!G || !G.setup) return G && G.welcome ? LM0 : 0; return lightsAt(savedU(), G.st.goalU); }
+  function readyUnits() { return G && G.setup ? units() - lightsAt(savedU() - pendU(), G.st.goalU) : 0; }
+  // "Less today": half now, the rest is added to tomorrow (no penalty, same goal)
+  const todayU = () => G.st.plan[G.st.day] + G.st.carry;
+  const nowU = () => ctx.half ? Math.floor(todayU() / 2) : todayU();
+  const nowAmt = () => E().fromSteps(nowU(), G.st.step);
+  function lessUI() {
+    if (!E().view(G.st).canHalf) { ctx.half = false; return ''; }
+    const full = todayU(), now = Math.floor(full / 2), f = u => money(E().fromSteps(u, G.st.step));
+    return ctx.half ? `<p class="small">Just ${f(now)} today. The other ${f(full - now)} is added to tomorrow. The goal stays the same.</p><button class="less" id="lessBtn">Save the full ${f(full)} after all</button>`
+      : `<button class="less" id="lessBtn">Tight day? Save ${f(now)} today, the rest tomorrow</button>`;
+  }
   function applyLights() { game.setLights(units(), readyUnits()); }
   function hudSync() {
     if (!G || !G.setup) { game.setHud({ name: 'Sunset Bay', saved: 0, goal: 0 }); game.setSavings && game.setSavings(null); return; }
@@ -246,7 +262,8 @@
     const v = E().view(G.st), kid = G.who === 'family';
     open(`<p class="k">DAY 1 OF ${G.st.days}</p><h1>${kid ? 'Welcome pass!' : 'Your first drop'}</h1>
       ${kid ? '<p>Day 1 is a gift: <b>no helper job today.</b></p>' : ''}
-      <p>Grown-up: put this in the jar, then tap.</p><p class="amt">${money(v.today)}</p>${btn('dGo', 'It\'s in the jar')}`);
+      <p>Grown-up: put this in the jar, then tap.</p><p class="amt">${money(nowAmt())}</p>${lessUI()}${btn('dGo', 'It\'s in the jar')}`);
+    ctx.redo = firstDrop;
     $('dGo').onclick = () => drop({ ready: false });
   }
 
@@ -291,8 +308,9 @@
     if (all3 && passesLeft() > 0) {
       open(`${head}<h1>Hero Pass!</h1><p>You found all 3 golden sparks, so <b>no helper job today</b>. Show this screen to your grown-up.</p>
         ${btn('aGo', 'My grown-up is here')}<p class="small">Hero Passes left this week: ${passesLeft() - 1} of 2</p>`);
-      $('aGo').onclick = () => pinPad({ title: 'Hero Pass', text: `Put <b>${money(E().view(G.st).today)}</b> in the jar, then enter your code.`,
-        ok: () => { usePass(); drop({ ready: false }); }, back: () => missionDone(res) });
+      const ask = () => { ctx.redo = ask; pinPad({ title: 'Hero Pass', text: `Put <b>${money(nowAmt())}</b> in the jar, then enter your code.`, extra: lessUI(),
+        ok: () => { usePass(); drop({ ready: false }); }, back: () => { ctx.half = false; missionDone(res); } }); };
+      $('aGo').onclick = ask;
     } else jobScreen(head, all3);
   }
   function jobScreen(head, all3) {
@@ -301,36 +319,39 @@
     open(`${head}<h1>Mission done!</h1><p>${m.who} says: heroes help at home too. Today's helper job:</p>
       <h2 class="job">${job}</h2>${btn('aGo', 'Ask my grown-up')}${btn('aSwap', 'Swap the job', true)}<p class="small">${why}</p>`);
     $('aSwap').onclick = () => { ctx.jobPick++; jobScreen(head, all3); };
-    $('aGo').onclick = () => pinPad({ title: 'Job done?', text: `<b>${job}</b><br>When it's done, put <b>${money(E().view(G.st).today)}</b> in the jar and enter your code.`,
+    const ask = () => { ctx.redo = ask; pinPad({ title: 'Job done?', text: `<b>${job}</b><br>When it's done, put <b>${money(nowAmt())}</b> in the jar and enter your code.`, extra: lessUI(),
       ok: () => { rememberJob(job); drop({ ready: false }); },
-      later: () => { rememberJob(job); drop({ ready: true, job }); }, back: () => jobScreen(head, all3) });
+      later: () => { rememberJob(job); drop({ ready: true, job }); }, back: () => { ctx.half = false; jobScreen(head, all3); } }); };
+    $('aGo').onclick = ask;
   }
   function story() {
-    const res = ctx.res, v0 = E().view(G.st), pctAfter = (savedU() + G.st.plan[G.st.day] + G.st.carry) / G.st.goalU;
+    const res = ctx.res, pctAfter = (savedU() + nowU()) / G.st.goalU, lessH = lessUI();
     let ep = Math.min(STORY.length - 1, Math.floor(pctAfter * STORY.length - 1e-9));
     let title, text;
     if (ep <= (G.lastEp === undefined ? -1 : G.lastEp)) { title = 'MEANWHILE IN SUNSET BAY'; text = SIDE[(G.st.day) % SIDE.length]; ep = G.lastEp; }
     else { [title, text] = STORY[ep]; }
     ctx.ep = ep;
-    const best = G.best && G.best[ctx.type], newBest = !best || res.secs < best;
+    const best = G.best && G.best[ctx.type], newBest = ctx.nb !== undefined ? ctx.nb : (ctx.nb = !best || res.secs < best);
     if (newBest) { G.best = G.best || {}; G.best[ctx.type] = res.secs; save(); }
     const photo = res.photo ? `<img class="snap" src="${res.photo}" alt="Your photo">` : '';
     open(`<p class="k">DAY ${G.st.day + 1} OF ${G.st.days} · ✦ ${res.sparks} · ★ ${res.gold}/${res.goldTotal} · ${fmt(res.secs)}${newBest ? ' · NEW BEST' : ''}</p>${photo}
       <h1>${title}</h1><p class="story">${text}</p>${tip()}
-      <p class="small">Today's drop</p><p class="amt">${money(v0.today)}</p>${btn('aGo', `I saved ${money(v0.today)}`)}<p class="small">Put the money aside first, then tap.</p>`);
+      <p class="small">Today's drop</p><p class="amt">${money(nowAmt())}</p>${lessH}${btn('aGo', `I saved ${money(nowAmt())}`)}<p class="small">Put the money aside first, then tap.</p>`);
+    ctx.redo = story;
     $('aGo').onclick = () => { G.lastEp = ctx.ep; drop({ ready: false }); };
   }
 
   // the money goes in and the city lights up
   function drop({ ready, job }) {
     close();
-    const from = units(), fromReady = readyUnits(), amtNow = E().view(G.st).today, dayNo = G.st.day + 1;
+    const from = units(), fromReady = readyUnits(), amtNow = nowAmt(), dayNo = G.st.day + 1, how = ctx.half && E().view(G.st).canHalf ? 'half' : 'full';
     const before = game.landmarks.map((_, i) => from >= (i + 1) * game.SEGS - 1e-6);
     const pctBefore = savedU() / G.st.goalU;
-    E().save(G.st, 'full'); G.last = today();
+    E().save(G.st, how); G.last = today(); ctx.half = false; ctx.redo = null;
     G.dates = (G.dates || []).slice(0, G.st.log.length - 1); while (G.dates.length < G.st.log.length - 1) G.dates.push(''); G.dates.push(today());
     G.streakBest = Math.max(G.streakBest || 0, streakNow());
-    const pctAfter = savedU() / G.st.goalU, mile = [75, 50, 25].find(m => pctBefore < m / 100 && pctAfter >= m / 100 && pctAfter < 1);
+    const pctAfter = savedU() / G.st.goalU, mile = [75, 50, 25].find(m => pctBefore < m / 100 && pctAfter >= m / 100 && pctAfter < 1 && !(G.miles || []).includes(m));
+    if (mile) G.miles = [...(G.miles || []), mile];
     if (ready) G.pend = [...(G.pend || []), { job, day: dayNo }];
     save(); hudSync();
     const to = units(), rdy = readyUnits();
@@ -348,7 +369,7 @@
     const v = E().view(G.st), done = G.st.done;
     const teaser = done ? 'The Festival of Lights is ready!' : `Tomorrow: ${missionDef(G.st.day + 1).teaser}`;
     const dn = district ? game.DISTRICTS.find(d => d.id === district).name : '';
-    open(`<p class="k">DAY ${G.st.day} OF ${G.st.days} · ${money(v.saved)} OF ${money(v.goal)}</p>
+    open(`<p class="k">${done ? `${G.st.log.length} SAVING DAY${G.st.log.length === 1 ? '' : 'S'}` : `DAY ${G.st.day} OF ${G.st.days}`} · ${money(v.saved)} OF ${money(v.goal)}</p>
       <h1>${done ? 'You did it!' : district ? dn + ' is glowing!' : 'See you tomorrow!'}</h1>
       <div class="meter"><i style="width:${v.pct}%"></i></div><p class="small">${v.pct}% of ${esc(G.st.name)} · ${info ? info.name.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) + ' ' + (info.complete ? 'is back' : info.pct + '% lit') : ''}</p>
       <p class="teaser">${teaser}</p>
@@ -360,10 +381,53 @@
     $('eGo').onclick = () => { close(); game.endScene(); game.cruise(done ? 'Come back any time for the Festival parade.' : G.st.day === 1 ? 'Your yellow car is waiting on the promenade. Walk to it and tap GET IN, then cruise the bay!' : 'Today\'s light is on. Cruise the bay and come back tomorrow!'); };
   }
 
+  // ---------- change the goal (grown-up, from the menu) ----------
+  function goalChange() {
+    $('menuSheet').hidden = true;
+    if (G.pin) pinPad({ title: 'Change the goal', text: 'Enter your code to change the goal.', ok: () => goalForm(), back: close }); else goalForm();
+  }
+  function goalForm(name = G.st.name, amt = '') {
+    const v = E().view(G.st), left = G.st.days - G.st.day, kid = G.who === 'family';
+    open(`<p class="k">FOR GROWN-UPS</p><h1>Change the goal</h1>
+      <p>Saved so far: <b>${money(v.saved)}</b> of ${money(v.goal)}, with ${left} day${left === 1 ? '' : 's'} left. What you saved stays saved, and every light that's on stays on.</p>
+      <label class="lbl" for="cgName">THE GOAL</label><input id="cgName" class="inp" maxlength="24" value="${esc(name)}">
+      <label class="lbl" for="cgAmt">NEW AMOUNT</label><input id="cgAmt" class="inp" inputmode="decimal" placeholder="${v.goal}" value="${amt}">
+      <p class="err" id="cgErr"></p>${btn('cgOk', 'See the new plan')}${btn('cgBack', 'Keep the goal', true)}`);
+    $('cgBack').onclick = close;
+    $('cgOk').onclick = () => {
+      const nm = $('cgName').value.trim() || G.st.name, raw = String($('cgAmt').value).trim(), a = Number(raw.replace(',', '.')), step = G.st.step;
+      if (!(a > 0) || Math.abs(Math.round(a / step) * step - a) > 1e-9) { $('cgErr').textContent = kid ? 'Type a whole amount, like 40.' : 'Type a whole amount or a half, like 40 or 40.5.'; return; }
+      const back = () => goalForm(nm, raw);
+      if (a <= v.saved) {
+        open(`<p class="k">FOR GROWN-UPS</p><h1>Goal reached!</h1><p>You've already saved <b>${money(v.saved)}</b>. That covers the new goal of ${money(a)}, so ${esc(nm)} is done.</p>
+          ${btn('cgYes', 'Finish and celebrate')}${btn('cgNo', 'Back', true)}`);
+        $('cgYes').onclick = () => applyGoal(a, nm); $('cgNo').onclick = back; return;
+      }
+      const t = JSON.parse(JSON.stringify(G.st)), r = E().changeGoal(t, a), days = t.days - t.day, per = (a - v.saved) / days;
+      open(`<p class="k">FOR GROWN-UPS</p><h1>The new plan</h1><p>${esc(nm)}: <b>${money(a)}</b>. Still to save: <b>${money(E().fromSteps(Math.round((a - v.saved) / step), step))}</b> over ${days} day${days === 1 ? '' : 's'}, about ${money(Math.round(per * 10) / 10)} a day.</p>
+        <p>Every day still has its own surprise amount, and it adds up to exactly ${money(a)}.</p>${r.shorter ? '<p class="small">The plan is a little shorter now, so that every day still has a drop.</p>' : ''}
+        ${btn('cgYes', 'Save the new goal')}${btn('cgNo', 'Back', true)}`);
+      $('cgYes').onclick = () => applyGoal(a, nm); $('cgNo').onclick = back;
+    };
+  }
+  function applyGoal(a, nm) {
+    const s = savedU(), pctBefore = s / G.st.goalU, from = units();
+    const before = game.landmarks.map((_, i) => from >= (i + 1) * game.SEGS - 1e-6);
+    if (!G.gx) { G.g0 = G.st.goalU; G.d0 = G.st.days; }
+    G.lb = { u: from, s }; G.miles = [...new Set([...(G.miles || []), ...[25, 50, 75].filter(m => pctBefore >= m / 100)])];
+    G.gx = [...(G.gx || []), [G.st.log.length, Math.round(a / G.st.step)]];
+    const r = E().changeGoal(G.st, a); G.st.name = nm.slice(0, 40);
+    const to = units(); game.landmarks.forEach((_, i) => { if (to >= (i + 1) * game.SEGS - 1e-6 && !before[i]) G.lmDay[i] = G.st.day; });
+    save(); hudSync(); applyLights();
+    if (r.finished) return dayEnd(null, null);
+    open(`<p class="k">FOR GROWN-UPS</p><h1>New goal saved</h1><p>${esc(G.st.name)}: ${money(E().view(G.st).goal)} in ${G.st.days - G.st.day} more day${G.st.days - G.st.day === 1 ? '' : 's'}. Keep going!</p>${btn('cgDone', 'Great')}`);
+    $('cgDone').onclick = close;
+  }
+
   // ---------- the grown-up's 4-digit code ----------
-  function pinPad({ title, text, setting, ok, later, back, kStep }) {
+  function pinPad({ title, text, extra = '', setting, ok, later, back, kStep }) {
     let typed = '';
-    open(`${kStep || '<p class="k">FOR GROWN-UPS</p>'}<h1>${title}</h1><p>${text}</p>
+    open(`${kStep || '<p class="k">FOR GROWN-UPS</p>'}<h1>${title}</h1><p>${text}</p>${extra}
       <div class="pinDots" id="pDots"><span></span><span></span><span></span><span></span></div><p class="err" id="pErr"></p>
       <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => `<button data-k="${k}"${k === '' ? ' disabled' : ''}>${k}</button>`).join('')}</div>
       ${later ? btn('pLater', 'Not yet, tick it later', true) : ''}${back ? btn('pBack', 'Back', true) : ''}`);
@@ -384,7 +448,9 @@
 
   // ---------- backup code ----------
   function codeOf() {
-    const st = G.st, o = { n: st.name, g: st.goalU, m: st.mode, d: st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sg-sunset-stars') || 0), v: localStorage.getItem('sg-sunset-ride') || '', b: G.streakBest || 0, sp: +(localStorage.getItem('sg-sunset-spent') || 0), wn: localStorage.getItem('sg-sunset-won') || '' };
+    const st = G.st, o = { n: st.name, g: G.g0 || st.goalU, m: st.mode, d: G.d0 || st.days, s: st.seed, k: st.log.length, w: G.who, p: G.pin || '', c: G.cur || 0, q: (G.pend || []).length, f: G.finale ? 1 : 0, e: G.lastEp === undefined ? -1 : G.lastEp, t: G.started || '', r: +(localStorage.getItem('sg-sunset-stars') || 0), v: localStorage.getItem('sg-sunset-ride') || '', b: G.streakBest || 0, sp: +(localStorage.getItem('sg-sunset-spent') || 0), wn: localStorage.getItem('sg-sunset-won') || '' };
+    if (st.log.some(e => e.how === 'half')) o.h = st.log.map(e => e.how === 'half' ? 'h' : 'f').join('');   // "less today" days
+    if (G.gx) { o.x = G.gx; o.lb = G.lb; o.mi = G.miles || []; }   // goal changes, replayed in order
     const b = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     let h = 7; for (const ch of b) h = (h * 31 + ch.charCodeAt(0)) % 1679616; // 4-char check, so typos are caught
     return 'SB1-' + b + '-' + h.toString(36).toUpperCase().padStart(4, '0');
@@ -395,9 +461,14 @@
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
       const step = E().MODES[o.m].step, r = E().newGame({ mode: o.m, days: o.d, goal: E().fromSteps(o.g, step), name: o.n, seed: o.s }); if (!r.ok) return null;
-      for (let i = 0; i < o.k; i++) E().save(r.st, 'full');
+      const xs = o.x || [], h = o.h || '';
+      for (let i = 0, j = 0; i <= o.k; i++) {
+        while (j < xs.length && xs[j][0] === i) E().changeGoal(r.st, E().fromSteps(xs[j++][1], step));
+        if (i < o.k) E().save(r.st, h[i] === 'h' ? 'half' : 'full');
+      }
       const g = { v: 1, welcome: true, setup: true, st: r.st, who: o.w, pin: o.p || null, cur: o.c, pend: Array.from({ length: o.q }, () => ({ job: 'A helper job' })), finale: !!o.f, recent: [], lmDay: {}, started: o.t, lastEp: o.e < 0 ? undefined : o.e };
-      const u = LM0 + LMREST * r.st.log.reduce((a, e) => a + e.u, 0) / r.st.goalU; game.landmarks.forEach((_, i) => { if (u >= (i + 1) * game.SEGS - 1e-6) g.lmDay[i] = 0; });
+      if (o.x) Object.assign(g, { g0: o.g, d0: o.d, gx: o.x, lb: o.lb, miles: o.mi });
+      const u = lightsAt(r.st.log.reduce((a, e) => a + e.u, 0), r.st.goalU, o.lb); game.landmarks.forEach((_, i) => { if (u >= (i + 1) * game.SEGS - 1e-6) g.lmDay[i] = 0; });
       if (o.b) g.streakBest = o.b; if (o.sp) localStorage.setItem('sg-sunset-spent', o.sp); if (o.wn) localStorage.setItem('sg-sunset-won', o.wn);
       if (o.r) { localStorage.setItem('sg-sunset-stars', Math.max(o.r, +(localStorage.getItem('sg-sunset-stars') || 0))); if (o.v) localStorage.setItem('sg-sunset-ride', o.v); }   // stars and bonus rides come back too
       return g;
@@ -479,6 +550,7 @@
   function menuOpen() {
     const n = (G && G.pend || []).length, b = $('pendBtn'); b.hidden = !n; b.textContent = `Grown-up: tick waiting job${n > 1 ? 's' : ''} (${n})`;
     $('codeBtn').hidden = !(G && G.setup);
+    $('goalBtn').hidden = !(G && G.setup && !G.st.done && sheet.hidden);
   }
   function tickPending() {
     $('menuSheet').hidden = true;
@@ -507,7 +579,8 @@
       $('howBtn').onclick = openVid; $('howMenuBtn').onclick = openVid;
       $('vidClose').onclick = () => { try { vid.pause(); } catch (e) { } $('vidSheet').hidden = true; };
       if (G && G.setup) $('howBtn').textContent = '▶ Watch how to play';
-      $('pendBtn').onclick = tickPending;
+      $('pendBtn').onclick = tickPending; $('goalBtn').onclick = goalChange;
+      body.addEventListener('click', e => { if (e.target.id === 'lessBtn' && ctx.redo) { ctx.half = !ctx.half; ctx.redo(); } });
       $('codeBtn').onclick = () => { $('menuSheet').hidden = true; showCode('Backup code', 'Keep the newest one somewhere safe.', close); };
       title(); hudSync();
     },

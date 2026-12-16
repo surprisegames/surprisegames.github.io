@@ -113,7 +113,7 @@ body.starting .hud,body.starting #mapc,body.starting #menuBtn,body.starting .pop
 .after .amt{font:400 34px Anton,Impact,sans-serif;color:#ffcf3f!important;margin:10px 0 0}
 .after h2.job{color:#ffcf3f;font-size:26px;line-height:1.1;margin:6px 0}
 .after .small{font-size:16px;color:#b9a9e6!important;margin:8px 0 0}.after .gold{color:#ffcf3f!important}.after .story{font-size:17px;text-align:left}
-.big.ghost{background:transparent;border:2px solid #ffffff55;font-size:17px;min-height:46px}
+.big.ghost{background:transparent;border:2px solid #ffffff55;font-size:17px;min-height:46px}.less{display:block;width:100%;min-height:46px;margin:10px 0 0;padding:8px 12px;border:2px dashed #ffffff55;border-radius:14px;background:transparent;color:#ffe9a0;font:600 16px/1.3 DMS,sans-serif;touch-action:manipulation}
 .sheet:not(.start){padding:calc(46px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 .card{max-height:calc(100vh - 58px);max-height:calc(100dvh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #garSheet .card{display:flex;flex-direction:column;overflow:hidden;padding:18px 18px 14px}
@@ -294,7 +294,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 <div class="sheet desk" id="deskSheet" hidden><div class="card">
   <p class="k">SUNSET BAY SAVINGS RUN</p>
   <h2>Sunset Bay is made for phones and tablets</h2>
-  <img class="qr" src="qr.svg?v=12161444" alt="QR code for surprisegames.github.io/sunset/" width="200" height="200">
+  <img class="qr" src="qr.svg?v=12161551" alt="QR code for surprisegames.github.io/sunset/" width="200" height="200">
   <p>Scan the code with your phone or tablet.</p>
   <p class="addr">surprisegames.github.io/sunset/</p>
   <button class="linkBtn" id="deskAnyway">Play here anyway</button>
@@ -309,6 +309,7 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
   <p class="lbl">SCREEN SHAKE ON BUMPS</p>
   <div class="seg" id="shkSeg"><button data-v="on">On</button><button data-v="off">Off</button></div>
   <button class="big ghost" id="codeBtn" hidden>Backup code</button>
+  <button class="big ghost" id="goalBtn" hidden>Change the goal</button>
   <button class="big ghost" id="howMenuBtn">Watch how to play</button>
   <button class="big" id="respawnBtn" style="background:#1f6fe0">Stuck? Back to the road</button>
   <button class="big ghost" id="fullBtn" hidden>Play full screen</button>
@@ -337,10 +338,10 @@ body:has(.sheet:not(.start):not([hidden])) .lu{display:none}
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>try{for(const k of Object.keys(localStorage)){const m=k.match(/^sbt?-(.+)$/);if(m){const n="sg-sunset-"+m[1];if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);}}}catch(e){}</script>
-<script src="../core/app.js?v=12161444"></script>
-<script src="sunset-engine.js?v=12161444"></script>
-<script src="feel.js?v=12161444"></script>
-<script src="flow.js?v=12161444"></script>
-<script type="module" src="game.js?v=12161444"></script>
+<script src="../core/app.js?v=12161551"></script>
+<script src="sunset-engine.js?v=12161551"></script>
+<script src="feel.js?v=12161551"></script>
+<script src="flow.js?v=12161551"></script>
+<script type="module" src="game.js?v=12161551"></script>
 </body>
 </html>
