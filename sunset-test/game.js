@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12152230';
-import { makeRoute } from './route.js?v=12152230';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12160732';
+import { makeRoute } from './route.js?v=12160732';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -729,8 +729,8 @@ const dog = (() => { const m = new THREE.Mesh(mergeGeometries([boxAt(.7, .6, 1.4
 const paws = (() => { const g = new THREE.CircleGeometry(.32, 8); g.rotateX(-Math.PI / 2); const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: '#3a2a3e', transparent: true, opacity: .75, depthWrite: false }), 24); m.visible = false; m.frustumCulled = false; scene.add(m); return m; })();
 const lanterns = (() => { const g = mergeGeometries([(() => { const c = new THREE.CylinderGeometry(.55, .55, 1.1, 10); c.translate(0, 0, 0); return tint(c, '#ff9a3d'); })(), boxAt(.7, .12, .7, 0, .62, 0, '#ffcf3f'), boxAt(.7, .12, .7, 0, -.62, 0, '#ffcf3f')].map(ni));
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), 6); m.visible = false; m.frustumCulled = false; scene.add(m); return m; })();
-const lamps = (() => { const post = new THREE.InstancedMesh(mergeGeometries([boxAt(.3, 5.4, .3, 0, 2.7, 0, '#3a2f55'), boxAt(1.4, .25, .3, -.55, 5.4, 0, '#3a2f55')].map(ni)), flat(), 6);
-  const head = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5, 0), new THREE.MeshBasicMaterial({ toneMapped: false }), 6);
+const lamps = (() => { const post = new THREE.InstancedMesh(mergeGeometries([boxAt(.3, 5.4, .3, 0, 2.7, 0, '#3a2f55'), boxAt(1.4, .25, .3, -.55, 5.4, 0, '#3a2f55')].map(ni)), flat(), 10);
+  const head = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5, 0), new THREE.MeshBasicMaterial({ toneMapped: false }), 10);
   post.visible = head.visible = false; post.frustumCulled = head.frustumCulled = false; scene.add(post); scene.add(head); return { post, head }; })();
 const bay = (() => { const parts = [boxAt(3.4, .05, .25, 0, .05, -3.2, '#ffffff'), boxAt(3.4, .05, .25, 0, .05, 3.2, '#ffffff'), boxAt(.25, .05, 6.6, -1.7, .05, 0, '#ffffff'), boxAt(.25, .05, 6.6, 1.7, .05, 0, '#ffffff')];
   const g = new THREE.Group(); g.add(new THREE.Mesh(mergeGeometries(parts.map(ni)), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
@@ -1053,13 +1053,21 @@ const TYPES = {
     }
   },
   delivery: {
-    setup(m) { const p = nodeAway(px_(), pz_(), 110, 240); target = p; routeTo(p.x, p.z); },
-    step(m, dt, ax, az) { const d = Math.hypot(ax - target.x, az - target.z); if (d < (S.mode === 'car' ? 9 : 6)) return true; }
+    setup(m) { m.left = m.stops || 1; const far = m.stops > 1 ? [70, 150] : [110, 240]; const p = nodeAway(px_(), pz_(), far[0], far[1]); target = p; routeTo(p.x, p.z); m.seen = 0; },
+    step(m, dt, ax, az) {
+      if (m.gentle && (m.bumps || 0) > m.seen) { m.seen = m.bumps; flashMsg(m.gentle); }   // careful with the cargo (a reminder, never a fail)
+      if (m.stops > 1) setPop(`${m.lines[1] || 'Next stop!'} ${m.stops - m.left} of ${m.stops}`, m.title);
+      const d = Math.hypot(ax - target.x, az - target.z);
+      if (d < (S.mode === 'car' ? 9 : 6)) { if (--m.left <= 0) return true; window.SBFeel.gold(); const p = nodeAway(target.x, target.z, 70, 150); target = p; RT.clearSparks(); routeTo(p.x, p.z); }
+    }
   },
   foot: {
     setup(m) {
-      let best = null; for (let k = 0; k < 40; k++) { const z = 30 + rnd() * (SIZE - 60), x = PROM + 12 + rnd() * 18, d = Math.hypot(x - px_(), z - pz_()); if (clearSpot(x, z, 2.5) && d > 70 && (!best || rnd() < .4)) best = { x, z }; }
+      const sandX = () => PROM + 12 + rnd() * (m.far ? 30 : 18);
+      let best = null; for (let k = 0; k < 40; k++) { const z = 30 + rnd() * (SIZE - 60), x = sandX(), d = Math.hypot(x - px_(), z - pz_()); if (clearSpot(x, z, 2.5) && d > 70 && (!best || rnd() < .4)) best = { x, z }; }
       best = best || { x: PROM + 18, z: 120 }; m.goal = best; m.park = { x: LINES[N], z: best.z };
+      m.more = [];   // a second thing to find further along the sand
+      if (m.goals > 1) for (let k = 0; k < 40 && !m.more.length; k++) { const z = best.z + (rnd() < .5 ? -1 : 1) * (25 + rnd() * 25), x = sandX(); if (z > 20 && z < SIZE - 20 && clearSpot(x, z, 2.5)) m.more.push({ x, z }); }
       target = { ...m.park }; const pts = routeTo(m.park.x, m.park.z); RT.sparksAlong([[m.park.x, m.park.z], [best.x, best.z]], 4, 3, 2);
       m.phase = 'drive';
     },
@@ -1068,7 +1076,7 @@ const TYPES = {
         if (S.mode === 'foot' || Math.hypot(ax - m.park.x, az - m.park.z) < 10) { m.phase = 'run'; target = { ...m.goal }; RT.show([[m.park.x, m.park.z], [m.goal.x, m.goal.z]], m.col); }
       } else {
         if (S.mode === 'car') setPop('This one is on foot: tap GET OUT and run.', m.title);
-        else if (Math.hypot(S.px - target.x, S.pz - target.z) < 5) return true;
+        else if (Math.hypot(S.px - target.x, S.pz - target.z) < 5) { const nx = m.more.shift(); if (!nx) return true; window.SBFeel.gold(); flashMsg(m.found || 'Found one! One more…'); RT.show([[target.x, target.z], [nx.x, nx.z]], m.col); target = { ...nx }; }
         else setPop(m.lines[1] || 'Hold WALK. You speed up into a run!', m.title);
       }
     }
@@ -1078,7 +1086,7 @@ const TYPES = {
       let best = null;
       for (let i = 1; i < N; i++) for (let j = 0; j < N; j++) {
         const gx = i * CELL - .7, gz = j * CELL + ROAD + 10 + rnd() * 24, d = Math.hypot(gx - px_(), gz - pz_());
-        if (d > 40 && d < 140 && clearSpot(gx, gz, .8) && clearSpot(i * CELL + ROAD + .7, gz, .8) && (!best || rnd() < .35)) best = { gx, gz, tx: i * CELL + ROAD + .7 };
+        if (d > (m.dMin || 40) && d < (m.dMax || 140) && clearSpot(gx, gz, .8) && clearSpot(i * CELL + ROAD + .7, gz, .8) && (!best || rnd() < .35)) best = { gx, gz, tx: i * CELL + ROAD + .7 };
       }
       if (!best) { const i = Math.min(N - 1, Math.max(1, lineNear(px_()))); best = { gx: i * CELL - .7, gz: CELL + ROAD + 22, tx: i * CELL + ROAD + .7 }; }
       M.gm = { x: best.gx, z: best.gz, tx: best.tx, tz: best.gz, follow: false };
@@ -1096,7 +1104,8 @@ const TYPES = {
       } else {
         const bx = S.px - Math.sin(S.ph) * 1.3, bz = S.pz - Math.cos(S.ph) * 1.3;
         const dx = bx - g.x, dz = bz - g.z, L = Math.hypot(dx, dz);
-        if (L > .2) { const st = Math.min(L, 5 * dt); g.x += dx / L * st; g.z += dz / L * st; grandma.rotation.y = Math.atan2(-dx, -dz); }
+        if (L > .2) { const st = Math.min(L, (m.slow ? 2.6 : 5) * dt); g.x += dx / L * st; g.z += dz / L * st; grandma.rotation.y = Math.atan2(-dx, -dz); }
+        if (m.slow) setPop(L > 3.5 ? m.slow : (m.lines[1] || 'Nice and slow to the ring.'), m.title);   // she walks slowly: wait for her
         helpSign.visible = false;
         grandma.position.set(g.x, ((g.x % CELL) > ROAD || g.x > SIZE ? .3 : 0) + Math.abs(Math.sin(total * 5)) * .04, g.z);
         if (Math.hypot(g.x - g.tx, g.z - g.tz) < 4) return true;
@@ -1105,8 +1114,13 @@ const TYPES = {
   },
   find: {
     setup(m) {
-      const z0 = nodeAway(px_(), pz_(), 100, 200); m.zone = z0;
-      const p = midAway(z0.x, z0.z, 14, 34); m.dog = p; dog.visible = true; dog.position.set(p.x + (p.axis === 'z' ? 3 : 0), 0, p.z + (p.axis === 'x' ? 3 : 0)); m.dog = { x: dog.position.x, z: dog.position.z };
+      let z0 = nodeAway(px_(), pz_(), 100, 200), p;
+      if (m.beach) {   // on the sand by the promenade
+        const zz = Math.max(40, Math.min(SIZE - 40, z0.z)); z0 = { x: LINES[N], z: zz };
+        let q = null; for (let k = 0; k < 40 && !q; k++) { const x = PROM + 10 + rnd() * 16, z = zz + (rnd() < .5 ? -1 : 1) * (16 + rnd() * 16); if (clearSpot(x, z, 2)) q = { x, z, axis: 'x' }; }
+        p = q || { x: PROM + 14, z: zz + 20, axis: 'x' };
+      } else p = midAway(z0.x, z0.z, 14, 34);
+      m.zone = z0; m.dog = p; dog.visible = true; dog.position.set(p.x + (p.axis === 'z' ? 3 : 0), 0, p.z + (p.axis === 'x' ? 3 : 0)); m.dog = { x: dog.position.x, z: dog.position.z };
       // paw prints from the crossing towards the dog
       paws.visible = true; const n = 24;
       for (let i = 0; i < n; i++) { const t = (i + 1) / (n + 2), x = z0.x + (m.dog.x - z0.x) * t + (i % 2 ? .4 : -.4), z = z0.z + (m.dog.z - z0.z) * t + (i % 2 ? .4 : -.4); tmpM.makeTranslation(x, .37, z); paws.setMatrixAt(i, tmpM); }
@@ -1117,7 +1131,7 @@ const TYPES = {
       dog.rotation.y = total * .8; dog.position.y = Math.abs(Math.sin(total * 6)) * .15;
       const dz = Math.hypot(ax - m.zone.x, az - m.zone.z);
       if (m.phase === 'go' && dz < 24) { m.phase = 'sniff'; RT.hide(); target = null; setPop('Follow the paw prints to find Biscuit!', m.title); }
-      if (m.phase === 'sniff') { m.inZone += dt; if (m.inZone > 18) { target = { ...m.dog }; setPop('Biscuit is close! Follow the arrow.', m.title); } }
+      if (m.phase === 'sniff') { m.inZone += dt; if (m.inZone > (m.hint || 18)) { target = { ...m.dog }; setPop('Biscuit is close! Follow the arrow.', m.title); } }
       if (Math.hypot(ax - m.dog.x, az - m.dog.z) < 6.5) return true;
     }
   },
@@ -1174,7 +1188,7 @@ const TYPES = {
       const px = px_(), pz = pz_(); let best = null;
       for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const d = Math.hypot(LINES[i] - px, LINES[j] - pz); if (d > 35 && d < 80 && (!best || rnd() < .3)) best = { i, j }; }
       if (!best) best = { i: lineNear(px), j: Math.max(0, lineNear(pz) - 2) };
-      M.chase = { x: LINES[best.i], z: LINES[best.j], axis: rnd() < .5 ? 'x' : 'z', dir: rnd() < .5 ? 1 : -1, v: 10, meter: 0, need: 6, caught: 0, bumpT: 0 };
+      M.chase = { x: LINES[best.i], z: LINES[best.j], axis: rnd() < .5 ? 'x' : 'z', dir: rnd() < .5 ? 1 : -1, v: 10, meter: 0, need: m.need || 6, caught: 0, bumpT: 0 };
       van.visible = true; target = { x: M.chase.x, z: M.chase.z }; goldenAround(px, pz, 30, 100);
     },
     step(m, dt, ax, az) {
@@ -1186,11 +1200,11 @@ const TYPES = {
         if (!c.caught && c.bumpT <= 0) { c.meter = Math.min(c.need, c.meter + 2); c.bumpT = .8; S.hop = .25; S.trauma = Math.min(1, (S.trauma || 0) + .5); window.SBFeel.bump(); }
       }
       if (!c.caught) {
-        const top = S.veh === 'sports' ? 15 : 10; c.v = Math.max(5, top - c.meter * .08 * top);
+        const top = (S.veh === 'sports' || S.veh === 'bike' ? 15 : 10) * (m.fast || 1); c.v = Math.max(5, top - c.meter * .08 * top);
         if (d < 22) c.meter = Math.min(c.need, c.meter + dt * 1.5);
         const pct = Math.round(100 * c.meter / c.need), bars = Math.round(pct / 10);
-        setPop(d < 22 ? `Great! Bump it or stay close. Police: ${'▮'.repeat(bars)}${'▯'.repeat(10 - bars)} ${pct}%` : `Catch the van (red light). ${Math.round(d)} m away. Police: ${pct}%`, m.title);
-        if (c.meter >= c.need) { c.caught = total; c.v = 0; police.visible = true; police.position.set(c.x + (c.axis === 'x' ? -9 * c.dir : 3), 0, c.z + (c.axis === 'z' ? -9 * c.dir : 3)); police.rotation.y = van.rotation.y; setPop('Got them! The police are here.'); }
+        setPop(d < 22 ? `Great! Bump it or stay close. ${m.meter || 'Police'}: ${'▮'.repeat(bars)}${'▯'.repeat(10 - bars)} ${pct}%` : `${m.chase || 'Catch the van (red light).'} ${Math.round(d)} m away. ${m.meter || 'Police'}: ${pct}%`, m.title);
+        if (c.meter >= c.need) { c.caught = total; c.v = 0; if (!m.noPolice) police.visible = true; police.position.set(c.x + (c.axis === 'x' ? -9 * c.dir : 3), 0, c.z + (c.axis === 'z' ? -9 * c.dir : 3)); police.rotation.y = van.rotation.y; setPop(m.caughtMsg || 'Got them! The police are here.'); }
       } else if (total - c.caught > 1.8) return true;
       if (police.visible) { const f = Math.sin(total * 18) > 0; sirenR.visible = f; sirenB.visible = !f; }
     }
@@ -1205,7 +1219,7 @@ const TYPES = {
       if (m.phase === 'pick') {
         npc.rotation.y = Math.atan2(S.x - m.a.x, S.z - m.a.z) + Math.PI;
         const d = Math.hypot(ax - m.a.x, az - m.a.z);
-        if (d < 9 && S.mode === 'car' && S.v < 6) { npc.visible = false; m.phase = 'ride'; const b = nodeAway(m.a.x, m.a.z, 120, 230); target = b; RT.clearSparks(); routeTo(b.x, b.z); window.SBFeel.gold(); }
+        if (d < 9 && S.mode === 'car' && S.v < 6) { npc.visible = false; m.phase = 'ride'; const b = m.toSea ? { x: LINES[N], z: Math.max(30, Math.min(SIZE - 30, m.a.z + (m.a.z < SIZE / 2 ? 1 : -1) * (90 + rnd() * 60))) } : nodeAway(m.a.x, m.a.z, 120, 230); target = b; RT.clearSparks(); routeTo(b.x, b.z); window.SBFeel.gold(); }
         else setPop(d < 25 ? `Slow down next to ${m.who || 'them'}.` : (m.lines[0] || 'Pick up your passenger.'), m.title);
       } else {
         m.lt += dt; const talk = m.talk || [];
@@ -1218,13 +1232,13 @@ const TYPES = {
   parking: {
     setup(m) {
       const p = midAway(px_(), pz_(), 90, 200), off = 3.3; m.bay = { x: p.x + (p.axis === 'z' ? off : 0), z: p.z + (p.axis === 'x' ? off : 0), axis: p.axis };
-      bay.visible = true; bay.position.set(m.bay.x, .32, m.bay.z); bay.rotation.y = p.axis === 'z' ? 0 : Math.PI / 2; m.still = 0;
+      bay.visible = true; bay.position.set(m.bay.x, .32, m.bay.z); bay.rotation.y = p.axis === 'z' ? 0 : Math.PI / 2; m.still = 0; m.tol = m.tight ? 2.5 : 3.4; bay.scale.setScalar(m.tight ? .78 : 1);
       target = { x: m.bay.x, z: m.bay.z }; routeTo(m.bay.x, m.bay.z);
     },
     step(m, dt, ax, az) {
       const d = Math.hypot(ax - m.bay.x, az - m.bay.z);
-      bay.userData.fill.material.opacity = d < 3.4 ? .55 + Math.sin(total * 10) * .2 : .3;
-      if (S.mode === 'car' && d < 3.4 && Math.abs(S.v) < 1.2) m.still += dt; else m.still = 0;
+      bay.userData.fill.material.opacity = d < m.tol ? .55 + Math.sin(total * 10) * .2 : .3;
+      if (S.mode === 'car' && d < m.tol && Math.abs(S.v) < 1.2) m.still += dt; else m.still = 0;
       if (d < 20) setPop(S.v > 1.2 ? 'Let go of GAS to roll to a stop inside the box.' : 'Nearly… stop inside the box.', m.title);
       if (m.still > .5) return true;
     }
@@ -1249,13 +1263,13 @@ const TYPES = {
   },
   lamprun: {
     setup(m) {
-      const b = nodeAway(px_(), pz_(), 160, 260); target = { ...b }; const pts = routeTo(b.x, b.z, true, true);
-      // 6 dark street lamps along the way
+      const NL = m.n || 6, b = m.prom ? { x: LINES[N], z: pz_() < SIZE / 2 ? SIZE - 20 : 20 } : nodeAway(px_(), pz_(), 160, 260); target = { ...b }; const pts = routeTo(b.x, b.z, true, true);
+      // dark street lamps along the way (6, or more on harder days)
       let total = 0; for (let s = 0; s < pts.length - 1; s++) total += Math.hypot(pts[s + 1][0] - pts[s][0], pts[s + 1][1] - pts[s][1]);
       m.lamps = []; let acc = 0, k = 1;
-      for (let s = 0; s < pts.length - 1 && m.lamps.length < 6; s++) {
+      for (let s = 0; s < pts.length - 1 && m.lamps.length < NL; s++) {
         const [x0, z0] = pts[s], [x1, z1] = pts[s + 1], L = Math.hypot(x1 - x0, z1 - z0);
-        while (k <= 6 && acc + L >= total * k / 7) { const t = (total * k / 7 - acc) / L, nx = -(z1 - z0) / L, nz = (x1 - x0) / L; m.lamps.push({ x: x0 + (x1 - x0) * t + nx * 6.2, z: z0 + (z1 - z0) * t + nz * 6.2, rx: x0 + (x1 - x0) * t, rz: z0 + (z1 - z0) * t, on: false }); k++; }
+        while (k <= NL && acc + L >= total * k / (NL + 1)) { const t = (total * k / (NL + 1) - acc) / L, nx = -(z1 - z0) / L, nz = (x1 - x0) / L; m.lamps.push({ x: x0 + (x1 - x0) * t + nx * 6.2, z: z0 + (z1 - z0) * t + nz * 6.2, rx: x0 + (x1 - x0) * t, rz: z0 + (z1 - z0) * t, on: false }); k++; }
         acc += L;
       }
       lamps.post.visible = lamps.head.visible = true; lamps.post.count = lamps.head.count = m.lamps.length;
@@ -1329,10 +1343,11 @@ function startMission(def, cb) {
     if (want !== 'car') flashMsg(`Today you ride ${VEH[want].name}!`);
   }
   T.setup(MS);
+  if (MS.tod || tod !== (todMode === 'auto' ? clockTod() : todMode)) worldTodIfFree();   // some missions happen at night or at sunset
   mt = 0; syncButtons(); hud();
 }
 function cruise(text) {
-  clearActors(); MS = null; cruising = true; busy = false;
+  clearActors(); const hadTod = MS && MS.tod; MS = null; cruising = true; busy = false; if (hadTod) worldTodIfFree();
   cruiseText = text || 'Cruise the bay. Your lights stay on.'; cruiseCarHint = /GET IN/.test(cruiseText) && !(S.mode === 'car' && S.veh === 'car'); cruiseT = 0; lastCruisePop = '';
   $('pop').style.background = '#3a2a6e'; setPop(cruiseText, 'FREE DRIVE', 'TODAY IS DONE'); spawnStars(); beamMat.color.set('#ffcf3f'); ring.material.color.set('#ffcf3f'); arrow.material.color.set('#ffcf3f'); if (busWaiting) { busWaiting = false; setTimeout(() => showUnlock(BONUS.find(b => b.id === 'bus')), 1500); }
   syncButtons(); hud();
@@ -1410,7 +1425,7 @@ function setTod(k) {
   lampHeadMat.color.set(t.n > .5 ? '#ffd27a' : '#f2eee8').multiplyScalar(t.n > .5 ? 2.2 : 1); shopMat.emissiveIntensity = .15 + t.win * .9;
   skyMat.uniforms.ss.value = t.disk ? 1 : 0; if (t.disk) skyMat.uniforms.sc.value.set(t.disk);
 }
-function worldTod() { setTod(todMode === 'auto' ? clockTod() : todMode); document.querySelectorAll('#todSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === todMode)); }
+function worldTod() { setTod(MS && MS.tod ? MS.tod : todMode === 'auto' ? clockTod() : todMode); document.querySelectorAll('#todSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === todMode)); }
 
 // ---------- input ----------
 const pad = { steer: 0, gas: false };
@@ -1691,7 +1706,7 @@ function step(dt) {
         S.bounceH = Math.atan2(-dx, -dz); S.bounceT = .35;
         S.v = Math.max(S.v * (dot < -.7 ? .6 : .85), S.stopping ? 0 : Math.min(S.v, 7));
         r.x += r.nx * .7; r.z += r.nz * .7;
-        S.hop = .25; S.trauma = Math.min(1, (S.trauma || 0) + .35); window.SBFeel.wall();
+        S.hop = .25; S.trauma = Math.min(1, (S.trauma || 0) + .35); window.SBFeel.wall(); if (MS) MS.bumps = (MS.bumps || 0) + 1;
       }
     }
     if ((S.bounceT || 0) > 0) { S.bounceT -= dt; let d = S.bounceH - S.h; d = Math.atan2(Math.sin(d), Math.cos(d)); S.h += d * Math.min(1, dt * 14); }

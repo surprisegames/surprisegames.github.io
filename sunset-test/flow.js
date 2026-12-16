@@ -46,6 +46,67 @@
   };
   const ORDER = ['escort', 'delivery', 'follow', 'find', 'lamprun', 'gather', 'passenger', 'parking', 'photo', 'foot'];
   const missionFor = day => ORDER[(day - 2 + ORDER.length * 10) % ORDER.length];
+  // every mission comes in 3 versions: round 1 is the first one above, rounds 2 and 3 change the place, the person, the ride, the time of day and a twist.
+  // So in a 60-day plan the same version comes back at most twice, and only after all the others.
+  const VARS = {
+    escort: [
+      { who: 'Mrs Pim', col: '#c86bff', title: 'Mrs Pim\'s market bags', theme: 'help', tod: 'day', slow: 'Not so fast! Mrs Pim has heavy bags. Wait for her.', thanks: '"Slow and steady! My bags and I made it. Thank you!"',
+        lines: ['Mrs Pim: "My market bags are so heavy today. Could you walk me across, nice and slowly?"', 'Nice and slow to the ring.'], teaser: 'Mrs Pim has very heavy shopping bags…' },
+      { tod: 'night', dMin: 110, dMax: 240, title: 'Grandma Lou after dark', thanks: '"What a gentle helper. The night feels friendlier with you around."',
+        lines: ['Grandma Lou: "I stayed too long at the café and now it\'s dark. Could you come and walk me over?"'], teaser: 'Grandma Lou is out late tonight…' }],
+    delivery: [
+      { who: 'Chef Tomo', veh: 'van', col: '#ff8fb1', tag: 'DELIVERY · THE CAKE VAN', title: 'The wobbly cake', theme: 'ready', tod: 'sunset', gentle: 'Careful! The cake wobbled!', thanks: '"Not a crumb out of place. You are a cake hero!"',
+        lines: ['Chef Tomo: "This giant cake is for the festival. Drive it to the stall, gently. Try not to bump anything!"'], teaser: 'Chef Tomo baked a giant cake…' },
+      { who: 'Benny', col: '#3fb8ff', tag: 'DELIVERY · 3 STOPS', title: 'Morning newspapers', theme: 'tidy', tod: 'day', stops: 3, thanks: '"Three stops, all on time! The whole bay knows the news."',
+        lines: ['Benny: "The Sunset Bay News is printed! Take Rosa\'s motorbike and drop papers at three stops."', 'Next stop!'], teaser: 'Benny needs papers taken to three stops…' }],
+    follow: [
+      { who: 'Mr Ade', veh: 'bike', col: '#ff5fa2', tag: 'CHASE · ROSA\'S MOTORBIKE', title: 'The runaway ice cream van', theme: 'help', tod: 'sunset', noPolice: true,
+        chase: 'Catch the ice cream van (red light).', meter: 'Stopping', caughtMsg: 'Got it! The van has stopped safely.', thanks: '"You stopped it! Ice cream for the whole street!"',
+        lines: ['Mr Ade: "The ice cream van rolled away with nobody inside! Take the motorbike, ride close and bump it gently until it stops."'], teaser: 'Something is rolling down the street…' },
+      { tod: 'night', need: 8, fast: 1.15, title: 'The night getaway', thanks: '"A night chase and you never gave up. The town is proud of you!"',
+        lines: ['Officer Mia: "The getaway van is back, and this time it\'s dark! Follow its red light and bump it to stop it."'], teaser: 'Officer Mia is on night patrol…' }],
+    find: [
+      { tod: 'night', hint: 26, title: 'Biscuit in the dark', thanks: '"You found him in the dark! Biscuit, you silly pup!"',
+        lines: ['Dot: "Biscuit slipped out after dinner! Drive to the crossing, then follow his paw prints."'], teaser: 'Biscuit has slipped out again…' },
+      { who: 'Kai', veh: 'buggy', beach: true, col: '#2ab3ff', title: 'A pup on the beach', tod: 'day', thanks: '"There you are, Pepper! Thanks for bringing her back."',
+        lines: ['Kai: "Pepper the beach pup chased a seagull and got lost! Take my buggy and follow the paw prints in the sand."'], teaser: 'Pepper the beach pup is missing…' }],
+    lamprun: [
+      { n: 8, tod: 'night', title: 'Night lamp run', thanks: '"Eight lamps! The old streets glow again."',
+        lines: ['Mr Ade: "Eight lamps went dark tonight. Hop in the lamp van and switch them all on!"', 'Drive past the dark lamps.'], teaser: 'Eight lamps need fixing tonight…' },
+      { prom: true, n: 7, tod: 'sunset', title: 'Seafront lights', thanks: '"The seafront sparkles! Everyone on the beach is cheering."',
+        lines: ['Mr Ade: "The lamps along the seafront are out. Drive along the promenade and light them up!"', 'Drive past the seafront lamps.'], teaser: 'The seafront lamps are out…' }],
+    gather: [
+      { who: 'Captain Jo', veh: 'boat', col: '#2ad4c4', tag: 'GATHER · SPEEDBOAT', title: 'Floating lanterns', tod: 'sunset', thanks: '"Every lantern back on board! Well steered, captain."',
+        lines: ['Captain Jo: "Festival lanterns fell into the bay! Take my speedboat and scoop them up."', 'Scoop up the lanterns.'], teaser: 'Lanterns are floating in the bay…' },
+      { who: 'Rosa', veh: 'bike', col: '#ff2fa8', tag: 'GATHER · ROSA\'S MOTORBIKE', title: 'Café lanterns', tod: 'day', thanks: '"All my lanterns! The café looks perfect again."',
+        lines: ['Rosa: "The wind blew my café lanterns into the streets! Ride my motorbike and collect them."', 'Collect the lanterns.'], teaser: 'The wind blew Rosa\'s lanterns away…' }],
+    passenger: [
+      { who: 'Captain Jo', col: '#2ad4c4', title: 'A lift for Captain Jo', toSea: true, tod: 'sunset', thanks: '"Thanks for the lift! Come sailing any time."',
+        lines: ['Captain Jo is waiting by the road. Pick up Captain Jo!'],
+        talk: ['"Thanks! My boat is waiting down by the sea."', '"I saved up for that boat for a long, long time."', '"Every week I put a little bit away. Some weeks very little."', '"But little bits add up. One day I counted, and there it was!"', '"Now I take the whole bay out on the water."'],
+        teaser: 'Captain Jo needs a lift to the boat…' },
+      { who: 'Kai', col: '#1f6fe0', title: 'Kai\'s night shift', tod: 'night', theme: 'ready', thanks: '"Right on time. Thanks for the ride!"',
+        lines: ['Kai is waiting by the road. Pick up Kai!'],
+        talk: ['"Hi! Night lifeguard shift tonight."', '"I\'m saving for a new rescue board."', '"I keep a jar by my door. Spare coins go straight in."', '"When it\'s full, I count it with my little sister."', '"She\'s saving too. For a kite!"'],
+        teaser: 'Kai needs a ride to the night shift…' }],
+    parking: [
+      { tight: true, veh: 'sports', tod: 'sunset', title: 'A tight spot', thanks: '"Right in the middle of a tiny box! Super parking."',
+        lines: ['Benny: "My new delivery box is extra small. Can you stop Mia\'s sports car right inside it?"'], teaser: 'Benny painted an extra small box…' },
+      { who: 'Mr Ade', veh: 'van', col: '#ffb000', tod: 'night', title: 'Park the lamp van', thanks: '"Parked like a pro, even in the dark!"',
+        lines: ['Mr Ade: "Park my big lamp van in the box. It\'s heavy, so let go of GAS early!"'], teaser: 'Mr Ade needs the lamp van parked…' }],
+    photo: [
+      { who: 'Rosa', veh: 'bike', col: '#ff2fa8', tag: 'PHOTO · ROSA\'S MOTORBIKE', title: 'A photo for the café wall', tod: 'sunset', thanks: '"Beautiful! That one goes right above the counter."',
+        lines: ['Rosa: "Ride my motorbike to the photo spot and take a sunset picture for the café wall."'], teaser: 'Rosa wants a sunset photo…' },
+      { tod: 'night', title: 'Moonlight photo', thanks: '"The bay at night! That\'s my favourite photo ever."',
+        lines: ['Kai: "The bay looks magic at night. Take my buggy onto the sand and snap a moonlight photo."'], teaser: 'Kai wants a night photo of the bay…' }],
+    foot: [
+      { who: 'Nell', col: '#ff8a3d', title: 'Two lost festival bells', goals: 2, found: 'Found a bell! One more…', tod: 'day', thanks: '"Both bells! Now the parade can ring."',
+        lines: ['Nell: "Two festival bells fell off the cart on the beach. Park by the sand and run to find them both!"', 'Hold WALK to run. Find both bells.'], teaser: 'Two festival bells are lost on the beach…' },
+      { far: true, tod: 'night', title: 'The night beach run', thanks: '"You found it in the dark! Super fast feet."',
+        lines: ['Kai: "A festival bulb is glowing far out on the beach. Park by the sand and run to it!"', 'Hold WALK. Follow the glow!'], teaser: 'Something is glowing far out on the beach…' }]
+  };
+  const variantFor = day => Math.floor(Math.max(0, day - 2) / ORDER.length) % 3;
+  const missionDef = (day, type = missionFor(day), v = variantFor(day)) => Object.assign({ type, variant: v }, MIS[type], v ? VARS[type][v - 1] : {});
 
   // helper jobs: work in any home, safe for 7+ (no cooking, no sharp things, no cleaning sprays)
   const JOBS = [
@@ -191,7 +252,7 @@
 
   // ---------- each day ----------
   function startDay() {
-    const day = G.st.day + 1, type = missionFor(day), m = Object.assign({ type }, MIS[type]);
+    const day = G.st.day + 1, m = missionDef(day), type = m.type;
     ctx = { day, type, m };
     game.startMission(m, missionDone);
   }
@@ -285,7 +346,7 @@
   }
   function dayEnd(info, district) {
     const v = E().view(G.st), done = G.st.done;
-    const nextType = missionFor(G.st.day + 1), teaser = done ? 'The Festival of Lights is ready!' : `Tomorrow: ${MIS[nextType].teaser}`;
+    const teaser = done ? 'The Festival of Lights is ready!' : `Tomorrow: ${missionDef(G.st.day + 1).teaser}`;
     const dn = district ? game.DISTRICTS.find(d => d.id === district).name : '';
     open(`<p class="k">DAY ${G.st.day} OF ${G.st.days} · ${money(v.saved)} OF ${money(v.goal)}</p>
       <h1>${done ? 'You did it!' : district ? dn + ' is glowing!' : 'See you tomorrow!'}</h1>
@@ -448,12 +509,13 @@
       $('vidClose').onclick = () => { try { vid.pause(); } catch (e) { } $('vidSheet').hidden = true; };
       if (G && G.setup) $('howBtn').textContent = '▶ Watch how to play';
       // TEST ONLY (removed before sale): ?try=<mission> plays one mission straight away, without touching the saved game.
-      const tryM = new URLSearchParams(location.search).get('try');
+      const [tryM, tryV] = (new URLSearchParams(location.search).get('try') || '').split('.');
       if (tryM && MIS[tryM]) {
-        $('goBtn').textContent = 'Test: ' + MIS[tryM].title;
+        const tdef = missionDef(0, tryM, Math.max(0, Math.min(2, (+tryV || 1) - 1)));
+        $('goBtn').textContent = 'Test: ' + tdef.title;
         $('goBtn').onclick = () => {
           $('startSheet').hidden = true; game.begin();
-          game.startMission(Object.assign({ type: tryM }, MIS[tryM]), () => {
+          game.startMission(tdef, () => {
             open(`<p class="k">TEST RIDE</p><h1>Mission done!</h1><p>Your saved game was not changed.</p>${btn('tAgain', 'Play it again')}`);
             $('tAgain').onclick = () => location.reload();
           });
