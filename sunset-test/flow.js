@@ -68,7 +68,7 @@
     find: [
       { tod: 'night', hint: 26, title: 'Biscuit in the dark', thanks: '"You found him in the dark! Biscuit, you silly pup!"',
         lines: ['Dot: "Biscuit slipped out after dinner! Drive to the crossing, then follow his paw prints."'], teaser: 'Biscuit has slipped out again…' },
-      { who: 'Kai', veh: 'buggy', beach: true, col: '#2ab3ff', title: 'A pup on the beach', tod: 'day', thanks: '"There you are, Pepper! Thanks for bringing her back."',
+      { who: 'Kai', pet: 'Pepper', veh: 'buggy', beach: true, col: '#2ab3ff', title: 'A pup on the beach', tod: 'day', thanks: '"There you are, Pepper! Thanks for bringing her back."',
         lines: ['Kai: "Pepper the beach pup chased a seagull and got lost! Take my buggy and follow the paw prints in the sand."'], teaser: 'Pepper the beach pup is missing…' }],
     lamprun: [
       { n: 8, tod: 'night', title: 'Night lamp run', thanks: '"Eight lamps! The old streets glow again."',

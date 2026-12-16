@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12160846';
-import { makeRoute } from './route.js?v=12160846';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12161127';
+import { makeRoute } from './route.js?v=12161127';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -1099,7 +1099,7 @@ const TYPES = {
       if (!g.follow) {
         const d = Math.hypot(ax - g.x, az - g.z);
         helpSign.visible = true; helpSign.position.set(g.x, 3.4 + Math.sin(total * 4) * .15, g.z);
-        if (S.mode === 'car' && d < 16) setPop('Tap GET OUT and walk to Grandma Lou.', m.title);
+        if (S.mode === 'car' && d < 16) setPop(`Tap GET OUT and walk to ${m.who || 'Grandma Lou'}.`, m.title);
         if (S.mode === 'foot' && d < 4.5) { g.follow = true; target = { x: g.tx, z: g.tz }; RT.show([[g.x, g.z], [g.tx, g.tz]], m.col); setPop('Walk her slowly to the ring on the other side. Cars are waiting.'); }
       } else {
         const bx = S.px - Math.sin(S.ph) * 1.3, bz = S.pz - Math.cos(S.ph) * 1.3;
@@ -1130,8 +1130,8 @@ const TYPES = {
     step(m, dt, ax, az) {
       dog.rotation.y = total * .8; dog.position.y = Math.abs(Math.sin(total * 6)) * .15;
       const dz = Math.hypot(ax - m.zone.x, az - m.zone.z);
-      if (m.phase === 'go' && dz < 24) { m.phase = 'sniff'; RT.hide(); target = null; setPop('Follow the paw prints to find Biscuit!', m.title); }
-      if (m.phase === 'sniff') { m.inZone += dt; if (m.inZone > (m.hint || 18)) { target = { ...m.dog }; setPop('Biscuit is close! Follow the arrow.', m.title); } }
+      if (m.phase === 'go' && dz < 24) { m.phase = 'sniff'; RT.hide(); target = null; setPop(`Follow the paw prints to find ${m.pet || 'Biscuit'}!`, m.title); }
+      if (m.phase === 'sniff') { m.inZone += dt; if (m.inZone > (m.hint || 18)) { target = { ...m.dog }; setPop(`${m.pet || 'Biscuit'} is close! Follow the arrow.`, m.title); } }
       if (Math.hypot(ax - m.dog.x, az - m.dog.z) < 6.5) return true;
     }
   },
