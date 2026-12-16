@@ -268,11 +268,12 @@ var NTStory = {
    "clue": "Your ticket was punched twice.",
    "tease": "A trumpet call that breaks off.",
    "act": {
-    "btn": "Hand over your ticket",
-    "hint": "Tap the ticket",
-    "taps": 1,
+    "btn": "Let him punch it twice",
+    "hint": "Tap the ticket twice: once for you, once for the empty seat",
+    "taps": 2,
     "fx": [
-     "click, click"
+     "click",
+     "click"
     ]
    },
    "after": "He punches it twice. Once for you, and once more, slowly, for the empty seat across from you. 'Some seats are booked a very long time in advance,' he says, and he moves on before you can ask.",
@@ -594,11 +595,14 @@ var NTStory = {
    "tease": "One more photograph.",
    "note": "Who wrote to you? Change your answer if you like.",
    "act": {
-    "btn": "Look closer",
-    "hint": "Tap the photograph",
-    "taps": 1,
+    "btn": "Count the faces",
+    "hint": "Tap the photograph four times, one face at a time",
+    "taps": 4,
     "fx": [
-     ""
+     "one",
+     "two",
+     "three",
+     "four"
     ]
    },
    "after": "Margit is in the middle, laughing. Beside her stand a young conductor in an oversized cap, a girl with a violin case and a boy with rolled maps under his arm. On the back, in violet ink: Who wrote to you? Change your answer if you like.",

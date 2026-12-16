@@ -45,3 +45,15 @@
   4. 4-The-Night-Train-Offline-copy.html (827 KB, cała gra w jednym pliku).
 - Wydruki: jak korzystać, trasa 30 miast, dziennik opłat (60 biletów), podejrzani, notes detektywa (2 strony), etykiety na słoik, złoty bilet. Czarno-białe, druk 100%.
 - Skrypty: `tests/build-offline.js` (kopia offline), `tests/make-pdfs.js` (PDF-y + podgląd stron, sprawdza, czy nic nie wychodzi poza stronę i czy fonty się ładują), `tests/offline-copy.js` (kopia z dysku przy zablokowanej sieci: od startu do złotego biletu, zamknięcie i ponowne otwarcie, 0 zapytań do sieci).
+
+## Unikalność w najdłuższym planie (Grand Tour, 60 stacji)
+
+Policzone skryptem dla planu 60 stacji:
+- 60 stacji, żadna nie ma tej samej treści: 30 pierwszych połówek rozdziałów „w drodze” (30 różnych krajobrazów) i 30 drugich połówek w mieście.
+- 30 rozdziałów, 30 akcji, 60 opcji wyboru, 60 odpowiedzi, 30 wskazówek, 60 ilustracji: 0 powtórzeń tekstu.
+- Akcje w tej samej formie były 2 razy, teraz już się różnią:
+  - bilet: Paryż „podaj bilet” (1 stuknięcie) i Kraków „niech skasuje dwa razy” (2 stuknięcia: dla Ciebie i dla pustego miejsca);
+  - zdjęcie: Warszawa „spójrz na zdjęcie” (1 stuknięcie) i Florencja „policz twarze” (4 stuknięcia).
+- Ten sam przedmiot wraca najwyżej 2 razy i za każdym razem z inną czynnością: mapa (rozwiń / dorysuj brakującą linię), pozytywka (podnieś wieko / nakręć), klucz (nakręć pozytywkę / przekręć drugi klucz).
+- Typowanie autora wraca 2 razy (rozdziały 10 i 20); za drugim razem możesz zmienić zdanie, a gra pokazuje, w którą stronę prowadzą Twoje wybory.
+- Do decyzji: w Grand Tour 30 stacji „w drodze” to czytanie pierwszej połowy rozdziału bez akcji i bez wyboru („Keep this page for tomorrow”). Treść i obrazek są za każdym razem inne, ale forma tych 30 dni jest ta sama.
