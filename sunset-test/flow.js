@@ -437,18 +437,18 @@
       game.lightUp({ from: units(), to: units(), amt: E().view(G.st).saved, party: true, title: `${G.st.name.toUpperCase()}!`, note: `Nell: "One coin a day. That's how you light a city. And look at you: you did it too."` }).then(certificate);
     });
   }
-  function certificate() {
-    const v = E().view(G.st), c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
+  function certificate(demo) {   // demo: { name, saved, days, started } for the test link
+    const d = demo || { name: G.st.name, saved: E().view(G.st).saved, days: G.st.log.length, started: G.started || '' }, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#2a1a5e'); g.addColorStop(.6, '#7b2f8f'); g.addColorStop(1, '#ff7a6b'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
     x.strokeStyle = '#ffcf3f'; x.lineWidth = 14; x.strokeRect(40, 40, 1000, 1270); x.lineWidth = 3; x.strokeRect(66, 66, 948, 1218);
     for (let i = 0; i < 60; i++) { x.fillStyle = ['#ffe08a', '#ff9fd0', '#a6e3ff'][i % 3]; x.beginPath(); x.arc(110 + (i % 15) * 61, i < 30 ? 120 + Math.floor(i / 15) * 34 : 1150 + Math.floor((i - 30) / 15) * 34, 7, 0, 7); x.fill(); }
     x.textAlign = 'center'; x.fillStyle = '#ffe08a'; x.font = '120px Anton, Impact, sans-serif'; x.fillText('SUNSET BAY', 540, 360);
     x.font = '44px Anton, Impact, sans-serif'; x.fillText('CERTIFICATE OF LIGHTS', 540, 430);
     x.fillStyle = '#ffffff'; x.font = '40px DMS, sans-serif'; x.fillText('This certifies that the saver of', 540, 560);
-    x.fillStyle = '#ffcf3f'; x.font = '110px Anton, Impact, sans-serif'; x.fillText(G.st.name.toUpperCase().slice(0, 18), 540, 700);
-    x.fillStyle = '#ffffff'; x.font = '44px DMS, sans-serif'; x.fillText(`saved ${money(v.saved)} in ${G.st.log.length} saving days`, 540, 800);
+    x.fillStyle = '#ffcf3f'; x.font = '110px Anton, Impact, sans-serif'; x.fillText(d.name.toUpperCase().slice(0, 18), 540, 700);
+    x.fillStyle = '#ffffff'; x.font = '44px DMS, sans-serif'; x.fillText(`saved ${money(d.saved)} in ${d.days} saving days`, 540, 800);
     x.fillText('and lit up all 10 places in Sunset Bay.', 540, 860);
-    x.font = '34px DMS, sans-serif'; x.fillStyle = '#ffe9f4'; x.fillText(`${G.started || ''} → ${today()}`, 540, 960);
+    x.font = '34px DMS, sans-serif'; x.fillStyle = '#ffe9f4'; x.fillText(`${d.started} → ${today()}`, 540, 960);
     x.fillStyle = '#ffffffaa'; x.font = '28px DMS, sans-serif'; x.fillText('SurpriseGames · Sunset Bay Savings Run', 540, 1260);
     const url = c.toDataURL('image/png');
     open(`<p class="k">FESTIVAL OF LIGHTS</p><h1>All of Sunset Bay is lit!</h1><img class="cert" src="${url}" alt="Your certificate">
@@ -510,7 +510,16 @@
       if (G && G.setup) $('howBtn').textContent = '▶ Watch how to play';
       // TEST ONLY (removed before sale): ?try=<mission> plays one mission straight away, without touching the saved game.
       const [tryM, tryV] = (new URLSearchParams(location.search).get('try') || '').split('.');
-      if (tryM && MIS[tryM]) {
+      if (tryM === 'finale') {   // the Festival parade with every place lit, then the fireworks and a sample certificate
+        $('goBtn').textContent = 'Test: The Festival parade';
+        $('goBtn').onclick = () => {
+          $('startSheet').hidden = true; game.begin(); game.setLights(LM0 + LMREST, 0);
+          game.startMission({ type: 'finale', col: '#ffcf3f', tag: 'FESTIVAL OF LIGHTS', title: 'The parade', lmLabels: game.landmarks.map(L => L.name), lines: ['Nell: "Tonight we drive the whole route. Every place you lit!"'] }, () => {
+            game.lightUp({ from: LM0 + LMREST, to: LM0 + LMREST, amt: 120, party: true, title: 'BIKE!', note: `Nell: "One coin a day. That's how you light a city. And look at you: you did it too."` })
+              .then(() => certificate({ name: 'Bike', saved: 120, days: 30, started: today() }));
+          });
+        };
+      } else if (tryM && MIS[tryM]) {
         const tdef = missionDef(0, tryM, Math.max(0, Math.min(2, (+tryV || 1) - 1)));
         $('goBtn').textContent = 'Test: ' + tdef.title;
         $('goBtn').onclick = () => {
@@ -526,6 +535,7 @@
       $('skipBtn').onclick = () => { $('menuSheet').hidden = true; if (!G) return; G.last = null; save(); hudSync(); if (!game.busy || !sheet.hidden) { close(); game.endScene(); startDay(); } };
       $('resetAll').onclick = () => { if (confirm('Delete all progress in this test?')) { localStorage.removeItem(KEY); localStorage.removeItem('sg-sunset-stars'); ['sg-sunset-ride', 'sg-sunset-spent', 'sg-sunset-won', 'sg-sunset-bankseen', 'sg-sunset-treat', 'sg-sunset-coin'].forEach(k => localStorage.removeItem(k)); location.reload(); } };
       title(); hudSync();
+      if (tryM && (tryM === 'finale' || MIS[tryM])) $('goBtn').textContent = tryM === 'finale' ? 'Test: The Festival parade' : 'Test: ' + missionDef(0, tryM, Math.max(0, Math.min(2, (+tryV || 1) - 1))).title;   // TEST ONLY
     },
     menuOpen,
     get state() { return G; }, codeOf, fromCode, sync() { hudSync(); }
