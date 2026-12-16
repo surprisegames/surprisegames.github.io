@@ -34,3 +34,14 @@
 - W dzienniku („Read chapter again”) widać też Twój wybór i odpowiedź.
 - Stare zapisy działają dalej.
 - Testy: symulacja 103 500 podróży, 0 błędów; Playwright w 12 rozmiarach, 0 błędów, odpowiedź sprawdzona w każdym; offline OK. Arkusz `screens-sheet.png` odświeżony (z ekranem „Odpowiedź”).
+
+## Wersja do sprzedaży i pliki dla kupującego
+
+- Folder `nighttrain/`: ta sama gra bez testów (link: surprisegames.github.io/nighttrain/). Klucz zapisu bez zmian (`sg-nighttrain`).
+- Pliki (osobno, bez zip):
+  1. 1-START-HERE-The-Night-Train.pdf (2 strony: link, QR, 3 kroki, pliki, zasady, co gdy coś nie działa). QR odczytany testowo: prowadzi do surprisegames.github.io/nighttrain/.
+  2. 2-The-Night-Train-Printables-A4.pdf (9 stron, styl A: bilety vintage).
+  3. 3-The-Night-Train-Printables-US-Letter.pdf (9 stron).
+  4. 4-The-Night-Train-Offline-copy.html (827 KB, cała gra w jednym pliku).
+- Wydruki: jak korzystać, trasa 30 miast, dziennik opłat (60 biletów), podejrzani, notes detektywa (2 strony), etykiety na słoik, złoty bilet. Czarno-białe, druk 100%.
+- Skrypty: `tests/build-offline.js` (kopia offline), `tests/make-pdfs.js` (PDF-y + podgląd stron, sprawdza, czy nic nie wychodzi poza stronę i czy fonty się ładują), `tests/offline-copy.js` (kopia z dysku przy zablokowanej sieci: od startu do złotego biletu, zamknięcie i ponowne otwarcie, 0 zapytań do sieci).
