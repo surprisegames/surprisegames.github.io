@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12160732';
-import { makeRoute } from './route.js?v=12160732';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12160846';
+import { makeRoute } from './route.js?v=12160846';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -1117,8 +1117,8 @@ const TYPES = {
       let z0 = nodeAway(px_(), pz_(), 100, 200), p;
       if (m.beach) {   // on the sand by the promenade
         const zz = Math.max(40, Math.min(SIZE - 40, z0.z)); z0 = { x: LINES[N], z: zz };
-        let q = null; for (let k = 0; k < 40 && !q; k++) { const x = PROM + 10 + rnd() * 16, z = zz + (rnd() < .5 ? -1 : 1) * (16 + rnd() * 16); if (clearSpot(x, z, 2)) q = { x, z, axis: 'x' }; }
-        p = q || { x: PROM + 14, z: zz + 20, axis: 'x' };
+        let q = null; for (let k = 0; k < 40 && !q; k++) { const x = PROM + 10 + rnd() * 16, z = zz + (rnd() < .5 ? -1 : 1) * (16 + rnd() * 16); if (Math.abs(z - GAR.z) > 16 && Math.abs(z - 330) > 14 && [0, .25, .5, .75, 1].every(f => clearSpot(PROM - 2 + (x - PROM + 2) * f, z, 2))) q = { x, z, axis: 'x' }; }   // clear straight run from the promenade, away from the Garage and pier
+        p = q || { x: PROM + 20, z: Math.abs(zz + 24 - GAR.z) > 16 ? zz + 24 : zz - 24, axis: 'x' };
       } else p = midAway(z0.x, z0.z, 14, 34);
       m.zone = z0; m.dog = p; dog.visible = true; dog.position.set(p.x + (p.axis === 'z' ? 3 : 0), 0, p.z + (p.axis === 'x' ? 3 : 0)); m.dog = { x: dog.position.x, z: dog.position.z };
       // paw prints from the crossing towards the dog
