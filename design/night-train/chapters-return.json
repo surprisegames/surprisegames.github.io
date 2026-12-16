@@ -1,0 +1,502 @@
+{
+ "title": "The Night Train: The Return Journey",
+ "story": 2,
+ "premise": "Months after Lisbon, a second ticket arrives: The way back is never the same way. Carriage 7 this time, and thirty new cities. On this train, lost things keep finding their owners: a glove, a ring, a letter returned at every station. Someone aboard is the Keeper of Lost Things, and they are saving something for you.",
+ "when": "Played automatically as the player's second journey, or as stations 31 to 60 of the Grand Tour. Works whichever ending the player got in story 1.",
+ "suspects": {
+  "P": "The Porter: young, quick, carries everyone's luggage and somehow knows what is inside it.",
+  "F": "The Photographer: photographs every station at night with an old folding camera.",
+  "G": "The Lady in Grey: always books the seat next to yours and reads letters that are never addressed to her."
+ },
+ "rules_for_engine": "Same as story 1: each choice adds 1 point to the suspect in brackets; ending = most points (tie: most recent). Guesses at chapters 10 and 20, never blocking.",
+ "chapters": [
+  {
+   "n": 1,
+   "city": "Bilbao",
+   "tease": "carriage seven",
+   "head": "Bilbao, rain on silver walls",
+   "text": "The second ticket came without a note, only a pressed flower and the words: The way back is never the same way. Carriage 7 smells of rain and cedar. A porter takes your bag before you can lift it and says, 'Light. You are carrying less than last time.'",
+   "a": [
+    "Ask how he knows",
+    "P"
+   ],
+   "b": [
+    "Let him carry it",
+    "G"
+   ],
+   "clue": "The porter knows how heavy your last bag was."
+  },
+  {
+   "n": 2,
+   "city": "Bordeaux",
+   "tease": "a glove returned",
+   "head": "Bordeaux, vineyards in the dark",
+   "text": "A woman across the aisle gasps: her lost glove, gone for ten years, lies folded on her seat. Nobody saw who put it there. The lady in grey beside you keeps reading a letter, but she is smiling.",
+   "a": [
+    "Ask the woman where she lost it",
+    "F"
+   ],
+   "b": [
+    "Watch the lady in grey",
+    "G"
+   ],
+   "clue": "Lost things are being returned on this train."
+  },
+  {
+   "n": 3,
+   "city": "Lyon",
+   "tease": "a flash at midnight",
+   "head": "Lyon, two rivers meeting",
+   "text": "A flash lights the platform. A man with a folding camera bows an apology. 'I photograph every station at night,' he says. 'Stations remember things that people forget.' He offers to take your picture. You hesitate.",
+   "a": [
+    "Pose for the photo",
+    "F"
+   ],
+   "b": [
+    "Politely refuse",
+    "P"
+   ],
+   "clue": "The photographer believes stations remember."
+  },
+  {
+   "n": 4,
+   "city": "Geneva",
+   "tease": "a lake of stars",
+   "head": "Geneva, a lake full of stars",
+   "text": "The lady in grey finally speaks. 'You finished someone's journey,' she says. 'People who do that always lose something along the way.' She tucks her letter away before you can read the name on it.",
+   "a": [
+    "Ask what you lost",
+    "G"
+   ],
+   "b": [
+    "Ask whose letter it is",
+    "F"
+   ],
+   "clue": "Finishing someone's journey costs something."
+  },
+  {
+   "n": 5,
+   "city": "Strasbourg",
+   "tease": "a ring in the bread",
+   "head": "Strasbourg, a pink cathedral",
+   "text": "At breakfast an old man finds his wedding ring baked into his bread roll, lost forty years ago in a lake. He laughs until he cries. The porter refills his coffee without being asked and winks at you.",
+   "a": [
+    "Ask the porter about the roll",
+    "P"
+   ],
+   "b": [
+    "Ask the old man his story",
+    "F"
+   ],
+   "clue": "The porter was serving at that table."
+  },
+  {
+   "n": 6,
+   "city": "Luxembourg",
+   "tease": "a list of names",
+   "head": "Luxembourg, bridges over a gorge",
+   "text": "On the floor of the corridor you find a long list of names, each with a lost object beside it. A hat. A ring. A glove. Halfway down is your own name, and the line beside it has been left blank.",
+   "a": [
+    "Keep the list",
+    "G"
+   ],
+   "b": [
+    "Leave it where it was",
+    "P"
+   ],
+   "clue": "Your name is on the list. Your object is blank."
+  },
+  {
+   "n": 7,
+   "city": "Bruges",
+   "tease": "canals and bells",
+   "head": "Bruges, bells over canals",
+   "text": "The photographer shows you a picture he took in Lyon. You are in it, but behind you, faint as a reflection, stands a child holding a jam jar full of coins. 'Stations remember,' he repeats softly.",
+   "a": [
+    "Ask to keep the photo",
+    "F"
+   ],
+   "b": [
+    "Ask who the child is",
+    "G"
+   ],
+   "clue": "A child with a jar of coins, behind you in a photo."
+  },
+  {
+   "n": 8,
+   "city": "Ghent",
+   "tease": "a castle by the water",
+   "head": "Ghent, a castle by the water",
+   "text": "The porter carries a battered suitcase that belongs to no one. When you ask, he says it has travelled this line for years, waiting to be claimed. It has your initials scratched into the handle.",
+   "a": [
+    "Try to open it",
+    "P"
+   ],
+   "b": [
+    "Ask the lady in grey about it",
+    "G"
+   ],
+   "clue": "An unclaimed suitcase with your initials."
+  },
+  {
+   "n": 9,
+   "city": "Rotterdam",
+   "tease": "a bridge like a swan",
+   "head": "Rotterdam, a bridge like a swan",
+   "text": "The suitcase is locked with a three-number lock. The lady in grey watches you try. 'Numbers you chose once,' she says, 'when you were very small and very serious about something.'",
+   "a": [
+    "Try your birthday",
+    "G"
+   ],
+   "b": [
+    "Ask the porter for a hint",
+    "P"
+   ],
+   "clue": "The lock code is a childhood number."
+  },
+  {
+   "n": 10,
+   "city": "Bremen",
+   "tease": "who keeps lost things?",
+   "head": "Bremen, four musicians in bronze",
+   "text": "A note in grey ink waits on your pillow: Every lost thing has a keeper. Who keeps yours? Write your guess. You may change it later. Beneath it lies a single faded jam-jar label.",
+   "a": [
+    "The porter",
+    "P"
+   ],
+   "b": [
+    "The photographer",
+    "F"
+   ],
+   "clue": "A faded jam-jar label.",
+   "guess": true
+  },
+  {
+   "n": 11,
+   "city": "Leipzig",
+   "tease": "an organ at dawn",
+   "head": "Leipzig, an organ at dawn",
+   "text": "Organ music drifts from a church near the tracks. The photographer develops pictures in a tiny dark compartment. Every photo from this trip shows the same child with the jar, a little older each time.",
+   "a": [
+    "Look at the photos with him",
+    "F"
+   ],
+   "b": [
+    "Leave him to his work",
+    "P"
+   ],
+   "clue": "The child in the photos is growing up."
+  },
+  {
+   "n": 12,
+   "city": "Dresden",
+   "tease": "a city rebuilt",
+   "head": "Dresden, a city rebuilt stone by stone",
+   "text": "The lady in grey tells you this city was rebuilt from its own broken stones, each one numbered and put back. 'Some things are not lost,' she says. 'Only waiting to be put back in the right place.'",
+   "a": [
+    "Ask what she is waiting for",
+    "G"
+   ],
+   "b": [
+    "Tell her about the child",
+    "F"
+   ],
+   "clue": "Things wait to be put back where they belong."
+  },
+  {
+   "n": 13,
+   "city": "Wrocław",
+   "tease": "tiny bronze dwarfs",
+   "head": "Wrocław, tiny bronze figures everywhere",
+   "text": "Little bronze figures hide all over the station. The porter shows you one holding a jar. 'Someone asked me to point it out to you,' he says, 'and to say: you used to save for something important.'",
+   "a": [
+    "Ask who sent the message",
+    "P"
+   ],
+   "b": [
+    "Try to remember",
+    "G"
+   ],
+   "clue": "You used to save for something important."
+  },
+  {
+   "n": 14,
+   "city": "Poznań",
+   "tease": "two goats at noon",
+   "head": "Poznań, two goats on a clock",
+   "text": "At noon two mechanical goats butt heads on the town hall clock. You laugh, and suddenly remember: you once had a jam jar too. You were saving for something. You never found out what happened to it.",
+   "a": [
+    "Ask the photographer for a picture",
+    "F"
+   ],
+   "b": [
+    "Write the memory down",
+    "G"
+   ],
+   "clue": "You had a savings jar as a child."
+  },
+  {
+   "n": 15,
+   "city": "Vilnius",
+   "tease": "halfway back",
+   "head": "Vilnius, baroque towers",
+   "text": "Halfway. A grey note: You stopped saving the year you moved house. The jar was packed in the wrong box. It went on a long journey without you. The porter suddenly finds something very interesting outside the window.",
+   "a": [
+    "Ask the porter about the box",
+    "P"
+   ],
+   "b": [
+    "Ask the lady how she knows",
+    "G"
+   ],
+   "clue": "The jar was packed in the wrong box."
+  },
+  {
+   "n": 16,
+   "city": "Riga",
+   "tease": "rooftops with cats",
+   "head": "Riga, cats on the rooftops",
+   "text": "Two copper cats arch their backs on a rooftop. The photographer hands you a photo of a removal van, thirty years old, parked by a station. 'Stations remember,' he says. 'This one remembered for you.'",
+   "a": [
+    "Study the van in the photo",
+    "F"
+   ],
+   "b": [
+    "Show it to the porter",
+    "P"
+   ],
+   "clue": "A removal van at a station, thirty years ago."
+  },
+  {
+   "n": 17,
+   "city": "Tallinn",
+   "tease": "walls and towers",
+   "head": "Tallinn, walls and red towers",
+   "text": "The porter admits the battered suitcase came from a lost-property office that closed long ago. 'Thousands of things,' he says. 'Someone tried to send every one of them home. It takes a long time.'",
+   "a": [
+    "Ask who that someone is",
+    "P"
+   ],
+   "b": [
+    "Offer to help",
+    "G"
+   ],
+   "clue": "Someone is returning a whole office of lost things."
+  },
+  {
+   "n": 18,
+   "city": "Helsinki",
+   "tease": "the night ferry",
+   "head": "Helsinki, the night ferry",
+   "text": "The train sleeps inside a ship across the sea. On deck the lady in grey shows you her letters at last. They are thank-you notes from people who got their lost things back. Hundreds of them. None addressed to her.",
+   "a": [
+    "Read one aloud",
+    "G"
+   ],
+   "b": [
+    "Ask who they are for",
+    "F"
+   ],
+   "clue": "Hundreds of thank-you notes, none for her."
+  },
+  {
+   "n": 19,
+   "city": "Bratislava",
+   "tease": "a castle like a table",
+   "head": "Bratislava, a castle like an upside-down table",
+   "text": "The photographer laughs at the castle shaped like an upturned table. Then he grows quiet. 'I lost something once too,' he says. 'A camera. This one. It came back to me on this train.'",
+   "a": [
+    "Ask who returned it",
+    "F"
+   ],
+   "b": [
+    "Ask the porter if he remembers",
+    "P"
+   ],
+   "clue": "The photographer's camera was returned on this train."
+  },
+  {
+   "n": 20,
+   "city": "Ljubljana",
+   "tease": "dragons on a bridge",
+   "head": "Ljubljana, dragons on a bridge",
+   "text": "A second grey note: Your guess, again. You may keep it or change it. Taped to it: the three numbers of the suitcase lock, written in a child's careful handwriting. Your handwriting.",
+   "a": [
+    "Keep your answer",
+    "G"
+   ],
+   "b": [
+    "Change to the porter",
+    "P"
+   ],
+   "clue": "The lock code is in your own childhood handwriting.",
+   "guess": true
+  },
+  {
+   "n": 21,
+   "city": "Zagreb",
+   "tease": "a roof of tiles",
+   "head": "Zagreb, a roof of coloured tiles",
+   "text": "The lock clicks open. Inside the suitcase: old clothes, a toy train, a postcard of a lighthouse. No jar. Only a luggage tag that says: Jar sent ahead. Collect at the end of the line.",
+   "a": [
+    "Keep the toy train",
+    "P"
+   ],
+   "b": [
+    "Keep the lighthouse postcard",
+    "F"
+   ],
+   "clue": "The jar was sent ahead to the last station."
+  },
+  {
+   "n": 22,
+   "city": "Split",
+   "tease": "a palace by the sea",
+   "head": "Split, a palace by the sea",
+   "text": "People live inside the walls of an ancient palace here, hanging laundry between the columns. The lady in grey says the jar has been in many hands. 'Everyone who held it added something,' she says. 'That is the rule of the line.'",
+   "a": [
+    "Ask what they added",
+    "G"
+   ],
+   "b": [
+    "Ask the photographer for proof",
+    "F"
+   ],
+   "clue": "Everyone who held the jar added something."
+  },
+  {
+   "n": 23,
+   "city": "Dubrovnik",
+   "tease": "walls above the sea",
+   "head": "Dubrovnik, walls above the sea",
+   "text": "Walking the old walls during a long stop, the porter tells you how he started: he once lost his grandfather's watch, and a stranger mailed it back with no name. 'Since then I carry things,' he says. 'It is the least I can do.'",
+   "a": [
+    "Thank him",
+    "P"
+   ],
+   "b": [
+    "Ask about the stranger",
+    "G"
+   ],
+   "clue": "The porter once got a lost watch back from a stranger."
+  },
+  {
+   "n": 24,
+   "city": "Belgrade",
+   "tease": "two rivers again",
+   "head": "Belgrade, where two rivers meet",
+   "text": "Two rivers meet below the fortress, like in Lyon at the start. The photographer shows you his very first picture from this line: a lost-property office, its shelves full, a young woman in grey at the counter.",
+   "a": [
+    "Look closer at the woman",
+    "F"
+   ],
+   "b": [
+    "Show it to the lady in grey",
+    "G"
+   ],
+   "clue": "A young woman in grey ran the lost-property office."
+  },
+  {
+   "n": 25,
+   "city": "Bucharest",
+   "tease": "a palace of rooms",
+   "head": "Bucharest, a palace with a thousand rooms",
+   "text": "The lady in grey admits she worked in that office. 'When it closed, nobody wanted the things,' she says. 'So I bought a ticket for every one of them.' She looks at the porter and the photographer. 'I had help.'",
+   "a": [
+    "Ask who helped most",
+    "G"
+   ],
+   "b": [
+    "Ask the porter what he did",
+    "P"
+   ],
+   "clue": "Three people have been returning lost things for years."
+  },
+  {
+   "n": 26,
+   "city": "Sofia",
+   "tease": "golden domes",
+   "head": "Sofia, golden domes",
+   "text": "For the first time the three of them share your table. They argue happily about who returned the glove in Bordeaux and the ring in Strasbourg. None of them will say who has your jar.",
+   "a": [
+    "Ask each of them directly",
+    "P"
+   ],
+   "b": [
+    "Just enjoy the dinner",
+    "F"
+   ],
+   "clue": "All three helped. One of them has your jar."
+  },
+  {
+   "n": 27,
+   "city": "Plovdiv",
+   "tease": "an old theatre",
+   "head": "Plovdiv, a theatre two thousand years old",
+   "text": "The train stops beside an ancient stone theatre. The photographer takes one last picture of you on its steps. In the developed photo, the child with the jar stands beside you, and she is smiling at last.",
+   "a": [
+    "Keep this photo",
+    "F"
+   ],
+   "b": [
+    "Give it to the lady in grey",
+    "G"
+   ],
+   "clue": "The child in the photos is smiling now."
+  },
+  {
+   "n": 28,
+   "city": "Thessaloniki",
+   "tease": "a white tower",
+   "head": "Thessaloniki, a white tower by the sea",
+   "text": "A grey note: Two stations left. The jar is heavier than when you lost it. Do not be surprised. The porter is suddenly very busy with an extra trolley he will not let anyone touch.",
+   "a": [
+    "Peek at the trolley",
+    "P"
+   ],
+   "b": [
+    "Leave the surprise alone",
+    "G"
+   ],
+   "clue": "The jar is heavier than when you lost it."
+  },
+  {
+   "n": 29,
+   "city": "Athens",
+   "tease": "columns at night",
+   "head": "Athens, columns lit at night",
+   "text": "Under the lit columns on the hill, the three of them give you an envelope of thank-you notes. They are from everyone whose lost things travelled with your jar. Each one added a coin and a line: For the child who was saving.",
+   "a": [
+    "Read every note",
+    "G"
+   ],
+   "b": [
+    "Save them for the end",
+    "F"
+   ],
+   "clue": "Strangers added coins to your jar."
+  },
+  {
+   "n": 30,
+   "city": "Istanbul",
+   "tease": "the end of the return",
+   "head": "Istanbul, two continents at dawn",
+   "text": "The train arrives between two continents as the sun comes up. On the platform waits your keeper, holding a jam jar with your old label, full to the brim. You finished someone else's journey once. Now you have finished your own.",
+   "a": [
+    "Take the jar",
+    "P"
+   ],
+   "b": [
+    "Thank all three",
+    "F"
+   ],
+   "clue": "Your journey and your goal are complete.",
+   "final": true
+  }
+ ],
+ "endings": {
+  "P": "The porter hands you the jar. He found it in the wrong box thirty years ago and carried it ever since, letting every traveller add a coin. 'Light,' he says, smiling, 'but full.'",
+  "F": "The photographer hands you the jar and a small album: every station where the jar travelled, with the child beside it in each picture. The last page is today: you, holding it.",
+  "G": "The lady in grey hands you the jar and, at last, a letter addressed to her: your own thank-you note, which she asks you to write now, on the platform."
+ }
+}
