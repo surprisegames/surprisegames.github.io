@@ -241,7 +241,7 @@
       $('sBack').onclick = () => setup(1);
     } else if (n === 3) {
       const mode = draft.who === 'family' ? 'family' : 'grown';
-      const opts = [14, 30, 60].map(d => { const ok = draft.amt >= E().minGoal(mode, d) && Math.abs(Math.round(draft.amt / E().MODES[mode].step) * E().MODES[mode].step - draft.amt) < 1e-9; return { d, ok, per: draft.amt / d }; });
+      const opts = [14, 30, 60].map(d => { const ok = draft.amt >= E().minGoal(mode, d) && Math.abs(Math.round(draft.amt / E().MODES[mode].step) * E().MODES[mode].step - draft.amt) < 1e-9; return { d, ok, per: Math.max(E().MODES[mode].step, Math.round(draft.amt / d / E().MODES[mode].step) * E().MODES[mode].step) }; });   // "about": rounded to a whole (or a half in Grown-up)
       open(`${step}<h1>How long?</h1><p>Every day has a different surprise amount. It always adds up to exactly ${money(draft.amt)}.</p>
         ${opts.map(o => `<button class="choice" data-v="${o.d}" ${o.ok ? '' : 'disabled'}><b>${o.d} days</b><span>${o.ok ? `about ${money(o.per)} a day` : (draft.who === 'family' ? 'needs a whole amount of at least ' + o.d : 'needs at least ' + o.d / 2)}</span></button>`).join('')}
         ${btn('sBack', 'Back', true)}`);
@@ -404,7 +404,7 @@
         $('cgYes').onclick = () => applyGoal(a, nm); $('cgNo').onclick = back; return;
       }
       const t = JSON.parse(JSON.stringify(G.st)), r = E().changeGoal(t, a), days = t.days - t.day, per = (a - v.saved) / days;
-      open(`<p class="k">FOR GROWN-UPS</p><h1>The new plan</h1><p>${esc(nm)}: <b>${money(a)}</b>. Still to save: <b>${money(E().fromSteps(Math.round((a - v.saved) / step), step))}</b> over ${days} day${days === 1 ? '' : 's'}, about ${money(Math.round(per * 10) / 10)} a day.</p>
+      open(`<p class="k">FOR GROWN-UPS</p><h1>The new plan</h1><p>${esc(nm)}: <b>${money(a)}</b>. Still to save: <b>${money(E().fromSteps(Math.round((a - v.saved) / step), step))}</b> over ${days} day${days === 1 ? '' : 's'}, about ${money(Math.max(step, Math.round(per / step) * step))} a day.</p>
         <p>Every day still has its own surprise amount, and it adds up to exactly ${money(a)}.</p>${r.shorter ? '<p class="small">The plan is a little shorter now, so that every day still has a drop.</p>' : ''}
         ${btn('cgYes', 'Save the new goal')}${btn('cgNo', 'Back', true)}`);
       $('cgYes').onclick = () => applyGoal(a, nm); $('cgNo').onclick = back;

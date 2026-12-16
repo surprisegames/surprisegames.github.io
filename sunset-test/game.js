@@ -1,8 +1,8 @@
 /* SurpriseGames · Sunset Bay Savings Run · the 3D city, driving, missions and the daily light-up. The savings flow lives in flow.js. */
 import * as THREE from 'three';
 import { mergeGeometries } from './BufferGeometryUtils.js';
-import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12161551';
-import { makeRoute } from './route.js?v=12161551';
+import { buildLandmarks, makeFireworks, LM_BLOCKS, SEGS, DISTRICTS } from './landmarks.js?v=12161615';
+import { makeRoute } from './route.js?v=12161615';
 import { EffectComposer } from './addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
@@ -1606,7 +1606,8 @@ async function lightUp({ from, to, ready = 0, amt, unit = HUD.unit, unitS = HUD.
   await wait(1300);
   // 1. the day's coins count up big, in gold
   if (amt !== undefined) {
-    const steps = 18; for (let k = 1; k <= steps; k++) { $('luAmt').textContent = `+${unit}${fmtN(Math.round(amt * k / steps * 100) / 100)}${unitS}`; window.SBFeel.tick(k / steps); await wait(45); }
+    // whole steps only (halves in Grown-up), so no in-between number like 1.94 ever shows
+    const steps = 18, st = amt % 1 ? .5 : 1; for (let k = 1; k <= steps; k++) { $('luAmt').textContent = `+${unit}${fmtN(Math.round(amt * k / steps / st) * st)}${unitS}`; window.SBFeel.tick(k / steps); await wait(45); }
     $('luAmt').textContent = `+${unit}${fmtN(amt)}${unitS}`; $('luAmt').classList.add('pop');
   }
   await wait(500);
