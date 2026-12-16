@@ -191,11 +191,12 @@ let crf = 22; enc1(crf); while (fs.statSync(outHow).size > 19.5e6 && crf < 30) {
 ff(['-ss', '3.4', '-i', outHow, '-frames:v', '1', '-q:v', '3', path.join(__dirname, '..', 'how-to-play.jpg')]);
 console.log('how-to-play', x.len.toFixed(1), 's, crf', crf, (fs.statSync(outHow).size / 1e6).toFixed(1), 'MB');
 
-// Etsy: 15 s, 1920x1080, title card then the best moments; the phone picture sits on a soft blurred copy of itself
+// Etsy: 15 s, 1920x1080, title card then the best moments; the phone picture sits on a brand background.
+// Still pictures are looped at 30 fps too: at ffmpeg's default 25 fps the overlay drops game frames and every 6th frame repeats.
 const pick = [['boat', 1.2, 3.2], ['pier', 1.5, 3], ['chase', 1, 2.6], ['lamps', 1.5, 2.2], ['plane', .8, 2.6], ['lightup2', 1.2, 2.6]];
-const ein = ['-loop', '1', '-t', '1.8', '-i', etsyCard, '-loop', '1', '-t', '20', '-i', etsyBg], fs2 = ['[0:v]scale=1920:1080,fps=30,format=yuv420p[e0];[1:v]scale=1920:1080,format=yuv420p,split=' + pick.length + pick.map((_, i) => `[bg${i}]`).join('')];
+const ein = ['-framerate', String(FPS), '-loop', '1', '-t', '1.8', '-i', etsyCard, '-framerate', String(FPS), '-loop', '1', '-t', '20', '-i', etsyBg], fs2 = ['[0:v]scale=1920:1080,format=yuv420p[e0];[1:v]scale=1920:1080,format=yuv420p,split=' + pick.length + pick.map((_, i) => `[bg${i}]`).join('')];
 pick.forEach(([n, ss, d], i) => { const s = scenes.find(s => s.name === n); ein.push('-ss', String(Math.min(ss, Math.max(0, s.sec - d))), '-t', String(d), '-i', s.file);
-  fs2.push(`[${i + 2}:v]scale=-2:1000,pad=iw+12:ih+12:6:6:color=0xffcf3f,setpts=PTS-STARTPTS[fg${i}];[bg${i}][fg${i}]overlay=(W-w)/2:(H-h)/2:shortest=1,fps=30,format=yuv420p,setpts=PTS-STARTPTS[e${i + 1}]`); });
+  fs2.push(`[${i + 2}:v]scale=-2:1000,pad=iw+12:ih+12:6:6:color=0xffcf3f,setpts=PTS-STARTPTS[fg${i}];[bg${i}][fg${i}]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p,setpts=PTS-STARTPTS[e${i + 1}]`); });
 const ed = [1.8, ...pick.map(q => q[2])]; let f2 = '', last = '[e0]', t = ed[0];
 for (let i = 1; i < ed.length; i++) { const o = i === ed.length - 1 ? '[eo]' : `[y${i}]`; f2 += `;${last}[e${i}]xfade=transition=fade:duration=${XF}:offset=${(t - XF).toFixed(3)}${o}`; last = o; t += ed[i] - XF; }
 ff([...ein, '-filter_complex', fs2.join(';') + f2, '-map', '[eo]', '-an', '-t', '15', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outEtsy]);
