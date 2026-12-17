@@ -1,6 +1,6 @@
-/* The Night Train: full journeys in the browser, in all 4 layouts and 7+ sizes.
-   Needs a local server at the repo root: python3 -m http.server 8765
-   Run: node tests/e2e.js [shotsDir] */
+/* The Night Train: full journeys in the browser, both trains (The Night Train and The Time Train),
+   in all 4 layouts and 7+ sizes. Needs a local server at the repo root: python3 -m http.server 8765
+   Run: node tests/e2e.js [shotsDir]   (NT_J=night or NT_J=time runs one train only) */
 const { chromium } = require("playwright");
 const URL = process.env.NT_URL || "http://localhost:8765/nighttrain-test/";
 const SHOTS = process.argv[2] || "";
@@ -152,17 +152,22 @@ async function hswipe(p, sel) {
   await p.waitForTimeout(200);
 }
 
-async function run(size, browser) {
+async function run(size, browser, J) {
   const issues = [], errors = [], seen = new Set();
   const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: size.w < 800 && size.layout.startsWith("phone"), deviceScaleFactor: 1 });
   let p = await ctx.newPage();
   const watch = pg => { pg.on("pageerror", e => errors.push(e.message)); pg.on("console", m => { if (m.type() === "error") errors.push(m.text()); }); };
   watch(p);
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload();
-  const shot = async name => { if (SHOTS && size.shots && !seen.has(name)) { seen.add(name); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/${size.n}--${name}.png` }); } };
+  const shot = async name => { if (SHOTS && size.shots && !seen.has(name)) { seen.add(name); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/${J}--${size.n}--${name}.png` }); } };
   const view = () => p.evaluate(() => { const S = NTGame.state; return S && S.view === "reply" ? "reply" : document.getElementById("app").dataset.view; });
   const check = async where => { await p.waitForTimeout(60); await checkScreen(p, size.n + " " + where, issues); };
 
+  // version A: choose the train first, then name the goal
+  if (await view() !== "choose") issues.push(size.n + ": the first screen is not the choice of train");
+  await check("choose"); await shot("00-choose");
+  await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
+  if (await view() !== "start") issues.push(size.n + ": choosing a train did not open its start");
   await check("start");
   await p.fill("#gName", "New sofa"); await p.fill("#gAmt", size.goal);
   await p.click(`.len[data-n="${size.want}"]`);
@@ -170,7 +175,7 @@ async function run(size, browser) {
   await p.click("#board");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let diffs = 0, glows = 0, showMe = 0, acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -211,11 +216,33 @@ async function run(size, browser) {
       continue;
     }
     if (v === "arrive") {
-      const w = await p.evaluate(() => { const S = NTGame.state, sg = S.plan[S.rd].segs; const part1 = sg.length === 1 && sg[0][1] === 1; const t = document.querySelector("#scene svg text"); return { part1, plate: t ? t.textContent : "" }; });
-      if (w.part1 && !/^(TOWARDS |GARE DE L)/.test(w.plate)) issues.push(size.n + ": first half of a chapter without the on-the-way scene: " + w.plate);
-      if (!w.part1 && /^TOWARDS /.test(w.plate)) issues.push(size.n + ": on-the-way scene in a city: " + w.plate);
+      const w = await p.evaluate(() => { const S = NTGame.state, sg = S.plan[S.rd].segs; const part1 = sg.length === 1 && sg[0][1] === 1; const t = [...document.querySelectorAll("#scene svg text")].map(x => x.textContent).join(" | "); return { part1, plate: t }; });
+      if (w.part1 && !/(TOWARDS |GARE DE L|BEFORE THE TRAIN)/.test(w.plate)) issues.push(size.n + ": first half of a chapter without the on-the-way scene: " + w.plate);
+      if (!w.part1 && /TOWARDS /.test(w.plate)) issues.push(size.n + ": on-the-way scene in a city: " + w.plate);
       if (w.part1) wayScenes++;
-      await check("arrive"); await shot("05-arrive"); await p.click("#read"); continue; }
+      if (await p.$("#showMe")) {
+        // The Time Train: spot what changed. Two misses make it glow; "Show me" always finds it.
+        await check("arrive: spot the difference"); await shot("05-arrive-spot");
+        const k = diffs + showMe;
+        if (k % 3 === 2) { await p.click("#showMe"); showMe++; }
+        else {
+          if (k % 3 === 0) {
+            for (let m = 0; m < 2; m++) {           // two taps on empty sky
+              const bb = await (await p.$("#scene")).boundingBox();
+              await p.touchscreen.tap(bb.x + 12 + m * 6, bb.y + 12); await p.waitForTimeout(80);
+            }
+            if (!(await p.$("#scene .dzGlow"))) issues.push(size.n + ": the difference does not glow after two misses");
+            else { glows++; await check("arrive: glow"); await shot("05-arrive-glow"); }
+          }
+          // tap the difference itself, on the then side or the now side
+          const z = await p.evaluate(side => { const r = document.querySelectorAll("#scene .dz")[side].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, diffs % 2);
+          if (z.w < 44 || z.h < 44) issues.push(size.n + `: difference tap zone under 44px (${z.w.toFixed(0)}x${z.h.toFixed(0)})`);
+          await p.touchscreen.tap(z.x, z.y); await p.waitForTimeout(120); diffs++;
+        }
+        if (!(await p.$("#diffNote"))) issues.push(size.n + ": finding the difference did not show it");
+        await check("arrive: difference found"); await shot("05-arrive-found");
+      } else { await check("arrive"); await shot("05-arrive"); }
+      await p.click("#read"); continue; }
     if (v === "chapter") {
       await check("chapter"); await shot("06-chapter");
       if (!swipes && await p.$("#turn")) {
@@ -230,7 +257,7 @@ async function run(size, browser) {
       if (await p.$("#doAct")) {
         // the hands-on moment: tap the picture (the first time) or the button, as many times as it asks
         await shot("06-chapter-action");
-        const need = await p.evaluate(() => { const S = NTGame.state, c = S.plan[S.rd].segs[S.cs.seg][0]; return NTStory.chapters[c - 1].act.taps; });
+        const need = await p.evaluate(() => { const S = NTGame.state, c = S.plan[S.rd].segs[S.cs.seg][0]; return (NTGame.journey === "time" ? NTTime : NTStory).chapters[c - 1].act.taps; });
         for (let k = 0; k < need; k++) {
           if (acts === 0) { const bb = await (await p.$("#scene")).boundingBox(); await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(100); if (k === 0 && await p.evaluate(() => NTGame.state.cs.taps === 0 && NTGame.state.cs.stage === 0)) issues.push(size.n + ": tapping the picture does nothing"); }
           else await p.click("#doAct");
@@ -297,7 +324,7 @@ async function run(size, browser) {
   // the end: first the truth as a letter, then the gold ticket
   await check("finale: the truth"); await shot("12-finale-truth");
   const truth = await p.textContent("#body");
-  if (!/The stranger in Carriage 4 was/.test(truth)) issues.push(size.n + ": the ending does not name the stranger");
+  if (!(J === "time" ? /Your letter was written by/ : /The stranger in Carriage 4 was/).test(truth)) issues.push(size.n + ": the ending does not name the stranger");
   let ft = 0; while (await p.$("#turn") && ft++ < 5) { await p.click("#turn"); await check("finale: the truth, page " + (ft + 1)); }
   await p.click("#toGold"); await p.waitForTimeout(300);
   await check("finale: gold ticket"); await shot("12-finale-gold");
@@ -309,23 +336,39 @@ async function run(size, browser) {
   // the end survives reopening too
   await p.close(); p = await ctx.newPage(); watch(p); await p.goto(URL);
   if (await view() !== "finale") issues.push(size.n + ": finale lost after reopening");
-  if (size.extras) { await p.click("#menuBtn"); await p.click('[data-m="how"]'); await check("how to play"); await shot("13-how-to-play"); const h = await swipe(p, ".dBody"); if (h.needed && !h.moved) issues.push(size.n + ": how to play does not scroll by finger"); }
+  if (size.extras) { await p.click("#menuBtn"); await p.click('[data-m="how"]'); await check("how to play"); await shot("13-how-to-play"); const h = await swipe(p, ".dBody"); if (h.needed && !h.moved) issues.push(size.n + ": how to play does not scroll by finger"); await p.click(".dAct button"); }
+  // after one journey the game offers the other; both are kept in the same save
+  const other = J === "time" ? "night" : "time";
+  if (!(await p.$("#otherJ"))) issues.push(size.n + ": the other journey is not offered at the end");
+  else if (size.extras) {
+    await p.click("#otherJ");
+    if (await view() !== "start" || !(await p.textContent("h1")).includes(other === "time" ? "Time" : "Night")) issues.push(size.n + ": the other journey did not open");
+    await p.click("#otherT"); await check("choose, one journey finished"); await shot("14-choose-after");
+    if (!/Finished/.test(await p.textContent(`.jcard[data-j="${J}"]`))) issues.push(size.n + ": the finished journey is not marked on the choice screen");
+    await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
+    if (await view() !== "finale") issues.push(size.n + ": going back to the finished journey failed");
+  }
   await ctx.close();
   // Grand Tour: 30 first halves on the way; the first (Paris) is read straight after the prologue, the other 29 come after an arrival
   if (s.am.length === 60 && wayScenes !== 29) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way arrivals, expected 29");
   if (acts < 15) issues.push(size.n + ": only " + acts + " hands-on moments");
   if (nights < s.plan.length - 2) issues.push(size.n + ": only " + nights + " nights for " + s.plan.length + " stations (one station a day)");
   if (replies < 15) issues.push(size.n + ": only " + replies + " replies to choices");
-  return { acts, replies, nights, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  if (J === "time") {
+    const arrivals = s.plan.filter(x => !(x.segs.length === 1 && x.segs[0][1] === 1)).length;
+    if (diffs + showMe < arrivals - 1) issues.push(size.n + `: only ${diffs + showMe} differences for ${arrivals} arrivals`);
+    if (!glows) issues.push(size.n + ": the glow after two misses was never seen");
+  }
+  return { J, diffs, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
   const browser = await chromium.launch();
   const results = [];
-  for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
-    const r = await run(size, browser);
+  for (const J of (process.env.NT_J ? [process.env.NT_J] : ["night", "time"])) for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
+    const r = await run(size, browser, J);
     results.push(r);
-    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.J.padEnd(6)}${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}${r.J === "time" ? `  differences ${r.diffs}+${r.showMe} shown, glow ${r.glows}` : ""}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }

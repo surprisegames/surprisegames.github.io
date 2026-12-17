@@ -838,7 +838,7 @@ ${train}${plate}</svg>`;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-  const api = { svg, names: Object.keys(C).filter(n => n[0] !== "_"), ways: Object.keys(W) };
+  const api = { svg, names: Object.keys(C).filter(n => n[0] !== "_"), ways: Object.keys(W), kit: { Kit, street, EDGE, lights, mulberry, carriages } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NTCities = api;
 })(typeof window !== "undefined" ? window : globalThis);

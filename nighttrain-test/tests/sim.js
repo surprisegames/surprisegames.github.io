@@ -1,11 +1,11 @@
-/* The Night Train: engine simulation. Thousands of journeys with half fares, skipped days,
+/* The Night Train: engine simulation, both journeys (every other run is The Time Train). Thousands of journeys with half fares, skipped days,
    goal changes (up, down, "arrive now"), undo. Run: node tests/sim.js */
 const E = require("../nt-engine.js");
-const STORY = require("../story.js").chapters;
+const STORIES = { night: require("../story.js").chapters, time: require("../tstory.js").chapters };
 
 let runs = 0, bad = 0;
 const errs = [];
-const stats = { stations: {}, minAmt: Infinity, maxAmtFrac: 0, guessAligned: 0, guessTotal: 0, endings: { C: 0, V: 0, M: 0 }, goalChanges: 0, arriveNow: 0, undos: 0, halfFares: 0 };
+const stats = { stations: {}, minAmt: Infinity, maxAmtFrac: 0, guessAligned: 0, guessTotal: 0, endings: { C: 0, V: 0, M: 0, K: 0, P: 0, S: 0 }, journeys: { night: 0, time: 0 }, goalChanges: 0, arriveNow: 0, undos: 0, halfFares: 0 };
 function fail(msg, ctx) { bad++; if (errs.length < 20) errs.push(msg + " " + JSON.stringify(ctx)); }
 
 function checkPlan(S, ctx) {
@@ -18,8 +18,9 @@ function checkPlan(S, ctx) {
 }
 
 function play(goal, want, rng, o) {
-  const S = E.newJourney({ name: "Goal", goal, want, rng });
-  const ctx = { goal, want };
+  const story = runs % 2 ? "time" : "night", STORY = STORIES[story];
+  const S = E.newJourney({ name: "Goal", goal, want, rng, story });
+  const ctx = { goal, want, story };
   const units = Math.round(goal * 2);
   if (S.am.length !== Math.min(want, units)) fail("station count", Object.assign({ n: S.am.length }, ctx));
   checkPlan(S, ctx);
@@ -95,8 +96,9 @@ function play(goal, want, rng, o) {
     E.GUESS.forEach(g => { stats.guessTotal++; if (S.plan.some(st => st.choice === g)) stats.guessAligned++; else fail("guess not a choice", Object.assign({ g, n: S.am.length }, ctx)); });
   }
   const end = E.ending(S);
-  if (!["C", "V", "M"].includes(end)) fail("no ending", ctx);
-  stats.endings[end]++;
+  if (!E.KEYS[story].includes(end)) fail("no ending", ctx);
+  if (S.picks.some(p => p && !E.KEYS[story].includes(p.s))) fail("a choice points to a suspect of the other journey", ctx);
+  stats.endings[end]++; stats.journeys[story]++;
   runs++;
 }
 
@@ -125,6 +127,6 @@ if (!gt.every((s, i) => s.segs[0][0] === Math.floor(i / 2) + 1 && s.segs[0][1] =
 if (E.newJourney({ goal: 7.5, want: 30, rng }).am.length !== 15) fail("small goal stations", {});
 
 console.log(JSON.stringify({ runs, bad, minPayment: stats.minAmt / 2, guessAligned: stats.guessAligned + "/" + stats.guessTotal,
-  endings: stats.endings, goalChanges: stats.goalChanges, arriveNow: stats.arriveNow, undos: stats.undos, halfFares: stats.halfFares }, null, 1));
+  journeys: stats.journeys, endings: stats.endings, goalChanges: stats.goalChanges, arriveNow: stats.arriveNow, undos: stats.undos, halfFares: stats.halfFares }, null, 1));
 if (errs.length) console.log(errs.join("\n"));
 process.exit(bad ? 1 : 0);

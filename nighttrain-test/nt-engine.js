@@ -6,6 +6,9 @@
   const CHAPTERS = 30;
   const GUESS = [10, 20];                 // chapters where the reader names a suspect
   const LENGTHS = { 15: "Express", 30: "Classic", 60: "Grand Tour" };
+  /* two journeys share the engine; each has its own three suspects */
+  const KEYS = { night: ["C", "V", "M"], time: ["K", "P", "S"] };
+  const keysOf = S => KEYS[(S && S.story) || "night"] || KEYS.night;
 
   function mulberry(seed) {
     let a = seed >>> 0;
@@ -134,7 +137,7 @@
     if (!(goalU >= 1)) throw new Error("Goal must be at least 0.5");
     if (!LENGTHS[want]) throw new Error("Journey length must be 15, 30 or 60");
     const S = {
-      game: "nighttrain", v: 2, rd: 0, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
+      game: "nighttrain", v: 2, story: opts.story === "time" ? "time" : "night", rd: 0, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
       am: [], plan: [], st: 0, view: "prologue", picks: [], last: 0, prev: null,
       started: opts.today || "", lastPay: "", done: false
     };
@@ -220,17 +223,19 @@
   }
 
   function points(S) {
-    const pt = { C: 0, V: 0, M: 0 };
-    S.picks.forEach(p => { if (p) pt[p.s]++; });
+    const pt = {};
+    keysOf(S).forEach(k => { pt[k] = 0; });
+    S.picks.forEach(p => { if (p && p.s in pt) pt[p.s]++; });
     return pt;
   }
   /* Ending = suspect with most points; tie goes to the one chosen most recently. */
   function ending(S) {
     const pt = points(S);
-    const last = { C: -1, V: -1, M: -1 };
-    S.picks.forEach((p, i) => { if (p) last[p.s] = i; });
-    let best = "C";
-    ["C", "V", "M"].forEach(k => {
+    const ks = keysOf(S), last = {};
+    ks.forEach(k => { last[k] = -1; });
+    S.picks.forEach((p, i) => { if (p && p.s in last) last[p.s] = i; });
+    let best = ks[0];
+    ks.forEach(k => {
       if (pt[k] > pt[best] || (pt[k] === pt[best] && last[k] > last[best])) best = k;
     });
     return best;
@@ -247,7 +252,7 @@
     return r;
   }
 
-  const api = { CHAPTERS, GUESS, LENGTHS, mulberry, split, planStory, newJourney, savedU, stationCount,
+  const api = { CHAPTERS, GUESS, LENGTHS, KEYS, keysOf, mulberry, split, planStory, newJourney, savedU, stationCount,
     canHalf, halfOf, pay, choose, nextDay, migrate, changeGoal, canUndo, undo, points, ending, guesses,
     chaptersRead, remainingItems };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
