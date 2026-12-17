@@ -102,6 +102,7 @@ header:empty{display:none}
 .sus b{display:block;color:var(--cop);font-weight:600}
 .susB{font:inherit;color:inherit;background:#ffffff0d;border:1px solid #f0b19240;border-radius:12px;padding:.3em .2em;min-height:44px;cursor:pointer;touch-action:manipulation;line-height:1.2}
 .susB:active{background:#f0b19226}
+.sus+.lnk{margin-top:10px}
 .susCard{display:flex;gap:.8em;align-items:center;margin-bottom:.4em}
 .susCard .face{width:4.2em;height:4.2em;flex:0 0 auto;margin:0}
 .susCard h2{margin:0}
