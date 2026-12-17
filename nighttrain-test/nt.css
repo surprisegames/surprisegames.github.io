@@ -366,3 +366,4 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
   .app[data-view=choose] .titleRow{display:none}
   .app[data-view=choose] .jcard .jd{display:none}
 }
+@media (orientation:landscape) and (max-height:260px){ .app[data-view=choose] .jcards{padding-top:6px} }

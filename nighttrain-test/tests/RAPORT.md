@@ -73,3 +73,40 @@ Policzone skryptem dla planu 60 stacji:
 - Gdy gra zostaje otwarta po północy, następna stacja otwiera się po powrocie do aplikacji.
 - Zasada dopisana w „How to play” i w 1-START-HERE.
 - Testy: przejście gry przewija datę o dzień na każdym ekranie nocy i sprawdza, że noc pojawia się przed każdą stacją.
+
+## The Time Train: druga podróż (17.12.2026, tylko strona testowa)
+
+- **Start (wersja A, wybór Matta):** ekran „Choose your journey” z dwoma biletami: Carriage 4 The Night Train i Carriage 9 The Time Train. Najpierw wybór pociągu, potem cel (Back wraca do wyboru). Na karcie widać stan podróży: „On board · station 5 of 30” albo „Finished · gold ticket”. W Menu jest „Choose a train”.
+- **Podróż w czasie:** 30 rozdziałów z `time-train.json` (bez zmian w tekście), od Bilbao 2026 do Stambułu 1925. Rok jest na bilecie („Ticket 3 of 30 · 2019”) i na mosiężnej tabliczce nad oknem/drzwiami wagonu („CARRIAGE 9 · 2019”). Podejrzani: Ilona (zegarmistrzyni), Teodor (listonosz), Vera (śpiewaczka), z twarzami i kartą wskazówek. Typowanie przy rozdziałach 10 i 20, zakończenie według punktów (3 zakończenia), tak jak w Night Train.
+- **Przyjazd:** miasto podzielone na pół. Lewa połowa „then” (sepia, niebo #e9c9a6→#f6e3cc, budynki #7a4a3a, rok w rogu), prawa połowa „NOW” (styl C, ciemna sylwetka z oknami). Widok przybliża się do różnicy, żeby była dość duża. Gracz stuka jedną różnicę z pola `diff`. Po 2 pudłach różnica świeci, a „Not sure? Show me” zawsze ją pokazuje: gracz nigdy nie utyka. Po znalezieniu pojawia się podpis (np. „1983: a heap of stones. Now: the church stands.”) i przycisk rozdziału.
+- **Grafika:** 30 nowych sylwetek miast, każda w wersji then i now z jedną różnicą (`time-cities-30.png`), oraz 30 obrazków rozdziałów: stare zdjęcie miasta z danego roku i rzecz do stuknięcia, przed akcją i po niej (`time-pictures-30.png`). Żadne miasto nie powtarza się z pierwszej podróży.
+- **Silnik:** ten sam dla obu pociągów (Express/Classic/Grand Tour, Half Fare, jedna stacja dziennie, cofanie, zmiana celu). Grand Tour: pierwsza połowa rozdziału „w drodze” pokazuje samo dawne miasto, a różnica pojawia się po przyjeździe.
+- **Zapis:** ten sam klucz `sg-nighttrain`. Night Train zostaje na wierzchu jak dotąd, a Time Train jest obok w polu `tt`. Stary zapis z wersji sprzedażowej otwiera się bez zmian, a wersja sprzedażowa dalej czyta zapis po dodaniu Time Train (test `old-save.js`). Kod zapisu (Save code) obejmuje obie podróże.
+- **Po skończeniu podróży** gra proponuje drugą („Ride The Time Train next” / „Ride The Night Train next”).
+- **Bez powtórzeń:** `node tests/unique-text.js` sprawdza 741 tekstów z obu podróży (rozdziały, after, wybory, odpowiedzi, wskazówki, karta podejrzanego, bilety, liściki, nagłówki, zakończenia, różnice): **0 powtórzeń**. Ten test uruchamia się też na początku `e2e.js`.
+- **Unikalność w najdłuższym planie (Grand Tour, 60 stacji) Time Train:** 60 różnych stacji (30 rozdziałów × 2 części), 30 różnych różnic then/now, 30 różnych miast, 60 akcji w obu podróżach i żadna nie powtarza się w identycznej formie (przycisk, podpowiedź, liczba stuknięć).
+- **Wydruki (14 stron, A4 i US Letter):** doszły trasa Time Train z latami, podejrzani Ilona/Teodor/Vera, „Time notebook” ×2 i drugi certyfikat „Back in 1925”. Wspólne zostały: instrukcja, dziennik opłat i etykiety. START-HERE nadal ma 2 strony i opisuje oba pociągi. Wszystko się mieści, fonty OK.
+
+### Testy (wszystkie na tej wersji)
+- Symulacja `sim.js`: 103 500 podróży (pół Night Train, pół Time Train), **0 błędów**. Suma zawsze = cel, typowanie zawsze na stacji z wyborem, 3 zakończenia w każdej podróży.
+- Playwright `e2e.js`: pełne przejście **obu pociągów** w 12 rozmiarach i 4 układach (w tym 667×300 i 667×225). Wynik w tabeli poniżej.
+- Offline: gra działa bez sieci (Time Train). Kopia offline w jednym pliku: Night Train w pionie i Time Train w poziomie przechodzą do końca z dysku, 0 zapytań do sieci.
+- Stare zapisy: OK (`old-save.js`).
+- Zrzuty: `time-screens-sheet.png`.
+
+| Rozmiar (układ) | Night Train | Time Train |
+|---|---|---|
+| 320×568 (telefon pion) | OK, 15 stacji | OK, 15 stacji, 10 różnic + 5 „Show me” |
+| 390×664 (Safari z paskami) | OK | OK |
+| 375×667 (mały telefon, Grand Tour) | OK, 60 stacji | OK, 60 stacji |
+| 360×740 | OK | OK |
+| 390×844 | OK | OK |
+| 430×932 (Grand Tour) | OK | OK |
+| 844×390 (telefon poziom) | OK | OK |
+| 667×300 (poziom niski) | OK | OK |
+| 667×225 (poziom z paskami) | OK | OK |
+| 768×1024 (tablet pion) | OK | OK |
+| 1024×768 (tablet poziom, Grand Tour) | OK | OK |
+| 1280×800 (Grand Tour) | OK | OK |
+
+Wszędzie 0 błędów JS i 0 uwag strażnika (nachodzenie, odstęp przycisków ≥ 8 px, przyciski ≥ 44 px, tekst ≥ 16 px, górny pasek ≤ 1/3). Suma wpłat = cel, zamknięcie i ponowne otwarcie bez utraty postępów, jedna stacja dziennie. Strefa stuknięcia różnicy ma zawsze ≥ 44 px. Poprawione w trakcie: ekran wyboru w poziomie (pełna szerokość), dziennik z podpowiedzią przy 844×390 (jeszcze ciaśniejsza wersja) i odstęp od Menu przy 667×225.
