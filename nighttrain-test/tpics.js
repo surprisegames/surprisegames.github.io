@@ -36,7 +36,7 @@
   const wheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="4"/>${S(`M${x - r} ${y}h${2 * r}M${x} ${y - r}v${2 * r}`, 1)}`;
   /* each thing from lost property: svg, where the detail from the future is [x, y, r] */
   const IT = {
-    2: [card(190, 118, 100, 62, -3, `<rect x="190" y="118" width="100" height="62" fill="#3d6aa8"/><text x="200" y="140" font-family="Inter,sans-serif" font-weight="700" font-size="12" fill="#fff">MONTHLY PASS</text>${S("M200 152h40", 2).replace(INK, "#fff")}`, "#3d6aa8"), [268, 170, 18]],
+    2: [card(190, 118, 100, 62, -3, `<rect x="190" y="118" width="100" height="62" fill="#3d6aa8"/><text x="200" y="140" font-family="Inter,sans-serif" font-weight="700" font-size="10.5" fill="#fff">MONTHLY PASS</text>${S("M200 152h40", 2).replace(INK, "#fff")}`, "#3d6aa8"), [268, 170, 18]],
     3: [`<rect x="206" y="112" width="64" height="48" rx="20" fill="#fff" stroke="${INK}" stroke-width="2"/>${S("M206 132h64", 1.2)}<circle cx="238" cy="146" r="3" fill="#5a5"/>` + card(196, 166, 86, 30, 6, S("M204 176h60M204 184h40", 1)), [262, 184, 18]],
     4: [`<rect x="214" y="122" width="40" height="34" rx="4" fill="#3a3a3a" stroke="${INK}" stroke-width="2"/><ellipse cx="234" cy="122" rx="20" ry="7" fill="#9ab" stroke="${INK}" stroke-width="2"/>` + card(256, 150, 40, 24, 10, S("M262 162h26", 1)), [276, 162, 18]],
     5: [`<circle cx="236" cy="146" r="38" fill="#2a2a2a" stroke="${INK}" stroke-width="2"/><circle cx="236" cy="146" r="26" fill="#4a6a8a"/><circle cx="236" cy="146" r="12" fill="#8ab"/><path d="M204 128a38 38 0 0 1 28 -20" stroke="#ddd" stroke-width="3" fill="none"/>`, [214, 120, 16]],
