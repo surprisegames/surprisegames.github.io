@@ -163,16 +163,20 @@ async function run(size, browser, J) {
   const view = () => p.evaluate(() => { const S = NTGame.state; return S && S.view === "reply" ? "reply" : document.getElementById("app").dataset.view; });
   const check = async where => { await p.waitForTimeout(60); await checkScreen(p, size.n + " " + where, issues); };
 
-  // version A: choose the train first, then name the goal
-  if (await view() !== "choose") issues.push(size.n + ": the first screen is not the choice of train");
-  await check("choose"); await shot("00-choose");
-  await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
-  if (await view() !== "start") issues.push(size.n + ": choosing a train did not open its start");
+  // three screens before boarding (Matt): 1 about the game, 2 what and how much, 3 the story
+  if (await view() !== "intro") issues.push(size.n + ": the first screen is not about the game");
+  await check("intro"); await shot("00-intro");
+  await p.click("#introGo");
+  if (await view() !== "start") issues.push(size.n + ": the second screen is not the goal");
   await check("start");
   await p.fill("#gName", "New sofa"); await p.fill("#gAmt", size.goal);
   await p.click(`.len[data-n="${size.want}"]`);
   await shot("01-start");
   await p.click("#board");
+  if (await view() !== "choose") issues.push(size.n + ": the third screen is not the choice of story");
+  await check("choose"); await shot("01b-choose");
+  await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
+  if (await p.evaluate(() => NTGame.journey) !== J || await view() !== "prologue") issues.push(size.n + ": boarding the chosen story failed");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
   let diffs = 0, glows = 0, showMe = 0, acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
@@ -347,6 +351,12 @@ async function run(size, browser, J) {
     if (!/Finished/.test(await p.textContent(`.jcard[data-j="${J}"]`))) issues.push(size.n + ": the finished journey is not marked on the choice screen");
     await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
     if (await view() !== "finale") issues.push(size.n + ": going back to the finished journey failed");
+    // "Start a new journey" takes the player back to screen 2, the goal; with nothing left the game opens on screen 1
+    await p.click("#menuBtn"); await p.click('[data-m="new"]'); await p.click(".dAct button");
+    if (await view() !== "start" || await p.inputValue("#gAmt") !== "") issues.push(size.n + ": a new journey does not start at the goal screen");
+    await check("new journey: goal"); await shot("15-new-journey-goal");
+    await p.close(); p = await ctx.newPage(); watch(p); await p.goto(URL);
+    if (await view() !== "intro") issues.push(size.n + ": with no journey the game does not open on screen 1");
   }
   await ctx.close();
   // Grand Tour: 30 first halves on the way; the first (Paris) is read straight after the prologue, the other 29 come after an arrival

@@ -18,9 +18,11 @@ const URL = process.env.NT_URL || "http://localhost:8765/nighttrain-test/";
   });
   await ctx.setOffline(true);
   await p.reload();
-  await p.click('.jcard[data-j="time"]'); await p.click("#pickGo");     // the Time Train uses every file
+  await p.click("#introGo");
   await p.fill("#gName", "Offline test"); await p.fill("#gAmt", "100");
-  await p.click("#board"); for (let k = 0; k < 3; k++) await p.click("#go");
+  await p.click("#board");
+  await p.click('.jcard[data-j="time"]'); await p.click("#pickGo");     // the Time Train uses every file
+  for (let k = 0; k < 3; k++) await p.click("#go");
   const ok = await p.evaluate(() => document.getElementById("app").dataset.view === "arrive" && !!document.querySelector("#scene .dz") && !!document.querySelector("#showMe"));
   console.log(ok && !errs.length ? "OFFLINE OK: game loads and plays with no network" : "OFFLINE FAILED " + errs.join("; "));
   await b.close();

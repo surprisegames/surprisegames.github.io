@@ -162,7 +162,7 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
 .toast[hidden]{display:none}
 
 /* ---- views, portrait ---- */
-.app[data-view=start],.app[data-view=prologue],.app[data-view=finale]{grid-template-rows:auto auto clamp(90px,24vh,300px) minmax(0,1fr)}
+.app[data-view=start],.app[data-view=intro],.app[data-view=prologue],.app[data-view=finale]{grid-template-rows:auto auto clamp(90px,24vh,300px) minmax(0,1fr)}
 .app[data-view=chapter]{grid-template-rows:auto auto clamp(70px,20vh,260px) minmax(0,1fr)}
 .app[data-view=journal]{grid-template-rows:auto auto clamp(90px,22vh,280px) minmax(0,1fr)}
 .app[data-view=ticket] .panel,.app[data-view=arrive] .panel{max-height:66vh}
@@ -195,7 +195,7 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
 }
 @media (orientation:portrait) and (max-height:600px){
   .app[data-view=chapter]{grid-template-rows:auto auto 0 minmax(0,1fr)}
-  .app[data-view=start],.app[data-view=prologue]{grid-template-rows:auto auto 0 minmax(0,1fr)}
+  .app[data-view=start],.app[data-view=intro],.app[data-view=prologue]{grid-template-rows:auto auto 0 minmax(0,1fr)}
 }
 @media (min-width:700px) and (orientation:portrait){
   .body,.act{padding-left:max(var(--pad),calc((100% - 620px)/2));padding-right:max(var(--pad),calc((100% - 620px)/2))}
@@ -205,7 +205,7 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
 
 /* ---- v2: one screen, no scrolling; letters in handwriting; pages instead of scrolling ---- */
 .app{grid-template-rows:auto auto minmax(70px,1fr) minmax(0,max-content)}
-.app[data-view=start],.app[data-view=prologue],.app[data-view=finale],.app[data-view=journal]{grid-template-rows:auto auto minmax(70px,1fr) minmax(0,max-content)}
+.app[data-view=start],.app[data-view=intro],.app[data-view=prologue],.app[data-view=finale],.app[data-view=journal]{grid-template-rows:auto auto minmax(70px,1fr) minmax(0,max-content)}
 .app[data-view=chapter]{grid-template-rows:auto auto clamp(56px,13vh,150px) minmax(0,1fr)}
 .app[data-view=ticket] .panel,.app[data-view=arrive] .panel{max-height:none}
 .titleRow{text-align:center}

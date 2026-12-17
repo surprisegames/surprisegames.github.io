@@ -19,10 +19,11 @@ const file = "file://" + path.resolve(process.argv[2]);
     await p.evaluate(() => document.fonts.ready);
     const fonts = await p.evaluate(async () => { const all = [...document.fonts]; await Promise.all(all.map(f => f.load().catch(() => {}))); const bad = all.filter(f => f.status !== "loaded").map(f => f.family + " " + f.weight + " " + f.style); return all.length < 18 ? ["only " + all.length + " font faces"] : bad; });
     if (fonts.length) issues.push(`${w}x${h}: fonts not loaded: ${fonts.join(", ")}`);
-    await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
+    await p.click("#introGo");
     await p.fill("#gName", "a weekend away"); await p.fill("#gAmt", "150");
     await p.click('.len[data-n="15"]');
     await p.click("#board");
+    await p.click(`.jcard[data-j="${J}"]`); await p.click("#pickGo");
     let steps = 0, reopened = false, finale = false;
     while (steps++ < 600) {
       const v = await p.evaluate(() => NTGame.state ? (NTGame.state.view === "reply" ? "reply" : document.getElementById("app").dataset.view) : "start");

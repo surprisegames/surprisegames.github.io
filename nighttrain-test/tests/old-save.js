@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
   const a = await p.evaluate(() => ({ j: NTGame.journey, v: NTGame.state && NTGame.state.view, name: NTGame.state && NTGame.state.name }));
   const same = await p.evaluate(r => JSON.stringify(NTGame.state.am) === JSON.stringify(JSON.parse(r).am), rel);
   await p.click("#menuBtn"); await p.click('[data-m="switch"]'); await p.click('.jcard[data-j="time"]'); await p.click("#pickGo");
-  await p.fill("#gName", "new trip"); await p.fill("#gAmt", "500"); await p.click("#board");
+  await p.fill("#gName", "new trip"); await p.fill("#gAmt", "500"); await p.click("#board");   // the train is already chosen: boards at once
   const root = await p.evaluate(() => JSON.parse(localStorage.getItem("sg-nighttrain")));
   await p.goto("http://localhost:8765/nighttrain/index.html");
   const r2 = await p.evaluate(() => ({ view: document.getElementById("app").dataset.view, h: document.getElementById("hd").innerText.replace(/\n/g, " ") }));

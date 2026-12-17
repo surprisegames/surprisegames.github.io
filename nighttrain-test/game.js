@@ -33,7 +33,10 @@
   /* one save under the same key: the Night Train's fields stay at the top (saves from before keep working),
      the Time Train rides along in "tt", and "cur" says which journey is open */
   let SN = null, ST = null, cur = null;
-  let screen = null;                                      // "choose" (pick a train) or "start" (name the goal), when no journey is open
+  /* before boarding, three screens: 1 "intro" (about the game), 2 "start" (what and how much), 3 "choose" (the story) */
+  let screen = null;
+  let flowPick = null;                                    // a train already chosen: the goal screen boards it at once
+  let goalOK = false;                                     // the goal screen was filled in: the story screen boards the train
   let draft = { name: "", goal: "", want: 30 };
   let halfMode = false;
 
@@ -54,7 +57,9 @@
     store.set(KEY, root);
   }
   function openJourney(id) {
-    cur = id; useJourney(id); S = id === "time" ? ST : SN; screen = S ? null : "start";
+    const st = journeyState(id);
+    if (st) { cur = id; useJourney(id); S = st; screen = null; flowPick = null; }
+    else { useJourney(id); S = null; flowPick = id; screen = "start"; }
     halfMode = false; render();
   }
   const saved = () => E.savedU(S);
@@ -144,8 +149,9 @@
     body._turn = null;
     scene.onpointerdown = scene.onpointerup = null; scene.classList.remove("tapOn", "pic");
     sceneDraw = null;
-    if (screen === "choose" || (!S && !screen)) return choose();
-    if (!S) return start();
+    if (screen === "intro" || (!S && !screen)) return intro();
+    if (screen === "choose") return choose();
+    if (screen === "start" || !S) return start();
     app.dataset.view = S.view;
     ({ prologue, ticket, arrive, chapter, reply, journal, finale })[S.view]();
     body.scrollTop = 0;
@@ -183,28 +189,56 @@
         : `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${CITIES.svg("Paris", 0, 112, 150, { noTrain: true, noPlate: true, id: "cj" }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`;
       return `<button class="jcard" data-j="${id}" aria-pressed="${pickJ === id}">${pic}<span class="jt"><span class="jk">Carriage ${jr.car}</span><b>${jr.title}</b><span class="jd">${esc(jr.card)}</span>${st ? `<span class="js">${esc(st)}</span>` : ""}</span></button>`;
     };
-    body.innerHTML = `<div class="titleRow"><h1>Choose your journey</h1><p class="tag">two trains leave tonight</p></div><div class="jcards" role="group" aria-label="Journeys">${card("night")}${card("time")}</div>`;
-    const lbl = () => journeyState(pickJ) ? (journeyState(pickJ).done ? "Look at this journey" : "Back on board") : "Choose this train";
+    body.innerHTML = `<div class="titleRow"><h1>Choose your story</h1><p class="tag">${goalOK && draft.name ? `saving for ${esc(draft.name)}` : "two trains leave tonight"}</p></div><div class="jcards" role="group" aria-label="Journeys">${card("night")}${card("time")}</div>`;
+    const lbl = () => journeyState(pickJ) ? (journeyState(pickJ).done ? "Look at this journey" : "Back on board") : goalOK ? "Board this train" : "Choose this train";
     act.innerHTML = `<button class="btn" id="pickGo">${lbl()}</button>`;
     body.querySelectorAll(".jcard").forEach(b => b.onclick = () => { pickJ = b.dataset.j; body.querySelectorAll(".jcard").forEach(x => x.setAttribute("aria-pressed", x === b)); $("pickGo").textContent = lbl(); });
-    $("pickGo").onclick = () => { draft = { name: draft.name, goal: draft.goal, want: draft.want }; openJourney(pickJ); };
+    $("pickGo").onclick = () => {
+      if (!journeyState(pickJ) && goalOK && goalU() > 0) return board(pickJ);
+      openJourney(pickJ);
+    };
     fit();
   }
 
+  /* screen 1: what this game is */
+  function intro() {
+    app.dataset.view = "intro";
+    app.classList.remove("tight", "tighter", "tightest");
+    hd.innerHTML = "";
+    useJourney("night");
+    scene.innerHTML = windowScene("Paris", 0);
+    body.innerHTML = `<div class="titleRow"><h1>The Night Train</h1><p class="tag">a savings mystery by rail</p></div>
+      <p class="serif center">Save for something you want, one station a day. At every station: a short chapter, one small thing to do, one choice. Then you set aside that day's fare.</p>
+      <p class="small center muted">The fares add up to exactly your goal. Two stories to choose from: The Night Train and The Time Train.</p>`;
+    act.innerHTML = `<button class="btn" id="introGo">Start</button>`;
+    $("introGo").onclick = () => { screen = "start"; flowPick = null; render(); };
+    fit();
+  }
+  const goalU = () => { const g = A.parseNum(draft.goal); return g > 0 ? Math.round(g * 2) : 0; };
+  function board(id) {
+    useJourney(id);
+    S = E.newJourney({ name: draft.name || "My goal", goal: goalU() / 2, want: draft.want, today: today(), story: id });
+    S.intro = 0; cur = id; screen = null; flowPick = null; goalOK = false;
+    draft = { name: "", goal: "", want: 30 };
+    save(); wake(); render();
+  }
+
+  /* screen 2: what you are saving for and how much */
   function start() {
     app.dataset.view = "start";
     app.classList.remove("tight", "tighter", "tightest");
     hd.innerHTML = "";
-    scene.innerHTML = windowScene(CH[0].city, 0);
-    body.innerHTML = `<div class="titleRow"><h1>${J.title}</h1><p class="tag">${J.tag}</p></div>
+    if (flowPick) useJourney(flowPick);
+    scene.innerHTML = flowPick ? windowScene(CH[0].city, 0) : windowScene("");
+    body.innerHTML = `<div class="titleRow"><h1>${flowPick ? J.title : "Your goal"}</h1><p class="tag">${flowPick ? J.tag : "what are you saving for?"}</p></div>
       <div class="two"><div class="fld grow"><label for="gName">My ticket is for</label><input id="gName" maxlength="40" autocomplete="off" placeholder="a new sofa" value="${esc(draft.name)}"></div>
       <div class="fld amt"><label for="gAmt">Total</label><input id="gAmt" inputmode="decimal" autocomplete="off" placeholder="3000" value="${esc(draft.goal)}"></div></div>
       <div class="lens" role="group" aria-label="Journey">
         ${[15, 30, 60].map(n => `<button class="len" data-n="${n}" aria-pressed="${draft.want === n}"><b>${E.LENGTHS[n]}</b>${n} stations</button>`).join("")}
       </div>
       <p class="small muted center" id="preview"></p><p class="err" id="startErr" role="alert"></p>`;
-    act.innerHTML = `<div class="pair"><button class="btn sec" id="otherT">Back</button><button class="btn" id="board">Board the train</button></div>`;
-    $("otherT").onclick = () => { screen = "choose"; pickJ = J.id; render(); };
+    act.innerHTML = `<div class="pair"><button class="btn sec" id="otherT">Back</button><button class="btn" id="board">${flowPick ? "Board the train" : "Next: choose a story"}</button></div>`;
+    $("otherT").onclick = () => { screen = flowPick || SN || ST ? "choose" : "intro"; if (flowPick) pickJ = flowPick; render(); };
     const prev = () => {
       draft.name = $("gName").value; draft.goal = $("gAmt").value;
       const g = A.parseNum(draft.goal);
@@ -227,9 +261,8 @@
       if (!(g > 0)) { err.textContent = "Write how much you want to save, like 3000 or 22.5."; $("gAmt").focus(); return; }
       if (g < 1) { err.textContent = "The smallest trip is 1. Try a bigger total."; $("gAmt").focus(); return; }
       if (g > 100000000) { err.textContent = "Try a total under 100,000,000."; $("gAmt").focus(); return; }
-      S = E.newJourney({ name: draft.name || "My goal", goal: Math.round(g * 2) / 2, want: draft.want, today: today(), story: J.id });
-      S.intro = 0; cur = J.id; screen = null;
-      save(); wake(); render();
+      if (flowPick) return board(flowPick);
+      goalOK = true; screen = "choose"; render();
     };
   }
 
@@ -669,7 +702,7 @@
     items.push(["how", "How to play", "The rules on one page"]);
     if (S) items.push(["code", "Save code", "Back up your trip or move it to another device"]);
     items.push(["switch", "Choose a train", "The Night Train or The Time Train"]);
-    if (S) items.push(["new", "Start a new journey", `${J.title}, again from ${J.from}`]);
+    if (S) items.push(["new", "Start a new journey", "Name a new goal, then choose a story"]);
     openDlg(`<h2 id="dlgTitle">Menu</h2>` + items.map(([id, t, s]) => `<button class="mItem" data-m="${id}" ${id === "undo" && !E.canUndo(S) ? "disabled" : ""}><span>${t}<small>${s}</small></span></button>`).join(""),
       [{ t: "Close", sec: true }]);
     dBody.querySelectorAll(".mItem").forEach(b => b.onclick = () => {
@@ -788,7 +821,7 @@
 
   function confirmNew() {
     openDlg(`<h2 id="dlgTitle">Start a new journey?</h2><p>${S && S.done ? "Your gold ticket stays in your memories. The journal of this trip will be cleared." : "This trip and its journal will be cleared. Set aside so far: <b>" + num(saved()) + "</b>."}</p>`,
-      [{ t: "Yes, start a new journey", fn: () => { S = null; if (cur === "time") ST = null; else SN = null; save(); draft = { name: "", goal: "", want: 30 }; screen = "start"; render(); } }, { t: "No, keep my trip", sec: true }]);
+      [{ t: "Yes, start a new journey", fn: () => { S = null; if (cur === "time") ST = null; else SN = null; save(); draft = { name: "", goal: "", want: 30 }; screen = "start"; flowPick = null; goalOK = false; render(); } }, { t: "No, keep my trip", sec: true }]);
   }
 
   /* ---------- screen awake while playing ---------- */
