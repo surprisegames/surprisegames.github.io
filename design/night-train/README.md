@@ -10,3 +10,8 @@ Approved by Matt (14–15.12.2026) in the SurpriseGames project. Design referenc
 - `layouts-*.png`: prototype in the 4 layouts.
 - `sim.py`: amount splitting + simulation (101,000 journeys, 0 errors).
 - Palette: #2a0a14, #4a1424, #1c060d, copper #f0b192 / #c0704f, paper #f8e6dc, ink #3a0e1b. Fonts: Playfair Display, Cormorant Garamond, Caveat, Inter.
+
+## Second journey: The Time Train (Matt chose B, 17.12.2026)
+- `time-train.json`: 30 chapters in the story.js format plus `year` and `diff` (then/now difference the player taps on the split arrival scene). Suspects K/P/S. 0 duplicate texts across both stories.
+- `second-journey-options.png`: option B is the chosen look.
+- `chapters-return.json` is shelved, not to be built.
