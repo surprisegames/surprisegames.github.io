@@ -161,7 +161,16 @@ async function run(size, browser, J) {
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload();
   const shot = async name => { if (SHOTS && size.shots && !seen.has(name)) { seen.add(name); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/${J}--${size.n}--${name}.png` }); } };
   const view = () => p.evaluate(() => { const S = NTGame.state; return S && S.view === "reply" ? "reply" : document.getElementById("app").dataset.view; });
-  const check = async where => { await p.waitForTimeout(60); await checkScreen(p, size.n + " " + where, issues); };
+  const check = async where => { await p.waitForTimeout(60); await checkScreen(p, size.n + " " + where, issues); await pageWords(where); };
+  // a page of a letter is never just a word or two (Matt): every page of a longer letter holds at least a whole short sentence
+  let shortPages = 0, minWords = 999;
+  const pageWords = async where => {
+    let w = await p.evaluate(() => { const n = document.querySelector(".pgN"), t = document.querySelector("#ltIn"); return n && t ? { n: t.innerText.split(/\s+/).filter(x => /\w/.test(x)).length, t: t.innerText.replace(/\s+/g, " ").slice(0, 90), pg: n.textContent } : { n: -1 }; });
+    const txt = w.t; const pgs = w.pg; w = w.n;
+    if (w < 0) return;
+    minWords = Math.min(minWords, w);
+    if (w < 5) { shortPages++; if (process.env.NT_WORDS && shortPages <= 8) await p.screenshot({ path: `/tmp/claude-0/s/634243632713/scratchpad/tt/sh3/short-${J}-${size.n}-${shortPages}.png` }); if (shortPages <= 8) issues.push(size.n + " " + where + ": a letter page holds only " + w + " words" + (process.env.NT_WORDS ? " (" + pgs + ") [" + txt + "]" : "")); }
+  };
 
   // three screens before boarding (Matt): 1 about the game, 2 what and how much, 3 the story
   if (await view() !== "intro") issues.push(size.n + ": the first screen is not about the game");
@@ -369,7 +378,7 @@ async function run(size, browser, J) {
     if (diffs + showMe < arrivals - 1) issues.push(size.n + `: only ${diffs + showMe} differences for ${arrivals} arrivals`);
     if (!glows) issues.push(size.n + ": the glow after two misses was never seen");
   }
-  return { J, diffs, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  return { J, diffs, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, shortPages, minWords, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
@@ -382,7 +391,7 @@ async function run(size, browser, J) {
   for (const J of (process.env.NT_J ? [process.env.NT_J] : ["night", "time"])) for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser, J);
     results.push(r);
-    console.log(`${r.J.padEnd(6)}${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}${r.J === "time" ? `  differences ${r.diffs}+${r.showMe} shown, glow ${r.glows}` : ""}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.J.padEnd(6)}${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}${r.J === "time" ? `  differences ${r.diffs}+${r.showMe} shown, glow ${r.glows}` : ""}  page turns ${r.pagesTurned} (fewest words on a page ${r.minWords}, short pages ${r.shortPages})  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }

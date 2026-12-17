@@ -467,6 +467,66 @@
     pages.push(cur.items);
     return pages;
   }
+  /* even pages (Matt): a greedy fill can leave a word or two on the last page; move whole sentences
+     from the end of a page to the start of the next one while that makes the two pages more even */
+  const wordsOf = items => items.reduce((n, pc) => n + (pc.h.replace(/<[^>]*>/g, " ").match(/[\wÀ-ɏ'’]+/g) || []).length, 0);
+  /* a page that holds only a heading, or a last page with only a few words: let one sentence run on
+     across the page break, as in a book, cut after a comma where possible */
+  const isInk = pc => pc.t === "b" && pc.h.startsWith('<div class="ink">');
+  function cuts(pc) {
+    if (isInk(pc)) {                                   // a handwritten note breaks only between its sentences
+      const ss = pc.h.slice(17, -6).match(SENT) || [], wrap = x => ({ t: "b", h: `<div class="ink">${x.join("").trim()}</div>` }), o = [];
+      for (let k = 1; k < ss.length; k++) o.push({ k, comma: true, a: wrap(ss.slice(0, k)), b: wrap(ss.slice(k)) });
+      return o;
+    }
+    const w = pc.h.split(" "), out = [];
+    for (let k = 3; k <= w.length - 3; k++) out.push({ k, comma: /[,;:]$/.test(w[k - 1]), a: { t: "s", p: pc.p, h: w.slice(0, k).join(" ") }, b: { t: "s", p: pc.p, h: w.slice(k).join(" ") } });
+    return out;
+  }
+  function evenEnds(pages, fitsAt) {
+    const last = i => i === pages.length - 1;
+    for (let i = 0; i < pages.length - 1; i++) {                     // a heading alone: pull the start of the next sentence up
+      const pg = pages[i], nx = pages[i + 1];
+      if (!(pg.length && pg.every(x => x.keep)) || !nx.length || nx[0].t !== "s") continue;
+      const ok = cuts(nx[0]).filter(c => fitsAt(pg.concat([c.a]), last(i)));
+      const best = ok.filter(c => c.comma).pop() || ok.pop();
+      if (best) { pages[i] = pg.concat([best.a]); pages[i + 1] = [best.b].concat(nx.slice(1)); }
+    }
+    const n = pages.length;
+    if (n < 2) return;
+    const a = pages[n - 2], b = pages[n - 1];
+    if (wordsOf(b) >= 12 || !a.length || a[a.length - 1].t !== "s") return;   // the last page is short: share the sentence before it
+    const pc = a[a.length - 1];
+    let best = null;
+    cuts(pc).forEach(c => {
+      const wa = wordsOf(a) - wordsOf([pc]) + wordsOf([c.a]), wb = wordsOf(b) + wordsOf([c.b]);
+      if (wb > wa + 4 || wa < 12 || !fitsAt([c.b].concat(b), true)) return;
+      const score = -Math.min(wa, wb) - (c.comma ? 4 : 0);
+      if (!best || score < best.score) best = { c, score };
+    });
+    if (best) { pages[n - 2] = a.slice(0, -1).concat([best.c.a]); pages[n - 1] = [best.c.b].concat(b); }
+  }
+  function balance(pages, fitsAt) {
+    if (pages.length < 2) return pages;
+    for (let pass = 0; pass < 4; pass++) {
+      let moved = false;
+      for (let i = pages.length - 1; i > 0; i--) {
+        for (;;) {
+          const a = pages[i - 1], b = pages[i];
+          if (a.length < 2) break;
+          let k = a.length - 1;
+          while (k > 1 && a[k - 1].keep) k--;               // a heading travels with what follows it
+          const take = a.slice(k);
+          if (wordsOf(b) + wordsOf(take) > wordsOf(a) - wordsOf(take)) break;   // would only tip the balance the other way
+          const nb = take.concat(b);
+          if (!fitsAt(nb, i)) break;
+          pages[i - 1] = a.slice(0, k); pages[i] = nb; moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    return pages;
+  }
   function renderPage(paper, items) {
     paper.innerHTML = ""; let el = null, para = null;
     items.forEach(pc => {
@@ -499,10 +559,46 @@
     if (pages.length > 1) {
       // room for the page footer; pages before the last have a short "Turn the page" button below, so they hold more text
       paper.insertAdjacentHTML("beforeend", `<div class="pgFoot" id="pgFoot"><button class="pgBack">‹ Back a page</button><span class="pgN">1 / 2</span></div>`);
-      act.innerHTML = `<button class="btn">Turn the page ›</button>`;
-      pages = paginate(inner, list);
+      const turnAct = `<button class="btn">Turn the page ›</button>`;
+      act.innerHTML = turnAct;
+      const items = list.slice();                              // whole sentences; a sentence is cut only where a page really ends
+      items.forEach((pc, k) => { const nx = items[k + 1]; if (pc.t === "s" && /:\s*$/.test(pc.h) && nx && isInk(nx)) items[k] = Object.assign({}, pc, { keep: true }); });   // "On the back, in violet ink:" stays with the note
+      const fitsAt = (arr, last) => { act.innerHTML = last ? lastAct : turnAct; renderPage(inner, arr); return inner.scrollHeight <= inner.clientHeight + 1; };
+      const cuttable = pc => pc.t === "s" || isInk(pc);
+      // as few pages as possible (the last page has the bigger buttons under it), then even them out
+      pages = [];
+      for (let i = 0; i < items.length;) {
+        const rest = items.slice(i);
+        if (fitsAt(rest, true)) { pages.push(rest); break; }
+        if (rest.length === 1 && cuttable(rest[0])) {           // one piece left, too big for the page above the buttons: share it over two pages
+          const ok = cuts(rest[0]).filter(c => fitsAt([c.a], false) && fitsAt([c.b], true));
+          const best = ok.sort((x, y) => Math.abs(wordsOf([x.a]) - wordsOf([x.b])) - Math.abs(wordsOf([y.a]) - wordsOf([y.b])))[0];
+          if (best) { pages.push([best.a], [best.b]); break; }
+        }
+        let j = i;
+        while (j < items.length && fitsAt(items.slice(i, j + 1), false)) j++;
+        // the page is not full yet and the next piece does not fit: let it start here and run on to the next page
+        if (j < items.length && cuttable(items[j])) {
+          const have = items.slice(i, j); fitsAt(have, false);
+          if (j === i || inner.scrollHeight < inner.clientHeight * .8) {
+            const ok = cuts(items[j]).filter(c => fitsAt(have.concat([c.a]), false));
+            // no cut if the rest would sit alone on the next page anyway (the piece after it is too big to join it)
+            const nx = items[j + 1], lonely = ok.length && j > i && nx && !fitsAt([ok[ok.length - 1].b, nx], j + 2 >= items.length);
+            if (ok.length && !lonely) {
+              const top = ok[ok.length - 1].k, best = ok.filter(c => c.comma && c.k >= top - 4).pop() || ok[ok.length - 1];
+              items.splice(j, 1, best.a, best.b); j++;
+            }
+          }
+        }
+        if (j >= items.length) j = items.length - 1;
+        // a heading never ends a page, unless it could not share a page with what follows anyway
+        while (j - 1 > i && items[j - 1].keep && j < items.length && fitsAt([items[j - 1], items[j]], j + 1 >= items.length)) j--;
+        if (j <= i) j = i + 1;
+        pages.push(items.slice(i, j)); i = j;
+      }
+      pages = balance(pages, (arr, i) => fitsAt(arr, i === pages.length - 1));
+      evenEnds(pages, fitsAt);
       act.innerHTML = lastAct;
-      pages = pages.concat(paginate(inner, pages.pop()));
     }
     chPage = Math.min(chPage, pages.length - 1);
     const show = () => {
