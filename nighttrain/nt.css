@@ -98,7 +98,7 @@ header:empty{display:none}
 /* journal */
 .note{background:var(--paper);color:var(--ink);border-radius:6px;padding:.7em 1em;transform:rotate(-1.2deg);font-family:Caveat,cursive;font-size:1.5em;line-height:1.15;box-shadow:0 6px 16px #0006}
 .note .nl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--rose);display:block;margin-bottom:.1em}
-.sus{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;text-align:center;font-size:16px;line-height:1.2}
+.sus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:16px;line-height:1.2}
 .sus b{display:block;color:var(--cop);font-weight:600}
 .susB{font:inherit;color:inherit;background:#ffffff0d;border:1px solid #f0b19240;border-radius:12px;padding:.3em .2em;min-height:44px;cursor:pointer;touch-action:manipulation;line-height:1.2}
 .susB:active{background:#f0b19226}
