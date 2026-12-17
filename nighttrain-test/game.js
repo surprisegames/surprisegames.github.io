@@ -735,7 +735,7 @@
     head("Your guess", c === 10 ? "Station 10" : "Station 20", money(), true);
     drawScene(() => isTime() ? TC.then(c, scene.clientWidth, scene.clientHeight, { year: CH[c - 1].year, label: CH[c - 1].city, id: "g" }) : "");
     body.innerHTML = `<p class="serif center">${esc(STORY.guess)}</p>
-      <div class="sus">${E.KEYS.time.map(k => `<button class="susB guessB" data-k="${k}">${face(k)}${J.short[k]}<b>${J.lines[k]}</b></button>`).join("")}</div>
+      <div class="sus">${E.KEYS.time.map(k => `<button class="susB guessB" data-k="${k}">${face(k)}${J.short[k]} <b>${J.lines[k]}</b></button>`).join("")}</div>
       <p class="small center muted">Only a guess: no wrong answers, nothing to lose. ${c === 10 ? "You guess again after station 20." : "The truth waits at the end of the line."}</p>`;
     act.innerHTML = "";
     body.querySelectorAll(".guessB").forEach(b => b.onclick = () => { S.gs = S.gs || {}; S.gs[c] = b.dataset.k; save(); afterReply(); });
