@@ -43,6 +43,13 @@
   /* ---------- helpers ---------- */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = u => (A ? A.num(u / 2) : String(u / 2));         // units are halves
+  /* test page only: ?test=1 turns on a "next station now" button for Matt's testing (?test=0 turns it off).
+     Remembered on this device under its own key, never in the save. */
+  const TEST = (() => {
+    if (!/nighttrain-test/.test(location.pathname)) return false;
+    const m = location.search.match(/[?&]test=([01])/);
+    try { if (m) { if (m[1] === "1") localStorage.setItem("sg-nighttrain-testmode", "1"); else localStorage.removeItem("sg-nighttrain-testmode"); } return localStorage.getItem("sg-nighttrain-testmode") === "1"; } catch (e) { return !!(m && m[1] === "1"); }
+  })();
   let dayShift = 0;                                   // tests only: pretend a day has passed
   const today = () => { const d = new Date(Date.now() + dayShift * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
@@ -339,8 +346,9 @@
       <div>Next: <b>${esc(way ? wayLabel(i) : cityOf(i))}</b>, tomorrow</div>
       <div class="small muted">One station a day. Skip a day? The train waits, no penalty.</div>
       ${E.canUndo(S) ? `<button class="lnk" id="undo">Tapped by mistake? Undo</button>` : ""}</div>`;
-    act.innerHTML = `<button class="btn" id="readJ">Read your journal</button>`;
+    act.innerHTML = TEST ? `<div class="pair"><button class="btn sec" id="testNext" style="flex:1 1 0">Next (test)</button><button class="btn" id="readJ" style="flex:1 1 0">Journal</button></div>` : `<button class="btn" id="readJ">Read your journal</button>`;
     $("readJ").onclick = journalDialog;
+    if ($("testNext")) $("testNext").onclick = () => { S.readOn = ""; save(); render(); };
     if ($("undo")) $("undo").onclick = doUndo;
   }
 
@@ -982,7 +990,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12171314";
+      const v = "?v=12171622";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "tstory.js" + v, "tcities.js" + v, "tpics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
