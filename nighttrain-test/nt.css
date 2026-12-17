@@ -345,3 +345,24 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
 .tighter .jcard .jd{display:none}
 @media (orientation:landscape) and (min-width:600px){.jcards{flex-direction:row}.jcard{flex:1 1 0}}
 .app[data-view=choose] .body{justify-content:center}
+/* the last step on a very short screen: the guess hint keeps only the guess and the lean */
+.tightest .hintBox .hx{display:none}
+.tightest .hintBox{padding:.3em .6em;line-height:1.25}
+.tightest .note{font-size:1.05em;padding:.35em .7em}
+.tightest .sus b{font-size:16px}
+/* the choice of train has no picture column: the two tickets use the whole width when the phone is sideways */
+@media (orientation:landscape){
+  .app[data-view=choose]{grid-template-columns:100%}
+  .app[data-view=choose] .top,.app[data-view=choose] header,.app[data-view=choose] .panel{grid-column:1}
+  .app[data-view=choose] .jcards{flex-direction:row}
+  .app[data-view=choose] .jcard{flex:1 1 0}
+}
+@media (orientation:landscape) and (max-height:360px){
+  .app[data-view=choose] .titleRow .tag{display:none}
+  .app[data-view=choose] .jcard{min-height:64px;padding:6px 10px}
+  .app[data-view=choose] .jcard svg{width:48px;height:60px}
+}
+@media (orientation:landscape) and (max-height:260px){
+  .app[data-view=choose] .titleRow{display:none}
+  .app[data-view=choose] .jcard .jd{display:none}
+}

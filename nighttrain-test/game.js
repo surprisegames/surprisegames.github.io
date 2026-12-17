@@ -153,11 +153,12 @@
   }
   /* one screen, no scrolling: when the content is too tall, show a more compact version */
   function fit() {
-    app.classList.remove("tight", "tighter");
+    app.classList.remove("tight", "tighter", "tightest");
     if (S && (S.view === "chapter" || S.view === "reply")) return;
     const over = () => body.scrollHeight > body.clientHeight + 1;
     if (over()) app.classList.add("tight");
     if (over()) app.classList.add("tighter");
+    if (over()) app.classList.add("tightest");
   }
   function halfModeGuard() { if (!S || S.view !== "ticket") halfMode = false; }
   function setView(v) { S.view = v; save(); render(); }
@@ -173,7 +174,7 @@
   }
   function choose() {
     app.dataset.view = "choose";
-    app.classList.remove("tight", "tighter");
+    app.classList.remove("tight", "tighter", "tightest");
     hd.innerHTML = ""; scene.innerHTML = "";
     if (!pickJ) pickJ = cur || (SN && !SN.done && !ST ? "time" : "night");
     const card = id => {
@@ -192,7 +193,7 @@
 
   function start() {
     app.dataset.view = "start";
-    app.classList.remove("tight", "tighter");
+    app.classList.remove("tight", "tighter", "tightest");
     hd.innerHTML = "";
     scene.innerHTML = windowScene(CH[0].city, 0);
     body.innerHTML = `<div class="titleRow"><h1>${J.title}</h1><p class="tag">${J.tag}</p></div>
@@ -579,7 +580,7 @@
     const lead = E.keysOf(S).slice().sort((a, b) => pt[b] - pt[a])[0];
     const later = g.ch === 10 ? "You can change your mind later." : "The truth waits at the end of the line.";
     const nm = k => isTime() ? J.short[k] : full(k);
-    return `<div class="hintBox">Your guess: <b>${nm(g.s)}</b>. No wrong answers, nothing to lose. ${later}<br><span class="muted">Hint: your choices so far lean towards ${nm(lead)}.</span></div>`;
+    return `<div class="hintBox">Your guess: <b>${nm(g.s)}</b>.<span class="hx"> No wrong answers, nothing to lose. ${later}</span><br><span class="muted">Hint: your choices so far lean towards ${nm(lead)}.</span></div>`;
   }
 
   function journal() {
@@ -842,7 +843,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12181500";
+      const v = "?v=12171030";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "tstory.js" + v, "tcities.js" + v, "tpics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
