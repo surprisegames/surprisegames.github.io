@@ -17,7 +17,8 @@
   /* ---------- helpers ---------- */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = u => (A ? A.num(u / 2) : String(u / 2));         // units are halves
-  const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  let dayShift = 0;                                   // tests only: pretend a day has passed
+  const today = () => { const d = new Date(Date.now() + dayShift * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
   const toast = m => (A ? A.toast(m) : alert(m));
   function save() { if (S) store.set(KEY, S); }
@@ -203,7 +204,25 @@
     return nums.length === 2 ? `chapters ${nums[0]} and ${nums[1]}` : `chapters ${nums[0]} to ${nums[nums.length - 1]}`;
   }
 
+  /* one station a day: after today's chapter the next station opens tomorrow (never a block: journal, menu and undo stay open) */
+  const resting = () => !!(S && S.readOn && S.readOn === today() && (S.rd || 0) > 0 && (S.rd || 0) < S.plan.length);
+  function night() {
+    const i = S.rd || 0, way = onTheWay(i);
+    head("Saving for", S.name, money(), true);
+    scene.innerHTML = windowScene(cityOf(i), S.plan[i].choice || S.plan[i].segs[0][0], way);
+    const paidToday = S.lastPay === today() && S.last;
+    body.innerHTML = `<div class="arr" id="night">${paidToday ? `<div><span class="plus">+${num(S.last)}</span></div>` : ""}
+      <div class="nl1">The train rides through the night.</div>
+      <div>Next: <b>${esc(way ? wayLabel(i) : cityOf(i))}</b>, tomorrow</div>
+      <div class="small muted">One station a day. Skip a day? The train waits, no penalty.</div>
+      ${E.canUndo(S) ? `<button class="lnk" id="undo">Tapped by mistake? Undo</button>` : ""}</div>`;
+    act.innerHTML = `<button class="btn" id="readJ">Read your journal</button>`;
+    $("readJ").onclick = journalDialog;
+    if ($("undo")) $("undo").onclick = doUndo;
+  }
+
   function arrive() {
+    if (resting()) return night();
     const i = S.rd || 0;
     head("Saving for", S.name, money(), true);
     drawScene(() => cityScene(i));
@@ -380,17 +399,17 @@
       };
     } else if (pt === 1) {
       lastAct = `<button class="btn" id="cont">Keep this page for tomorrow</button>`;
-      bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); save(); render(); }; };
+      bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); S.readOn = today(); save(); render(); }; };
     } else if (!lastSeg) {
       lastAct = `<button class="btn" id="readOn">Read on: chapter ${stn.segs[cs.seg + 1][0]} ›</button>`;
       bind = () => { $("readOn").onclick = () => { cs.seg++; cs.stage = 0; cs.taps = 0; save(); render(); }; };
     } else if (stn.choice) {
       const cc = CH[stn.choice - 1];
       lastAct = `<p class="ask">${cc.guess ? "Who wrote to you? Your guess" : "What do you do?"}</p><div class="row2b"><button class="choice" data-o="a">${esc(cc.a[0])}</button><button class="choice" data-o="b">${esc(cc.b[0])}</button></div>`;
-      bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => { const c = stn.choice, o = b.dataset.o; E.choose(S, o, CH); S.rep = { c, o }; S.view = "reply"; save(); render(); });
+      bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => { const c = stn.choice, o = b.dataset.o; E.choose(S, o, CH); S.readOn = today(); S.rep = { c, o }; S.view = "reply"; save(); render(); });
     } else {
       lastAct = `<button class="btn" id="cont">Into the journal</button>`;
-      bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); save(); render(); }; };
+      bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); S.readOn = today(); save(); render(); }; };
     }
     function doTap() {
       if (cs.stage !== 0 || cs.busy) return;
@@ -617,7 +636,8 @@
       <li><b>Choose.</b> One small choice. The clue goes into your journal.</li>
       <li><b>Buy the next ticket.</b> Set aside its fare in your jar or account, then tap. The train rides on.</li></ul>
       <h3>No pressure</h3>
-      <ul class="rules"><li><b>Skip a day?</b> The train waits. No penalty.</li>
+      <ul class="rules"><li><b>One station a day.</b> After today's chapter the next station opens tomorrow.</li>
+      <li><b>Skip a day?</b> The train waits. No penalty.</li>
       <li><b>Short this week?</b> Choose Half Fare: half now, the rest rides along to the next station.</li>
       <li><b>Goal changed?</b> Change it any time in the Menu. The stations ahead adjust.</li>
       <li><b>Tapped by mistake?</b> Undo the last fare in the Menu.</li>
@@ -667,11 +687,13 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12180930";
+      const v = "?v=12181500";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
     });
   }
-  window.NTGame = { get state() { return S; } };      // for tests
+  window.NTGame = { get state() { return S; }, skipDay() { dayShift++; render(); } };      // for tests
+  // a new day while the game stays open: the next station opens
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && S.view === "arrive" && $("night") && !resting()) render(); });
 })();

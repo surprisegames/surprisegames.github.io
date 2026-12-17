@@ -170,7 +170,7 @@ async function run(size, browser) {
   await p.click("#board");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let acts = 0, replies = 0, susHidden = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -200,6 +200,14 @@ async function run(size, browser) {
         if (await view() !== "ticket") issues.push(size.n + ": undo did not return to the ticket");
         await p.click("#paid"); paidSum += money((await p.evaluate(() => NTGame.state.last)) / 2);
       }
+      continue;
+    }
+    if (v === "arrive" && await p.$("#night")) {
+      // one station a day: tonight the train rides on, the next station opens tomorrow
+      nights++; await check("night"); await shot("05b-night");
+      if (!(await p.$("#readJ"))) issues.push(size.n + ": night screen without a button");
+      await p.evaluate(() => NTGame.skipDay());
+      if (await p.$("#night")) issues.push(size.n + ": still night after a day passed");
       continue;
     }
     if (v === "arrive") {
@@ -306,8 +314,9 @@ async function run(size, browser) {
   // Grand Tour: 30 first halves on the way; the first (Paris) is read straight after the prologue, the other 29 come after an arrival
   if (s.am.length === 60 && wayScenes !== 29) issues.push(size.n + ": Grand Tour showed " + wayScenes + " on-the-way arrivals, expected 29");
   if (acts < 15) issues.push(size.n + ": only " + acts + " hands-on moments");
+  if (nights < s.plan.length - 2) issues.push(size.n + ": only " + nights + " nights for " + s.plan.length + " stations (one station a day)");
   if (replies < 15) issues.push(size.n + ": only " + replies + " replies to choices");
-  return { acts, replies, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  return { acts, replies, nights, pagesTurned, wayScenes, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
@@ -316,7 +325,7 @@ async function run(size, browser) {
   for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser);
     results.push(r);
-    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}  page turns ${r.pagesTurned}  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }

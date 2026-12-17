@@ -65,3 +65,11 @@ Policzone skryptem dla planu 60 stacji:
 - Napisane 56 wskazówek; skrypt sprawdza, że każda nazywa swojego podejrzanego.
 - Poprawione odpowiedzi bez związku z podejrzanym: Nicea („Check your pocket”: kółko z kasownika i gwizdek konduktora) oraz oba wybory w Lizbonie (ostatnie kasowanie biletu; takt walca z okna wagonu 4).
 - Odstęp między przyciskami podejrzanych: 10 px.
+
+## Jedna stacja dziennie (decyzja Matta)
+
+- Po przeczytaniu dzisiejszego rozdziału kolejna stacja otwiera się następnego dnia (data w telefonie). W tym samym dniu można jeszcze kupić bilet, czyli odłożyć opłatę.
+- Ekran nocy: „The train rides through the night. Next: <miasto>, tomorrow”, plus „One station a day. Skip a day? The train waits, no penalty.” Działają przyciski: dziennik („Read your journal”), Menu i „Undo” ostatniej opłaty. Nic nie blokuje gry.
+- Gdy gra zostaje otwarta po północy, następna stacja otwiera się po powrocie do aplikacji.
+- Zasada dopisana w „How to play” i w 1-START-HERE.
+- Testy: przejście gry przewija datę o dzień na każdym ekranie nocy i sprawdza, że noc pojawia się przed każdą stacją.

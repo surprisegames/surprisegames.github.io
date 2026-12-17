@@ -31,6 +31,7 @@ const file = "file://" + path.resolve(process.argv[2]);
         if (before !== await p.evaluate(() => JSON.stringify(NTGame.state))) issues.push(`${w}x${h}: progress lost after reopening`);
         continue;
       }
+      if (await p.$("#night")) { await p.evaluate(() => NTGame.skipDay()); continue; }   // one station a day
       const btn = await p.$("#go, #turn, #doAct, #readOn, .choice, #cont, #toJournal, #next, #read, #paid");
       if (!btn) { issues.push(`${w}x${h}: stuck on ${v}`); break; }
       await btn.click(); await p.waitForTimeout(v === "chapter" ? 120 : 30);

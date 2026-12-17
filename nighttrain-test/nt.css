@@ -255,6 +255,7 @@ ul.rules{padding-left:1.1em;display:flex;flex-direction:column;gap:.4em}
   .app[data-view=chapter] header .k{display:none}
 }
 .tighter #undo{display:none}
+.tighter #night .nl1{display:none}
 .tighter .note{font-size:1.15em;line-height:1.1}
 .tighter .reveal{font-size:1.15em}
 .tighter .body{padding-top:4px}
