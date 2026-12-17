@@ -1,1190 +1,260 @@
-/* The Time Train story (second journey). Same chapter format as story.js, plus "year" (on the ticket and above the door)
-   and "diff" (the one thing that changed between then and now, tapped on the arrival picture). */
-var NTTime = {
- "title": "The Time Train",
- "story": "time",
- "premise": "A letter postmarked 1925 arrives at your door with a ticket: Night train, Carriage 9. The train runs back. Each night the train goes one step further into the past, from today to 1925, and you see each city as it was then. Three friends, Ilona the clockmaker, Teodor the postman and Vera the singer, once saved one coin a day for one ticket. Who wrote to you, and why?",
- "suspects": {
-  "K": "Ilona, the clockmaker: fixes station clocks in every year, carries a brass key on a faded ribbon.",
-  "P": "Teodor, the postman: carries a satchel of letters that were never delivered.",
-  "S": "Vera, the singer: sings the song about one coin a day in station cafés."
+/* The Time Train story (second journey), Matt's concept + plot A "the catcher".
+   Each station: d1 = day 1 (someone boards, what they save for, what is in lost property and its glitch),
+   d2 = day 2 (set-up of the choice), ch = 3 choices: t button, k suspect point (K Klara, P Pavel, S Silas),
+   r reply, m marks added to the black notebook, give = the office item is given away,
+   need = only if you still have that item, otherwise alt is shown instead.
+   Kept-for-later items: torch (7 -> 22), glasses (13 -> 25), map (16 -> 23). The game never blocks.
+   {marks} = the engine writes "no marks", "1 mark" or "N marks". Guesses at 10 and 20. Ending = most points. */
+var NTTime = (function (D) {
+ /* station data below; the game reads it as chapters (same shape as story.js, plus option c, items and marks) */
+ const TEASE = ["A ticket that runs back.", "Someone twelve short.", "Piano at night.", "A watchmaker's tired eyes.", "Pavel's own saving.", "A first phone.", "Dark at four.", "Klara sits down.", "A leaking heel.", "A paper round, and your first guess.",
+  "A memory key.", "Sandstone hands.", "Forty stitches.", "One ball for two.", "Halfway.", "Paper for the coast.", "The lighthouse clock.", "Football at sea.", "Someone is late.", "The hill route, and your second guess.",
+  "White shoes.", "The long tunnel.", "Where the big ones are.", "Three strings.", "Small print.", "Dinner for four.", "Brass buttons.", "The last shelf.", "Tickets, please.", "The last stop: Istanbul."];
+ /* the short words on the picture, next to the thing from the future */
+ const TAG = { 1: "for whoever is saving", 2: "valid to 2027", 3: "03.2026", 4: "11.2025", 5: "No. 2026", 6: "no buttons", 7: "charging port", 9: "made in 2024", 10: "since 2022", 11: "charging port", 12: "for screens", 13: "blue light filter",
+  14: "no stitches", 16: "a square of dots", 17: "magnet clasp", 18: "Connected", 20: "no valve", 21: "machine wash", 23: "no sound", 24: "synthetic core", 25: "won't break", 27: "phone", 28: "battery not included" };
+ const ACT = { 1: ["Turn the key", "Tap the key"], 8: ["Take the cup", "Tap the teapot"], 15: ["Open the notebook", "Tap the notebook"], 19: ["Look out of the window", "Tap the kiosk"], 22: ["Feel your way", "Tap the dark"],
+  26: ["Sit down to dinner", "Tap the table"], 29: ["Show your ticket", "Tap the ticket"], 30: ["Open the notebook", "Tap the notebook"] };
+ D.chapters = D.stations.map(s => {
+  const a = ACT[s.n] || ["Open lost property", "Tap the shelf"];
+  const ch = { n: s.n, city: s.city, year: s.year, head: s.head, text: s.d1, after: s.d2, item: s.item, tease: TEASE[s.n - 1], clue: s.head + ".",
+   act: { btn: a[0], hint: a[1], taps: 1, fx: ["click"] }, guess: !!s.guess, opts: [] };
+  if (s.item) s.item.tag = TAG[s.n] || "";
+  s.ch.forEach((o, i) => { const k = "abc"[i]; ch[k] = [o.t, o.k]; if (o.alt) ch[k + "x"] = [o.alt.t, o.alt.k]; ch.opts.push(Object.assign({ key: k }, o)); });
+  return ch;
+ });
+ return D;
+})({
+ title: "The Time Train",
+ story: "time",
+ premise: "A train that runs back, from 2026 to 1925. At every station someone boards who is saving for something, and in the lost property office there is a thing that, to them, looks like exactly that. Almost: something small always stays from its own year. Whoever is caught with a thing from the wrong year gets off in that year, and one of your three fellow passengers does the catching.",
+ suspects: {
+  K: "Klara, with the tea trolley: never needs to ask anyone their year.",
+  P: "Pavel, with the old camera: photographs every station, and every passenger.",
+  S: "Silas, with the timetable: counts minutes and writes in the margins."
  },
- "endings": {
-  "K": "Ilona waits under the clock. She wrote the letter in 1932, the year the second ticket was bought, and posted it to whoever would one day finish saving. She winds the clock, takes your hand, and puts the brass key on its faded ribbon around your neck: the key to every station clock on the line.",
-  "P": "Teodor waits under the clock with his satchel finally empty. He wrote the letter to say sorry for taking the first ticket, and carried it for a hundred years until someone saved enough to deserve it. He gives you his cap and the last stamp, still unused.",
-  "S": "Vera waits under the clock and sings the whole song, every verse. She wrote the letter so the song would have an ending, and the ending is you. She gives you the record from Riga, with a new line on the sleeve: For the 9.15, and the one who came back."
+ guess: "Who do you think does the catching?",
+ endings: {
+  K: "Klara takes the notebook and stamps your ticket with the dent of her teapot. She has caught people from the wrong years since the line began, she says, and she let you stay because you gave more than you took. The tea in the notebook's pages was hers; the photo corner was Pavel's and the ruled columns were Silas's, because friends help. And the coins she kept, if you noticed, were only ever the ones minted in years that had not happened yet. With {marks} next to your name, she pours one last tea and gives you the teapot: for the next thing you save for. The train will have you home in 2026 by morning.",
+  P: "Pavel opens his camera bag. Every mark in the notebook was copied from the back of a photograph, one for each time someone noticed you. He catches people on film; Klara's tea stained the pages, and Silas ruled the columns for him. Yours are the only pictures he has never handed in. He gives you the photo from Bilbao: you, and the empty seat beside you, which, you see now, was waiting for him. The train will have you home in 2026 by morning.",
+  S: "Silas takes out his ticket punch and at last stamps your ticket: a small round hole, the size of a minute. He checks years for a living, and saves the minutes he takes from timetables for people who would otherwise miss the train. The ruled columns are his, and the margins of his timetable were their first draft; Klara's tea and Pavel's photo corner only kept him company. With {marks} next to your name, he gives you his watch. It runs forward, toward home, and it will have you in 2026 by morning."
  },
- "rules_for_engine": "Same engine as story 1: 30 chapters, Express 15 = 2 chapters per station, Classic 30 = 1, Grand Tour 60 = chapters split in two halves (text+act / after+choice). Choices add points to K, P or S; ending = most points (tie: most recent). Guesses at chapters 10 and 20. NEW: each chapter has 'year' (shown on the ticket and above the door) and 'diff' (then/now): the arrival scene shows the city split in two, left half 'then' (sepia #e9c9a6 sky, brown #7a4a3a buildings), right half 'now' (night, style C), with ONE visible difference the player taps. Never blocks: after 2 wrong taps the difference glows.",
- "chapters": [
-  {
-   "n": 1,
-   "city": "Bilbao",
-   "year": 2026,
-   "head": "Bilbao, rain on silver walls",
-   "text": "The letter was waiting on your doormat this morning, its stamp so old the colours had faded to tea. The postmark says 1925. The address is yours, written in careful copperplate. Inside, one line and a ticket printed on card as thick as a playing card: Night train, Carriage 9. The train runs back. Now you stand on a platform of silver walls, and a train you have never seen pulls in without a sound.",
-   "a": [
-    "Read the letter once more",
-    "P"
-   ],
-   "b": [
-    "Look at the station clock",
-    "K"
-   ],
-   "clue": "A letter from 1925, addressed to you, and a ticket for a train that runs back.",
-   "tease": "A letter posted a hundred years ago.",
-   "act": {
-    "btn": "Show your ticket",
-    "hint": "Tap the ticket",
-    "taps": 1,
-    "fx": [
-     "click"
-    ]
-   },
-   "after": "No conductor comes. The card simply warms in your hand, and the door of Carriage 9 slides open by itself. Above it, a small brass sign you could swear was blank a second ago now reads: 2026.",
-   "reply": [
-    "You unfold the letter again. On the back, so faint you missed it at home, someone has written in pencil: Delivered late. So sorry. T.",
-    "The station clock says 23:59 and refuses to move. A woman with a leather tool bag glances at it, then at you, and smiles as if you share a secret."
-   ],
-   "ev": [
-    "Someone signed T. apologised on the back of the letter for delivering it late.",
-    "A woman with a tool bag smiled at the frozen clock as if she knew why it stopped."
-   ],
-   "diff": {
-    "then": "2026: the clock stops at 23:59",
-    "now": "the clock is running"
-   },
-   "note": "Night train, Carriage 9. The train runs back."
-  },
-  {
-   "n": 2,
-   "city": "Bordeaux",
-   "year": 2023,
-   "head": "Bordeaux, three years ago",
-   "text": "You wake to a gentle jolt. The sign above the door now says 2023, and the city outside looks almost the same, only younger somehow: a crane where a new tower should be, a café you remember closing still open and bright. In the corridor a man in a postman's cap sorts envelopes into a battered satchel, each one yellowed at the edges.",
-   "a": [
-    "Offer to help sort the post",
-    "P"
-   ],
-   "b": [
-    "Ask the woman with the tool bag",
-    "K"
-   ],
-   "clue": "Each night the train goes back in time. Tonight: 2023.",
-   "tease": "The window shows 2023.",
-   "act": {
-    "btn": "Find what changed",
-    "hint": "Tap the crane on the skyline",
-    "taps": 1,
-    "fx": [
-     "tick"
-    ]
-   },
-   "after": "The tower you know is not built yet. Only its crane stands there, lit red at the top. You are not dreaming. Each night, this train goes back in time.",
-   "reply": [
-    "He lets you help. Every envelope has a different year on its stamp, and none of them has ever been delivered. 'I am behind,' he says. 'A little.'",
-    "The clockmaker, as she calls herself, says only: 'Watch the clocks, not the calendars. Calendars lie. Clocks just forget.'"
-   ],
-   "ev": [
-    "The postman carries letters from many years, none of them delivered.",
-    "The clockmaker says calendars lie, but clocks only forget."
-   ],
-   "diff": {
-    "then": "2023: a crane, no tower",
-    "now": "the new tower stands"
-   }
-  },
-  {
-   "n": 3,
-   "city": "Lyon",
-   "year": 2019,
-   "head": "Lyon, where two rivers meet",
-   "text": "In 2019 the station at Lyon is crowded and loud. Through the steam you hear a woman singing in a little café on the platform, an old song about saving one coin each day until the coins become a journey. The people at the tables keep talking, but you cannot stop listening.",
-   "a": [
-    "Ask the postman about the song",
-    "P"
-   ],
-   "b": [
-    "Hum the tune back",
-    "S"
-   ],
-   "clue": "A song about saving one coin a day until the coins become a journey.",
-   "tease": "Music from a station café.",
-   "act": {
-    "btn": "Listen closely",
-    "hint": "Tap the café window",
-    "taps": 1,
-    "fx": [
-     "♪"
-    ]
-   },
-   "after": "The singer catches your eye through the glass and sings one line straight to you: One coin a day, and one day you go. Then the whistle blows and she is gone from the window.",
-   "reply": [
-    "The postman goes pale. 'That song,' he says. 'I have heard it in every year I have stopped in. Always the same voice.'",
-    "You hum it under your breath. From the next carriage the same tune answers you, faint, as if the singer is somewhere on board."
-   ],
-   "ev": [
-    "The postman has heard the same voice sing that song in every year.",
-    "The singer seems to be on board: she answered your humming from the next carriage."
-   ],
-   "diff": {
-    "then": "2019: a café on the platform",
-    "now": "the café is gone"
-   },
-   "note": "One coin a day, and one day you go."
-  },
-  {
-   "n": 4,
-   "city": "Geneva",
-   "year": 2015,
-   "head": "Geneva, a lake full of stars",
-   "text": "The lake is black glass full of reflected stars. The clockmaker kneels by the station clock with her tools spread on a cloth. She is not repairing it. She is setting it, carefully, to a time ten years ahead. 'So it remembers you were here,' she says, without looking up.",
-   "a": [
-    "Ask who carved your initials",
-    "K"
-   ],
-   "b": [
-    "Ask about the singer",
-    "S"
-   ],
-   "clue": "Your initials and today's date are carved under the clock, in someone else's hand.",
-   "tease": "A clock that is ten years fast.",
-   "act": {
-    "btn": "Hold the lamp for her",
-    "hint": "Tap the lantern",
-    "taps": 2,
-    "fx": [
-     "tick",
-     "click"
-    ]
-   },
-   "after": "Under the clock face you see a scratched row of tiny initials and dates. One of them is yours, today's date, in handwriting that is not yours.",
-   "reply": [
-    "'Someone who wanted you to be expected,' she says. Her brass key slips back into her pocket on a ribbon of faded violet.",
-    "'Vera,' she says. 'She sings for the trains. She has sung on this line longer than I have fixed clocks.' She looks away quickly."
-   ],
-   "ev": [
-    "The clockmaker carries a brass key on an old ribbon.",
-    "The singer's name is Vera. She has sung on this line for a very long time."
-   ],
-   "diff": {
-    "then": "2015: the clock face is white",
-    "now": "the clock face is black"
-   }
-  },
-  {
-   "n": 5,
-   "city": "Strasbourg",
-   "year": 2011,
-   "head": "Strasbourg, a pink cathedral",
-   "text": "In 2011 the cathedral glows pink above the roofs. On your seat lies a coin you did not leave there, an old one with a neat round hole through the middle, threaded on a string. A small label is tied to it: The first coin. Keep it until the last station.",
-   "a": [
-    "Show it to the postman",
-    "P"
-   ],
-   "b": [
-    "Ask Vera about the coin",
-    "S"
-   ],
-   "clue": "An old coin with a hole, marked TOGETHER: the first coin.",
-   "tease": "A coin with a hole.",
-   "act": {
-    "btn": "Pick up the coin",
-    "hint": "Tap the coin",
-    "taps": 1,
-    "fx": [
-     "clink"
-    ]
-   },
-   "after": "It is warm, as if someone held it a long time. The year on it is worn away. Only one word is still clear around the edge: TOGETHER.",
-   "reply": [
-    "The postman turns it over. 'This came in a letter once,' he says slowly, 'but the letter was too heavy to send, so I kept the coin to post later.'",
-    "Vera laughs softly. 'Oh, I know this coin,' she says. 'We all had one. The holes were so we could thread them together.'"
-   ],
-   "ev": [
-    "The postman once kept a coin from a letter too heavy to send.",
-    "Vera says 'we all' had a coin like this, threaded together."
-   ],
-   "diff": {
-    "then": "2011: tram lines in the square",
-    "now": "no tram lines"
-   },
-   "note": "The first coin. Keep it until the last station."
-  },
-  {
-   "n": 6,
-   "city": "Luxembourg",
-   "year": 2007,
-   "head": "Luxembourg, bridges over a gorge",
-   "text": "The station hotel in 2007 keeps an old guestbook open on a stand. You turn back the pages: 1990, 1970, 1950. The same three first names appear again and again, decade after decade, always on the same night of the year: Ilona, Teodor, Vera.",
-   "a": [
-    "Write your name in the blank",
-    "K"
-   ],
-   "b": [
-    "Leave the blank line empty",
-    "P"
-   ],
-   "clue": "Ilona, Teodor and Vera: three names, every decade, and a blank place beside them.",
-   "tease": "Three names in a guestbook.",
-   "act": {
-    "btn": "Turn back the pages",
-    "hint": "Swipe the guestbook",
-    "taps": 3,
-    "fx": [
-     "rustle",
-     "rustle",
-     "rustle"
-    ]
-   },
-   "after": "On the oldest page you can reach, 1931, the three names are written together, and beside them a fourth line has been left blank, as if they were saving a place.",
-   "reply": [
-    "You write your name. The ink dries at once, as if the page was waiting. Across the lobby the clockmaker's watch begins to tick again.",
-    "You close the book gently. The postman, passing, touches the cover with two fingers, like a man greeting an old friend."
-   ],
-   "ev": [
-    "The clockmaker's stopped watch started again when you wrote your name.",
-    "The postman greeted the old guestbook like a friend."
-   ],
-   "diff": {
-    "then": "2007: a red bridge",
-    "now": "the bridge is grey"
-   }
-  },
-  {
-   "n": 7,
-   "city": "Bruges",
-   "year": 2003,
-   "head": "Bruges, bells over canals",
-   "text": "The bells of Bruges ring as the train stops: you count, and they ring thirteen times. Nobody else seems to notice. On the platform a boy sells paper boats, and he gives you one for free. On its sail someone has drawn a tiny clock with no hands.",
-   "a": [
-    "Ask the clockmaker about thirteen bells",
-    "K"
-   ],
-   "b": [
-    "Ask Vera about the boat",
-    "S"
-   ],
-   "clue": "A ticket stub from 1925, Carriage 9, with the date punched out.",
-   "tease": "The bells ring thirteen.",
-   "act": {
-    "btn": "Count the bells",
-    "hint": "Tap each bell",
-    "taps": 4,
-    "fx": [
-     "ting",
-     "ting",
-     "ting",
-     "ting"
-    ]
-   },
-   "after": "Thirteen. Inside the paper boat, folded small, is a train ticket stub from 1925, Carriage 9, with a hole punched where the date should be.",
-   "reply": [
-    "'Thirteen is the hour that is not on any clock,' she says. 'It is the hour for people who missed their train.'",
-    "Vera turns the boat in her fingers. 'I made these once,' she says, 'when I was a girl, to sell at stations. For the ticket money.'"
-   ],
-   "ev": [
-    "The clockmaker says the thirteenth hour is for people who missed their train.",
-    "Vera once folded paper boats to save money for a ticket."
-   ],
-   "diff": {
-    "then": "2003: a windmill by the canal",
-    "now": "no windmill"
-   }
-  },
-  {
-   "n": 8,
-   "city": "Ghent",
-   "year": 1999,
-   "head": "Ghent, a castle by the water",
-   "text": "It is 1999, and fireworks are being tested over the castle for the new year still to come. The postman sits alone with his satchel open. However many letters he takes out, it never seems emptier. 'Every year I deliver some,' he says. 'Every year more arrive.'",
-   "a": [
-    "Offer to carry it to Istanbul",
-    "P"
-   ],
-   "b": [
-    "Take it to Vera",
-    "S"
-   ],
-   "clue": "A letter for a café in Istanbul, 1925. The sender's initial: V.",
-   "tease": "A satchel that never empties.",
-   "act": {
-    "btn": "Help him read one address",
-    "hint": "Tap an envelope",
-    "taps": 1,
-    "fx": [
-     "rustle"
-    ]
-   },
-   "after": "The envelope is addressed to a café in Istanbul, 1925. The sender's name has been smudged by rain, but the first letter is clear: V.",
-   "reply": [
-    "He hands it to you with both hands, like something fragile. 'Then you are the second person to try,' he says.",
-    "Vera reads the address and goes very still. 'I wrote to that café once,' she says. 'I never knew if it arrived.'"
-   ],
-   "ev": [
-    "The postman says you are the second person who has tried to carry this letter.",
-    "Vera wrote to the café in Istanbul once, and never knew if it arrived."
-   ],
-   "diff": {
-    "then": "1999: fireworks over the castle",
-    "now": "a dark sky"
-   }
-  },
-  {
-   "n": 9,
-   "city": "Rotterdam",
-   "year": 1995,
-   "head": "Rotterdam, a bridge like a swan",
-   "text": "You look for the white bridge shaped like a swan and it is not there. In 1995 it is still only a plan. The clockmaker stands beside you at the window. 'Things get built,' she says. 'People get older. Only promises stay the same size.'",
-   "a": [
-    "Ask about the photograph",
-    "K"
-   ],
-   "b": [
-    "Ask what promise she means",
-    "P"
-   ],
-   "clue": "Three friends, one ticket, and a promise to meet at the beginning.",
-   "tease": "The swan bridge is missing.",
-   "act": {
-    "btn": "Find the missing bridge",
-    "hint": "Tap the empty river",
-    "taps": 1,
-    "fx": [
-     "tick"
-    ]
-   },
-   "after": "Where the bridge will be there is only dark water. The clockmaker opens her pocket watch. Inside the lid is a tiny photograph of three young friends on a platform, all laughing.",
-   "reply": [
-    "'We were nineteen,' she says. 'Two of us were going to leave, and one was going to stay. We never agreed who.'",
-    "'To meet again at the beginning,' she says, 'whoever got the ticket.' She snaps the watch shut before you can ask more."
-   ],
-   "ev": [
-    "The clockmaker keeps a photo of three young friends inside her watch.",
-    "The three friends promised to meet again 'at the beginning', whoever got the ticket."
-   ],
-   "diff": {
-    "then": "1995: no swan bridge",
-    "now": "the swan bridge"
-   }
-  },
-  {
-   "n": 10,
-   "city": "Bremen",
-   "year": 1991,
-   "head": "Bremen, four musicians in bronze",
-   "text": "In 1991 the walls are new news, and the station hums with people going home. A note in pencil waits on your seat, the same hand as the back of your letter: You have met all three of us now. Who wrote to you? Choose. You can change it later.",
-   "a": [
-    "The clockmaker wrote it",
-    "K"
-   ],
-   "b": [
-    "The singer wrote it",
-    "S"
-   ],
-   "clue": "A second holed coin, which clicks against the first.",
-   "tease": "Who wrote your letter?",
-   "act": {
-    "btn": "Read the note",
-    "hint": "Tap the note",
-    "taps": 1,
-    "fx": [
-     "rustle"
-    ]
-   },
-   "after": "Under the note lies a second coin with a hole, threaded on a string like yours. When you hold the two together, they click as if they were made to fit.",
-   "reply": [
-    "You write Ilona, the clockmaker, in your notebook and underline it twice. It is only a guess. You can change it later.",
-    "You write Vera, the singer, in your notebook and underline it twice. It is only a guess. You can change it later."
-   ],
-   "ev": [
-    "You guessed the clockmaker.",
-    "You guessed the singer."
-   ],
-   "diff": {
-    "then": "1991: a wall of posters",
-    "now": "a plain wall"
-   },
-   "note": "You have met all three of us now. Who wrote to you? Choose. You can change it later.",
-   "guess": true
-  },
-  {
-   "n": 11,
-   "city": "Leipzig",
-   "year": 1987,
-   "head": "Leipzig, an organ at dawn",
-   "text": "It is 1987. Every window along the street holds a small candle, and an organ is playing somewhere in the dark. Vera sits on a bench on the platform, wrapped in a coat too big for her. 'I sang here the night everything was about to change,' she says. 'I did not know it yet.'",
-   "a": [
-    "Ask Vera why she sings for trains",
-    "S"
-   ],
-   "b": [
-    "Ask the postman about this year",
-    "P"
-   ],
-   "clue": "Three candles together in one window.",
-   "tease": "Candles in the windows.",
-   "act": {
-    "btn": "Count the candles",
-    "hint": "Tap three windows",
-    "taps": 3,
-    "fx": [
-     "one",
-     "two",
-     "three"
-    ]
-   },
-   "after": "Three candles stand together in one window, close as old friends. The rest stand alone.",
-   "reply": [
-    "'Because trains go, and songs stay,' she says. 'Someone has to remember the people who left.'",
-    "'I delivered one letter here,' he says, 'to a woman who had waited thirty years for it. She read it and laughed.'"
-   ],
-   "ev": [
-    "Vera sings to remember the people who left.",
-    "The postman once delivered a letter thirty years late and saw it make someone laugh."
-   ],
-   "diff": {
-    "then": "1987: candles in every window",
-    "now": "bright electric lights"
-   }
-  },
-  {
-   "n": 12,
-   "city": "Dresden",
-   "year": 1983,
-   "head": "Dresden, a city rebuilt",
-   "text": "In 1983 the great church is still a heap of black stones in the square. Each one, the clockmaker tells you, will one day be numbered and put back exactly where it belongs. She holds out her hand. In it is a small stone with a number painted on it: 9.",
-   "a": [
-    "Ask why she kept it",
-    "K"
-   ],
-   "b": [
-    "Ask Vera if she knows the stone",
-    "S"
-   ],
-   "clue": "A stone numbered 9: for the one who comes back.",
-   "tease": "Numbered stones.",
-   "act": {
-    "btn": "Take the stone",
-    "hint": "Tap the stone",
-    "taps": 1,
-    "fx": [
-     "clink"
-    ]
-   },
-   "after": "Carriage 9. The same number as your ticket. On the other side, scratched very small: for the one who comes back.",
-   "reply": [
-    "'Because some things are only lost until someone puts them back,' she says. 'That is all I do. I put clocks back.'",
-    "Vera turns pale. 'That was mine,' she says. 'I gave it to someone who promised to come back. I did not know she kept it.'"
-   ],
-   "ev": [
-    "The clockmaker kept a stone marked 9 'for the one who comes back'.",
-    "Vera once gave the stone to a friend who promised to come back."
-   ],
-   "diff": {
-    "then": "1983: a heap of stones",
-    "now": "the church stands"
-   }
-  },
-  {
-   "n": 13,
-   "city": "Wrocław",
-   "year": 1979,
-   "head": "Wrocław, a market square",
-   "text": "In 1979 the postman leads you to the luggage van. Behind the trunks, wrapped in a tablecloth, is a biscuit tin, dented and painted with flowers. It rattles when you lift it. 'It has been riding this train for longer than I have,' he says. 'Nobody ever claims it.'",
-   "a": [
-    "Ask the postman who packed it",
-    "P"
-   ],
-   "b": [
-    "Count the coins",
-    "K"
-   ],
-   "clue": "A tin of coins saved one a day from 1922 until it suddenly stops in 1925.",
-   "tease": "A tin of coins.",
-   "act": {
-    "btn": "Shake the tin",
-    "hint": "Tap the tin",
-    "taps": 2,
-    "fx": [
-     "clink",
-     "clink"
-    ]
-   },
-   "after": "It is heavy with coins, many with holes in the middle. Taped inside the lid is a list of dates, one coin a day, starting in 1922 and stopping suddenly in 1925.",
-   "reply": [
-    "'A girl in Istanbul,' he says. 'She gave it to me to deliver with a letter. But the address was a ticket office, and it had closed.'",
-    "You stop at three hundred. 'One coin a day,' the clockmaker says behind you. 'For three years. That was the price of a ticket then.'"
-   ],
-   "ev": [
-    "The postman was given the tin to deliver by a girl in Istanbul.",
-    "The clockmaker knows exactly how long it took to save the coins: three years."
-   ],
-   "diff": {
-    "then": "1979: a horse and cart",
-    "now": "a car"
-   }
-  },
-  {
-   "n": 14,
-   "city": "Poznań",
-   "year": 1975,
-   "head": "Poznań, two goats at noon",
-   "text": "In 1975 the town hall clock is stuck at noon, and the two little mechanical goats that should come out and butt heads are frozen half way. The clockmaker frowns. 'This one I promised to fix,' she says. 'Hold the ladder?'",
-   "a": [
-    "Ask who she promised",
-    "K"
-   ],
-   "b": [
-    "Ask the postman why the goats matter",
-    "P"
-   ],
-   "clue": "Ilona promised a singer that she would keep the city clocks alive.",
-   "tease": "The clock is stuck at noon.",
-   "act": {
-    "btn": "Steady the ladder",
-    "hint": "Tap the ladder twice",
-    "taps": 2,
-    "fx": [
-     "squeak",
-     "squeak"
-    ]
-   },
-   "after": "She opens a tiny door in the clock and the goats spring free and clash horns. Everyone on the platform claps. She climbs down with oil on her cheek, grinning like a girl.",
-   "reply": [
-    "'Someone who said a city is not alive until its clocks are,' she says. 'She was a singer. She was right.'",
-    "'There was a letter about these goats,' he says. 'A child asked who would fix them. I never found who to give the answer to.'"
-   ],
-   "ev": [
-    "The clockmaker made a promise to a singer to keep clocks alive.",
-    "The postman carries a child's letter asking who would fix the goats."
-   ],
-   "diff": {
-    "then": "1975: the goats are stuck",
-    "now": "the goats come out"
-   }
-  },
-  {
-   "n": 15,
-   "city": "Vilnius",
-   "year": 1971,
-   "head": "Vilnius, halfway back",
-   "text": "Halfway. The sign above the door says 1971, and the coin on your string has grown heavier. A new pencil note lies in the tin: She saved for three years. Then she gave the tin away. Why would anyone give away a ticket?",
-   "a": [
-    "Add a coin of your own",
-    "P"
-   ],
-   "b": [
-    "Ask Vera if she knows why",
-    "S"
-   ],
-   "clue": "The saver gave the tin away. Strangers kept adding coins.",
-   "tease": "Halfway back in time.",
-   "act": {
-    "btn": "Open the tin lid",
-    "hint": "Tap the lid",
-    "taps": 1,
-    "fx": [
-     "click"
-    ]
-   },
-   "after": "Under the list of dates there is a second list, shorter, in a different hand: names of people who added a coin as the tin travelled. Strangers, all of them, in every decade.",
-   "reply": [
-    "You add a coin. It lands with a sound like a door closing softly. The postman nods. 'That is how it always grew,' he says.",
-    "'Because the one who saved it was not the one who needed to go,' Vera says, and then says nothing more for a long time."
-   ],
-   "ev": [
-    "Strangers added coins to the tin as the postman carried it.",
-    "Vera says the person who saved was not the one who needed to go."
-   ],
-   "diff": {
-    "then": "1971: a stone gate, no flag",
-    "now": "a flag on the gate"
-   },
-   "note": "Why would anyone give away a ticket?"
-  },
-  {
-   "n": 16,
-   "city": "Riga",
-   "year": 1967,
-   "head": "Riga, cats on the rooftops",
-   "text": "In 1967 a gramophone plays in the station waiting room. The record has no label, only a handwritten sleeve: V. sings for the 9.15. When the needle drops, the song about the coins fills the room, but this time there is a second voice humming the harmony.",
-   "a": [
-    "Ask Vera about the duet",
-    "S"
-   ],
-   "b": [
-    "Ask Ilona about the duet",
-    "K"
-   ],
-   "clue": "A record: V. sings for the 9.15, with a second voice humming along.",
-   "tease": "A record in a sleeve.",
-   "act": {
-    "btn": "Lower the needle",
-    "hint": "Tap the record",
-    "taps": 1,
-    "fx": [
-     "♪"
-    ]
-   },
-   "after": "The second voice is the clockmaker's. You would know it anywhere now. They sang this together, long ago, in a station café.",
-   "reply": [
-    "'She always came in late on the second verse,' Vera says, laughing. 'Clockmakers are never on time for themselves.'",
-    "Ilona's ears go pink. 'I could not sing,' she says. 'Vera said it did not matter. Friends hum.'"
-   ],
-   "ev": [
-    "Vera and Ilona once sang the coin song together.",
-    "Ilona hummed the harmony because Vera said friends hum."
-   ],
-   "diff": {
-    "then": "1967: a cat on every roof",
-    "now": "one cat on one roof"
-   }
-  },
-  {
-   "n": 17,
-   "city": "Tallinn",
-   "year": 1963,
-   "head": "Tallinn, walls and towers",
-   "text": "In 1963 the old walls are white with snow. The postman finds a postcard stuck in the lining of his satchel, so old it has gone soft as cloth. The picture is of a lighthouse. The message says only: I went. Please do not be angry. I will send the ticket back. T.",
-   "a": [
-    "Ask Teodor where he went",
-    "P"
-   ],
-   "b": [
-    "Ask Ilona if she was angry",
-    "K"
-   ],
-   "clue": "A postcard from T.: I went. I will send the ticket back.",
-   "tease": "A postcard never sent.",
-   "act": {
-    "btn": "Free the postcard",
-    "hint": "Tap the satchel lining",
-    "taps": 2,
-    "fx": [
-     "rustle",
-     "rustle"
-    ]
-   },
-   "after": "T. You look at the postman. His name is Teodor. He reads his own handwriting from forty years before and sits down very slowly.",
-   "reply": [
-    "'To sea,' he says. 'I used the ticket. It was not meant for me. I meant to pay it back. I have been paying it back ever since.'",
-    "'Angry? For a week,' Ilona says. 'Then I missed him for forty years. That is the trouble with friends.'"
-   ],
-   "ev": [
-    "Teodor used a ticket that was not meant for him, and never stopped paying it back.",
-    "Ilona was angry with Teodor for a week and missed him for forty years."
-   ],
-   "diff": {
-    "then": "1963: a lighthouse lamp is lit",
-    "now": "the lamp is dark"
-   },
-   "note": "I went. Please do not be angry. I will send the ticket back. T."
-  },
-  {
-   "n": 18,
-   "city": "Helsinki",
-   "year": 1959,
-   "head": "Helsinki, the night ferry",
-   "text": "In 1959 the whole train rolls into the belly of a ferry and the sea rocks it like a cradle. On deck the three of them stand together for the first time, Ilona, Teodor and Vera, not speaking, watching the same dark water.",
-   "a": [
-    "Ask what happened in 1925",
-    "S"
-   ],
-   "b": [
-    "Ask whose coins were in the tin",
-    "K"
-   ],
-   "clue": "One ticket, three savers: whoever needed it most would go.",
-   "tease": "The train sleeps on a ship.",
-   "act": {
-    "btn": "Join them at the rail",
-    "hint": "Tap the railing",
-    "taps": 1,
-    "fx": [
-     "knock"
-    ]
-   },
-   "after": "Nobody says anything for a long while. Then Vera starts to hum the coin song, very quietly, and one by one the other two join in, badly, kindly.",
-   "reply": [
-    "'We each saved a third,' Vera says. 'One ticket, three savers. Whoever had the greatest need would go. We argued for a whole winter.'",
-    "'All three of ours,' Ilona says. 'One coin a day each, turn and turn about, three years. The tin was the three of us.'"
-   ],
-   "ev": [
-    "Each of the three saved a third of the ticket money.",
-    "The coins in the tin came from all three friends, one a day each."
-   ],
-   "diff": {
-    "then": "1959: a steam funnel",
-    "now": "a modern ship"
-   }
-  },
-  {
-   "n": 19,
-   "city": "Bratislava",
-   "year": 1955,
-   "head": "Bratislava, a castle like a table",
-   "text": "The castle on the hill is a ruin in 1955, its roof gone. Ilona shows you a broken wristwatch, a girl's watch, the glass cracked across. 'This stopped the day the tin went missing,' she says. 'I never fixed it. I fix everything else.'",
-   "a": [
-    "Offer to have it fixed",
-    "K"
-   ],
-   "b": [
-    "Ask Teodor about 9:15",
-    "P"
-   ],
-   "clue": "A girl's watch, stopped at 9:15 on the day the tin went missing.",
-   "tease": "A broken watch.",
-   "act": {
-    "btn": "Look at the time",
-    "hint": "Tap the watch face",
-    "taps": 1,
-    "fx": [
-     "tick"
-    ]
-   },
-   "after": "It stopped at 9:15. The time of the train in the song. The time of Carriage 9.",
-   "reply": [
-    "'Not yet,' she says gently. 'It gets fixed at the last station. Or never.'",
-    "Teodor closes his eyes. 'The 9.15 from Istanbul,' he says. 'I was on it with the tin. And I did not get off where I promised.'"
-   ],
-   "ev": [
-    "Ilona will only fix the watch at the last station.",
-    "Teodor was on the 9.15 with the tin and did not get off where he promised."
-   ],
-   "diff": {
-    "then": "1955: a castle with no roof",
-    "now": "a roof on the castle"
-   }
-  },
-  {
-   "n": 20,
-   "city": "Ljubljana",
-   "year": 1951,
-   "head": "Ljubljana, dragons on a bridge",
-   "text": "The bronze dragons on the bridge look almost new in 1951. A second pencil note waits in the tin: You know more now. Who wrote to you? You may keep your answer or change it. Beside it, wrapped in tissue, is a train ticket from 1925, never punched.",
-   "a": [
-    "The postman wrote it",
-    "P"
-   ],
-   "b": [
-    "It was Vera after all",
-    "S"
-   ],
-   "clue": "The unused ticket, signed by all three: Whoever needs it most.",
-   "tease": "Who wrote to you? Again.",
-   "act": {
-    "btn": "Unwrap the ticket",
-    "hint": "Tap the tissue paper",
-    "taps": 1,
-    "fx": [
-     "rustle"
-    ]
-   },
-   "after": "The ticket is for one passenger, Carriage 9, the 9.15 from Istanbul. On the back, three signatures, and under them in pencil: Whoever needs it most.",
-   "reply": [
-    "You write Teodor, the postman, in your notebook and underline it twice. You can still change your mind at the end.",
-    "You write Vera, the singer, in your notebook and underline it twice. You can still change your mind at the end."
-   ],
-   "ev": [
-    "Your second guess: the postman.",
-    "Your second guess: the singer."
-   ],
-   "diff": {
-    "then": "1951: gas lamps on the bridge",
-    "now": "electric lamps"
-   },
-   "note": "You know more now. Who wrote to you? You may keep your answer or change it.",
-   "guess": true
-  },
-  {
-   "n": 21,
-   "city": "Zagreb",
-   "year": 1947,
-   "head": "Zagreb, a roof of tiles",
-   "text": "In 1947 the tiled roof of the old church shines red and blue in the rain. You hold the unused ticket. But Teodor said he used the ticket. You frown. If he used it, why is this one never punched? Ilona sees your face. 'Ah,' she says. 'You found the second one.'",
-   "a": [
-    "Ask Ilona about the second ticket",
-    "K"
-   ],
-   "b": [
-    "Ask Teodor about the second ticket",
-    "P"
-   ],
-   "clue": "Two tickets, one number. One was used, one was saved.",
-   "tease": "Two tickets?",
-   "act": {
-    "btn": "Compare the tickets",
-    "hint": "Tap both tickets",
-    "taps": 2,
-    "fx": [
-     "click",
-     "click"
-    ]
-   },
-   "after": "The stub from Bruges and the whole ticket from Ljubljana have the same number. Two tickets, one number. One was used. One was saved.",
-   "reply": [
-    "'We bought two in the end,' she says. 'It took one more year. He took the first. The second was meant for the one who stayed.'",
-    "'I sent the money back,' Teodor says. 'Coin by coin, year by year, so she could buy a second ticket. I never knew if it reached her.'"
-   ],
-   "ev": [
-    "A second ticket was bought for the friend who stayed.",
-    "Teodor sent his share back coin by coin so a second ticket could be bought."
-   ],
-   "diff": {
-    "then": "1947: rain on red tiles",
-    "now": "dry tiles"
-   }
-  },
-  {
-   "n": 22,
-   "city": "Split",
-   "year": 1943,
-   "head": "Split, a palace by the sea",
-   "text": "In 1943 people hang their washing between the columns of an old palace. A little girl sells lemons from a basket on the platform. Vera buys three and gives you one. 'We used to share everything in threes,' she says. 'Lemons. Coins. Songs.'",
-   "a": [
-    "Ask Vera about the last verse",
-    "S"
-   ],
-   "b": [
-    "Ask who leaves a coin behind",
-    "P"
-   ],
-   "clue": "The last verse: leave one behind, so the next one knows the way.",
-   "tease": "Washing between columns.",
-   "act": {
-    "btn": "Smell the lemon",
-    "hint": "Tap the lemon",
-    "taps": 1,
-    "fx": [
-     "got it!"
-    ]
-   },
-   "after": "Inside the lemon's wrapping paper someone has written the coin song's last verse, the one you have never heard: And when you go, leave one behind, so the next one knows the way.",
-   "reply": [
-    "'I wrote that verse the night he left,' Vera says. 'So I would not be angry. It worked, mostly.'",
-    "Teodor smiles. 'Everyone who carried the tin left one coin behind,' he says. 'That is how it got so heavy.'"
-   ],
-   "ev": [
-    "Vera wrote the last verse the night Teodor left.",
-    "Everyone who carried the tin left one coin behind."
-   ],
-   "diff": {
-    "then": "1943: washing between columns",
-    "now": "no washing"
-   },
-   "note": "And when you go, leave one behind, so the next one knows the way."
-  },
-  {
-   "n": 23,
-   "city": "Dubrovnik",
-   "year": 1939,
-   "head": "Dubrovnik, walls above the sea",
-   "text": "In 1939 you walk the old walls above the sea during a long stop. Halfway round you find chalk marks on the stones, a small circle with a hole in it, drawn every few steps, like a trail. Teodor laughs out loud. 'Ilona's coins,' he says. 'She drew them so I would find my way back.'",
-   "a": [
-    "Ask Ilona about the chalk",
-    "K"
-   ],
-   "b": [
-    "Ask Teodor if he followed them",
-    "P"
-   ],
-   "clue": "I, T, V, and a fourth space carved on a bench.",
-   "tease": "Footsteps on the wall.",
-   "act": {
-    "btn": "Follow the chalk coins",
-    "hint": "Tap three chalk marks",
-    "taps": 3,
-    "fx": [
-     "one",
-     "two",
-     "three"
-    ]
-   },
-   "after": "The trail ends at a stone bench, and carved into it are three initials, I, T and V, and a fourth space, empty.",
-   "reply": [
-    "'He was always getting lost,' she says. 'Postmen. They know every road but their own.'",
-    "'Every time,' he says. 'I came back on this train every year. I just never got off at the right station.'"
-   ],
-   "ev": [
-    "Ilona drew chalk coins so Teodor could find his way back.",
-    "Teodor came back every year but never got off at the right station."
-   ],
-   "diff": {
-    "then": "1939: a sailing ship in the harbour",
-    "now": "a motor boat"
-   }
-  },
-  {
-   "n": 24,
-   "city": "Belgrade",
-   "year": 1935,
-   "head": "Belgrade, where two rivers meet",
-   "text": "In 1935 the platform is full of hats and steam. And there they are: three young people, nineteen at most, waving goodbye to someone on the train. A girl with a tool bag, a boy with a satchel, a girl with a song half sung. The real ones beside you watch them through the glass.",
-   "a": [
-    "Ask Vera what she remembers",
-    "S"
-   ],
-   "b": [
-    "Ask Ilona who they were waving to",
-    "K"
-   ],
-   "clue": "The young friends, waving on a platform in 1935.",
-   "tease": "Three young faces.",
-   "act": {
-    "btn": "Wave back to them",
-    "hint": "Tap the window",
-    "taps": 1,
-    "fx": [
-     "knock"
-    ]
-   },
-   "after": "The young Vera sees you and waves harder. The old Vera, beside you, lifts her hand at exactly the same moment, as if she remembers being waved at by a stranger long ago.",
-   "reply": [
-    "'A stranger in Carriage 9,' she says softly. 'I always wondered who that was. It was you.'",
-    "'A friend who was leaving for a while,' Ilona says. 'We always waved, even when we were cross.'"
-   ],
-   "ev": [
-    "Vera remembers being waved at by a stranger in Carriage 9: you.",
-    "Ilona says they always waved, even when they were cross."
-   ],
-   "diff": {
-    "then": "1935: everyone wears a hat",
-    "now": "no hats"
-   }
-  },
-  {
-   "n": 25,
-   "city": "Bucharest",
-   "year": 1932,
-   "head": "Bucharest, a palace of rooms",
-   "text": "In 1932 you find a letter half finished on a café table on the platform, the ink still wet. It is the same copperplate as your letter. Dear whoever finishes saving, it begins, and then it stops, as if the writer was called away.",
-   "a": [
-    "Wait to see who comes back",
-    "K"
-   ],
-   "b": [
-    "Ask Teodor whose writing it is",
-    "P"
-   ],
-   "clue": "Your letter, half written, in 1932.",
-   "tease": "A letter half written.",
-   "act": {
-    "btn": "Finish reading",
-    "hint": "Tap the letter",
-    "taps": 1,
-    "fx": [
-     "rustle"
-    ]
-   },
-   "after": "Your letter, the one that reached your doormat a hundred years later, is the finished version of this page. Someone sat here and started writing it.",
-   "reply": [
-    "Ilona's young self hurries back, sees you, and covers the page with her hand. Then she smiles and lets you look.",
-    "'It is not my hand,' Teodor says. 'Mine is all loops. This is a hand that learned to write numbers on clock faces.' He glances at Ilona."
-   ],
-   "ev": [
-    "Young Ilona came back to the half-written letter and let you see it.",
-    "Teodor says the writing belongs to someone who writes numbers on clock faces."
-   ],
-   "diff": {
-    "then": "1932: ink still wet",
-    "now": "ink long dry"
-   },
-   "note": "Dear whoever finishes saving,"
-  },
-  {
-   "n": 26,
-   "city": "Sofia",
-   "year": 1929,
-   "head": "Sofia, golden domes",
-   "text": "In 1929 the dining car is set for four. Ilona, Teodor and Vera sit down, older now than you have ever seen them, and leave the fourth chair for you. Nobody talks about letters. They talk about the year they saved, about lemons and paper boats and a goat clock, and they laugh until the waiter laughs too.",
-   "a": [
-    "Tell them about your own savings",
-    "P"
-   ],
-   "b": [
-    "Just listen to them",
-    "S"
-   ],
-   "clue": "Four places at dinner. One of them was always yours.",
-   "tease": "Dinner for four.",
-   "act": {
-    "btn": "Raise a glass",
-    "hint": "Tap your glass",
-    "taps": 1,
-    "fx": [
-     "ting"
-    ]
-   },
-   "after": "The glasses ring. For a moment all three look exactly as they did at nineteen.",
-   "reply": [
-    "You tell them what you are saving for. Teodor nods seriously. 'Then you understand the tin,' he says.",
-    "You listen. Vera reaches across and squeezes your hand once, the way you squeeze a friend's hand at the cinema."
-   ],
-   "ev": [
-    "Teodor says your own saving means you understand the tin.",
-    "Vera squeezed your hand like an old friend."
-   ],
-   "diff": {
-    "then": "1929: candlelight",
-    "now": "lamps"
-   }
-  },
-  {
-   "n": 27,
-   "city": "Plovdiv",
-   "year": 1927,
-   "head": "Plovdiv, a theatre two thousand years old",
-   "text": "In 1927 the train stops beside an ancient stone theatre. Ilona fixes the broken watch at last on the theatre steps, and it starts ticking. 'Two more stations,' she says. 'Then the beginning.' She hands you a ticket for a station that is not on the timetable: The Beginning, 1925.",
-   "a": [
-    "Thank Ilona",
-    "K"
-   ],
-   "b": [
-    "Ask what is at the beginning",
-    "S"
-   ],
-   "clue": "A ticket to The Beginning, 1925.",
-   "tease": "A ticket for the beginning.",
-   "act": {
-    "btn": "Wind the watch",
-    "hint": "Tap the watch crown",
-    "taps": 3,
-    "fx": [
-     "tick",
-     "tick",
-     "tick"
-    ]
-   },
-   "after": "The watch ticks in time with your heart. On its back a new engraving appears, as if it had always been there: For the one who comes back.",
-   "reply": [
-    "'Do not thank me yet,' she says. 'Thank me when the tin is home.'",
-    "'The day we decided who would go,' Vera says. 'We could not choose. Maybe you can.'"
-   ],
-   "ev": [
-    "Ilona fixed the watch and gave you a ticket for The Beginning.",
-    "Vera says at the beginning you will have to choose who goes."
-   ],
-   "diff": {
-    "then": "1927: a stage full of actors",
-    "now": "an empty stage"
-   }
-  },
-  {
-   "n": 28,
-   "city": "Thessaloniki",
-   "year": 1926,
-   "head": "Thessaloniki, a white tower",
-   "text": "In 1926 the white tower glows by the sea. The tin in your lap is so heavy now you need both hands. Every coin anyone added in a hundred years is in it, and your own coins too, the ones you set aside each day of this journey.",
-   "a": [
-    "Ask Teodor to carry it with you",
-    "P"
-   ],
-   "b": [
-    "Ask Vera to sing it home",
-    "S"
-   ],
-   "clue": "Your own line on the tin, with your goal.",
-   "tease": "The tin grows heavier.",
-   "act": {
-    "btn": "Lift the tin",
-    "hint": "Tap the tin with both hands",
-    "taps": 2,
-    "fx": [
-     "clink",
-     "clink"
-    ]
-   },
-   "after": "On the lid, under the old list of dates, a new line has appeared in your own handwriting, with today's date and your goal.",
-   "reply": [
-    "Teodor takes one handle and you take the other. 'Delivered late,' he says. 'But delivered.'",
-    "Vera sings the whole song, all the verses, and the coins seem to rattle along in time."
-   ],
-   "ev": [
-    "Teodor offered to carry the tin home with you.",
-    "Vera sang the whole song as the tin went home."
-   ],
-   "diff": {
-    "then": "1926: a tram by the tower",
-    "now": "no tram"
-   }
-  },
-  {
-   "n": 29,
-   "city": "Edirne",
-   "year": 1925,
-   "head": "Edirne, the last border",
-   "text": "In the autumn of 1925 the train stops at the last border before Istanbul. On the platform three nineteen year olds argue in the lamplight over a biscuit tin. Who should go. Who should stay. You step down. They fall silent and look at you, the stranger with their tin.",
-   "a": [
-    "Give the tin to the girl with the tools",
-    "K"
-   ],
-   "b": [
-    "Give the tin to the girl who sings",
-    "S"
-   ],
-   "clue": "The night before the beginning, you hand the friends their own tin.",
-   "tease": "The night before the beginning.",
-   "act": {
-    "btn": "Step onto the platform",
-    "hint": "Tap the platform",
-    "taps": 1,
-    "fx": [
-     "knock"
-    ]
-   },
-   "after": "You hold out the tin. The young friends stare at it, and at the holed coin on your string, and slowly understand that the journey has already happened, all of it, every year.",
-   "reply": [
-    "Young Ilona takes it. 'Then we buy two,' she says, decided at once. 'One now, one later. Nobody has to stay forever.'",
-    "Young Vera takes it. 'Then I will sing for every train until we are all on one,' she says, and the others laugh."
-   ],
-   "ev": [
-    "You gave the tin to young Ilona, who decided they would buy two tickets.",
-    "You gave the tin to young Vera, who promised to sing for every train."
-   ],
-   "diff": {
-    "then": "1925: a gas lamp",
-    "now": "an electric lamp"
-   }
-  },
-  {
-   "n": 30,
-   "city": "Istanbul",
-   "year": 1925,
-   "head": "Istanbul, the beginning",
-   "text": "The train arrives where it all began, at the 9.15 platform in 1925, at dawn. Your letter is in your hand, and now you know why it found you: someone had to finish the saving, so that three friends could stop waiting. The writer is waiting under the station clock.",
-   "a": [
-    "Read the letter aloud",
-    "P"
-   ],
-   "b": [
-    "Hand the letter to the writer",
-    "K"
-   ],
-   "clue": "The clock strikes 9:15 at last. Your journey and your goal are complete.",
-   "tease": "The end is the beginning.",
-   "act": {
-    "btn": "Walk to the clock",
-    "hint": "Tap the station clock",
-    "taps": 1,
-    "fx": [
-     "ting"
-    ]
-   },
-   "after": "The hands move to 9:15, and the clock, for the first time in a hundred years, strikes the hour. Your goal is complete. So is theirs.",
-   "reply": [
-    "You read it aloud: I saved for this one coin at a time. So did you. Thank you for bringing us home.",
-    "You hand it over. The writer reads their own words, a hundred years old, and smiles like someone who has been waiting a very long time."
-   ],
-   "ev": [
-    "You read the letter aloud on the 9.15 platform.",
-    "You handed the letter back to its writer under the clock."
-   ],
-   "diff": {
-    "then": "1925: the clock strikes",
-    "now": "the clock is quiet"
-   },
-   "final": true
-  }
+ stations: [
+ {n:1, city:"Bilbao", year:2026, head:"Bilbao, a ticket that runs back", item:{name:"brass key", glitch:"a paper tag: For whoever is saving"},
+  d1:"You came to the station with your savings and nowhere in particular to go. The machine on platform 3 prints a card ticket: Carriage 9. Runs back. Klara, with a tea trolley, pours you a cup before you ask. Pavel, with an old camera, photographs the empty seat beside you. Silas checks his watch against the timetable and frowns. On your seat lies a brass key on a paper tag: Lost property. For whoever is saving.",
+  d2:"The brass key opens the door at the end of the carriage. Behind it, the shelves run further back than the train is long. A bus pass, earbuds, a cheap watch, a torch: ordinary things. Klara leans in the doorway. \"They take the shape of whoever holds them,\" she says. \"Almost. Something small always stays from its own year. And mind the rule: whoever is caught with a thing from the wrong year gets off in that year. Someone on this train does the catching.\"",
+  ch:[
+   {t:"Ask Klara who does the catching", k:"K", r:"\"Why, dear,\" Klara says, \"are you planning to be caught?\" She smiles and pushes the trolley on, and you realise she never asked which station you got on at."},
+   {t:"Let Pavel take your photo", k:"P", r:"\"For the record,\" Pavel says, and the shutter clicks. \"Let's see what comes out.\" He puts the camera away without looking at the picture."},
+   {t:"Ask Silas when the train stops", k:"S", r:"\"1925,\" Silas says, without opening the timetable. \"After that, nowhere.\" He turns a page anyway, as if checking you are on it."}]},
+ {n:2, city:"Bordeaux", year:2023, head:"Bordeaux, twelve short", item:{name:"monthly pass", glitch:"valid to 2027"},
+  d1:"The brass plate above the door turns from 2026 to 2023. Inès sits down opposite with a jar of coins. She walks an hour to lectures and is saving for a monthly pass. It costs 30. She has 18. \"Twelve more,\" she says. On the office shelf lies a monthly pass with no name. A plain blue card, but in the corner, small: valid to 2027.",
+  d2:"Whatever you do, Inès will reach the university this spring. The only question is how, and who on this train watches you help.",
+  ch:[
+   {t:"Give her the pass", k:"S", m:1, give:1, r:"Inès reads the corner and laughs: \"2027. A misprint. Lucky me.\" Across the aisle, Silas writes one line in the margin of his timetable."},
+   {t:"Give her the 12 and say you won a raffle", k:"P", r:"She counts it twice. Pavel photographs the coins in her open hand. \"Saving pays,\" he says, \"one way or another.\""},
+   {t:"Keep the pass for later", k:"K", r:"Klara gives Inès a paper cup of tea for the walk and tells her spring is closer than it looks. Then she watches you slip the pass into your pocket."}]},
+ {n:3, city:"Lyon", year:2019, head:"Lyon, piano at night", item:{name:"earbuds", glitch:"a receipt dated March 2026"},
+  d1:"2019. Maëlle practises piano at night, while her brother sleeps in the same room. She is saving for headphones. They cost 60. She has 52. In the office, white earbuds in a small case: to her, a good pair of headphones. Folded under the case, a receipt dated March 2026.",
+  d2:"Pavel has his camera up before you even stand. Silas pretends to read. Klara pours tea very slowly.",
+  ch:[
+   {t:"Give her the box, receipt and all", k:"P", m:2, give:1, r:"Maëlle unfolds the receipt, reads the date and looks at you for a long second. Pavel takes a picture of exactly that second."},
+   {t:"Slip out the receipt, give her the earbuds", k:"S", m:1, give:1, r:"She plays a scale on her knees and hears every note. Safer, but Silas saw the receipt go into your pocket, and he turns a page very quietly."},
+   {t:"Give her the 8 and say a refund came through", k:"K", r:"A coin drops. Klara picks it up and reads the year it was minted: 2025. She hands it back without a word, and you know she knows."}]},
+ {n:4, city:"Geneva", year:2015, head:"Geneva, a tired eye", item:{name:"watchmaker's loupe", glitch:"a tag: calibrated 11.2025"},
+  d1:"2015. Ruedi has repaired watches for forty years and his eyes are tired. He is saving for a better loupe. It costs 40. He has 31. His old one is scratched across the middle. In the office lies a loupe in a leather pouch, exactly the model he wants. Tucked in the pouch, a tag: calibrated 11.2025.",
+  d2:"Ruedi holds his old loupe to the light and sighs at the scratch. Across the aisle, Silas has stopped reading.",
+  ch:[
+   {t:"Give him the loupe, pouch and all", k:"S", m:1, give:1, r:"Ruedi finds the tag, reads it twice and laughs: \"Swiss precision. Now they calibrate the future.\" Silas writes one line in his margin."},
+   {t:"Give him the 9 in folded notes", k:"K", r:"He tucks the notes into his waistcoat without looking at them. Klara watches your hands, not his, and refills your cup."},
+   {t:"Keep it and ask Pavel to lend him a lens", k:"P", r:"Pavel unscrews a lens from his camera. \"Through this you can see a hair split in two.\" Ruedi borrows it to the next station, finishes the repair that pays his last 9, and gives it back polished."}]},
+ {n:5, city:"Strasbourg", year:2011, head:"Strasbourg, Pavel's own saving", item:{name:"wide lens", glitch:"a serial number that starts with 2026"},
+  d1:"2011. For once Pavel puts his camera down. He is saving for a wide lens, to fit a whole station into one picture. It costs 120. He has 104. He says it as if it were a joke. In the office lies a wide lens in a grey box. Engraved on the rim, a serial number that starts with 2026.",
+  d2:"Pavel turns the camera over in his hands. \"Sixteen,\" he says. \"Two months of film I don't buy.\" Klara and Silas both pretend not to listen.",
+  ch:[
+   {t:"Give him the lens", k:"P", m:1, give:1, r:"Pavel fits it at once and reads the rim. He says nothing about the number. He takes your picture through it, and for the first time he does not tell you how it came out."},
+   {t:"Give him 16 and say you owe him for the photo", k:"S", r:"\"You don't owe me,\" Pavel says, but keeps it. Silas looks up: \"Sixteen exactly. You count well, for someone whose ticket has no stamp.\""},
+   {t:"Keep it and hold the door so he can step back", k:"K", r:"From the doorway Pavel gets the whole platform in. Klara holds the trolley still so it won't roll into the shot. \"Some things you don't need to buy,\" she says."}]},
+ {n:6, city:"Luxembourg", year:2007, head:"Luxembourg, a first phone", item:{name:"phone", glitch:"no buttons at all, and it wakes when you lift it"},
+  d1:"2007. Tom is fourteen and the only one in his class without a phone. He is saving for a simple one that slides open. It costs 50. He has 41. The office has a phone too. This one would never pass: no buttons at all, and the screen wakes the moment you lift it.",
+  d2:"The phone stays on the shelf. Tom stacks his coins on the seat by size. Pavel's camera rests on his knee, pointed nowhere in particular.",
+  ch:[
+   {t:"Give him 9 in coins", k:"K", m:1, r:"Tom pockets the stack and runs for the shop. Afterwards Klara picks up a coin he dropped, turns it over, and puts it back on the seat face down."},
+   {t:"Give him 9 in notes, folded tight", k:"S", r:"Tom unfolds them only on the platform. Silas watches the notes go. \"You keep your coins very carefully,\" he says."},
+   {t:"Tell him how you save: a little every day", k:"P", r:"Tom laughs, but writes 9 on his hand in pen. Pavel photographs the hand. \"Two weeks,\" Pavel says. \"I'd bet my film on it.\""}]},
+ {n:7, city:"Bruges", year:2003, head:"Bruges, dark at four", item:{name:"torch", glitch:"a small flat oval charging port in its tail", keep:"torch"},
+  d1:"2003. Marieke makes lace by a window that is dark at four in winter. She is saving for a work lamp. It costs 25. She has 19. In the office, a small torch: to her, a fine little lamp. It lights a whole street, and in its tail is a small flat oval port.",
+  d2:"Marieke shows you a strip of lace no wider than a finger: three evenings of work. Klara says the tunnels further back are long and dark.",
+  ch:[
+   {t:"Give her the torch", k:"P", m:1, give:1, r:"Marieke clicks it on and the whole platform goes white. She turns it over to the little port in its tail. \"Where do the batteries go?\" Pavel photographs her face, lit from below."},
+   {t:"Give her 6 and say a lace lover sent it", k:"K", r:"She will buy the lamp in town tomorrow and think of you at four o'clock. Klara nods at the torch in your bag, as if to say: keep that."},
+   {t:"Keep the torch and give her your window seat", k:"S", r:"Silas moves first, giving up his own seat by the brighter window. Marieke works the whole way and finishes a strip she can sell tomorrow. That strip, she works out, pays the rest of the lamp."}]},
+ {n:8, city:"Ghent", year:1999, head:"Ghent, Klara sits down", item:null,
+  d1:"1999. No one boards at Ghent. Klara parks the trolley and sits with you for the first time. When she was young she saved for a ticket on this very train. \"One coin a day,\" she says. \"It took me a year.\" She does not say which year. Her teapot has a dent the shape of a thumb.",
+  d2:"Klara looks out at a city she seems to know. \"Everyone on this train is saving for something,\" she says. \"Even the one who does the catching.\"",
+  ch:[
+   {t:"Ask her which year she got on", k:"K", r:"\"A year when tea was cheap,\" Klara says, and laughs. But you notice again that she never has to ask anyone their year."},
+   {t:"Ask what the catcher is saving for", k:"S", r:"\"Time,\" Klara says. \"Ask Silas, he counts it.\" Across the carriage, Silas closes his timetable a little too fast."},
+   {t:"Ask if Pavel was here before her", k:"P", r:"\"Pavel was here before me,\" she says. \"He has a photograph of every station. Some of them from years the train hasn't reached yet.\""}]},
+ {n:9, city:"Rotterdam", year:1995, head:"Rotterdam, a leaking heel", item:{name:"rubber boots", glitch:"a label inside: made in 2024"},
+  d1:"1995. Joost fishes from the harbour wall before work, and his boots leak at the heel. He is saving for new ones. They cost 35. He has 27. In the office: rubber boots in his size, solid and plain. Inside the left one, a label: made in 2024.",
+  d2:"Joost hands his ticket to Silas to hold while he unlaces his old boots. Silas copies something from it into his timetable before he gives it back.",
+  ch:[
+   {t:"Give him the boots", k:"S", m:1, give:1, r:"Joost reads the label, frowns at the year, then shrugs: \"Factories print anything.\" Silas closes his timetable on a pencil, marking the page."},
+   {t:"Give him 8 and say a friend paid you back", k:"K", r:"Klara asks Joost which harbour he fishes from and since what year. She asks you nothing at all, which is somehow worse."},
+   {t:"Keep them and patch his heel with Pavel's tape", k:"P", r:"Pavel tears off black film tape and wraps the heel twice. \"Dry till payday,\" says Joost. Pavel photographs the boot, not the man."}]},
+ {n:10, city:"Bremen", year:1991, head:"Bremen, a paper round", guess:1, item:{name:"bicycle", glitch:"a shop sticker: since 2022"},
+  d1:"1991. Lena could deliver newspapers before school, but the round needs a bike. It costs 90. She has 70, saved since summer. In the office leans a bicycle, a little rusty, just right for her. On the frame, a sticker from a bike shop: since 2022.",
+  d2:"Lena walks the length of the carriage twice, looking at the bike through the office door. Before she gets off, you decide, and then you make your first guess.",
+  ch:[
+   {t:"Give her the bike", k:"P", m:1, give:1, r:"Lena peels off the sticker without reading it and sticks it on her school bag. Pavel photographs the bag."},
+   {t:"Give her 20 and say you got an inheritance", k:"K", r:"\"An inheritance?\" Klara asks afterwards. \"From whom, dear? And in which year?\" She smiles, and waits for an answer."},
+   {t:"Keep it and tell her to start the round on foot", k:"S", r:"Silas checks the timetable: \"The round starts in eleven weeks.\" Lena says she can walk eleven weeks. The bike stays in the office."}]},
+ {n:11, city:"Leipzig", year:1987, head:"Leipzig, a memory key", item:{name:"calculator", glitch:"a charging port of a shape he has never seen"},
+  d1:"1987. Uwe has his final exams in spring and is saving for a calculator with a memory key. It costs 18. He has 14.50. In the office lies a calculator that looks just like the one he wants. On its side, a small charging port of a shape he has never seen.",
+  d2:"Uwe works out sums in pencil on the back of his ticket. He gets every one right, very slowly.",
+  ch:[
+   {t:"Give him the calculator", k:"S", m:1, give:1, r:"Uwe finds the port at once and pushes a pencil tip into it. \"What goes in here?\" Silas leans over to look, then writes."},
+   {t:"Give him 3.50 in coins", k:"K", m:1, r:"The half coin rolls under the seat. Klara finds it, reads it, and drops it into her apron pocket instead of giving it back."},
+   {t:"Keep it and show him how to check sums by nines", k:"P", r:"Uwe tries it on three sums and grins. Pavel photographs the page of numbers. \"Better than a calculator,\" Uwe says, not quite meaning it."}]},
+ {n:12, city:"Dresden", year:1983, head:"Dresden, sandstone hands", item:{name:"work gloves", glitch:"fingertips woven with silver thread, marked: for screens"},
+  d1:"1983. Katrin is a stonemason's apprentice, and the sandstone has cut her hands. She is saving for leather work gloves. They cost 12. She has 9. In the office, a thick grey pair. The fingertips are woven with silver thread, and a tiny label says: for screens.",
+  d2:"Katrin keeps her hands in her pockets the whole way. Pavel asks to photograph them and she says no.",
+  ch:[
+   {t:"Give her the gloves", k:"K", m:1, give:1, r:"Katrin reads the label twice. \"For screens? Which screens?\" Klara stops the trolley to look at the silver fingertips."},
+   {t:"Give her 3 and say it's pay for a day's work", k:"P", r:"\"For which work?\" Katrin asks, looking at your soft hands. Pavel lifts the camera, then lowers it."},
+   {t:"Keep them and give her your scarf for her hands", k:"S", r:"Silas says the scarf is wool from the right decade, and you are not sure how he knows. Katrin wraps her hands and at last takes them out of her pockets."}]},
+ {n:13, city:"Wrocław", year:1979, head:"Wrocław, forty stitches", item:{name:"reading glasses", glitch:"a label etched on the lens: blue light filter", keep:"glasses"},
+  d1:"1979. Halina knits for her grandchildren but can no longer see the stitches. She is saving for reading glasses. They cost 15. She has 11. In the office, a pair with brown frames in a hard case. Etched faintly on one lens, a word she can almost read: blue light filter.",
+  d2:"Halina holds her knitting at arm's length and counts stitches out loud. Silas glances at the glasses case. \"Small print gets smaller further back,\" he says to no one.",
+  ch:[
+   {t:"Give her the glasses", k:"K", m:1, give:1, r:"Halina finds the etched words and squints at them. \"Blue light? What blue light?\" She looks at you over the frames. \"Very modern,\" she says, and keeps them. Klara pours her a second cup."},
+   {t:"Give her 4, coin by coin", k:"P", r:"She counts the coins slowly, close to her eyes. Pavel photographs her hands. The glasses stay in your bag."},
+   {t:"Keep them and count the stitches with her", k:"S", r:"You count forty stitches together. Silas counts with you under his breath, and gets there first. Counting out loud will do, Halina says, until she has saved the last 4."}]},
+ {n:14, city:"Poznań", year:1975, head:"Poznań, one ball for two", item:{name:"football", glitch:"seams pressed, not stitched, smooth as glass"},
+  d1:"1975. The twins Marek and Ewa are saving for a leather football together. It costs 22. They have 17 between them and argue about whose 17 it is. In the office, a black and white ball, just right. Its seams are not stitched but pressed, smooth as glass.",
+  d2:"Pavel photographs the twins on the platform, and the picture slides out of the camera like a card. Everyone in it is sharp except you. You are a little blurred, as if you were moving faster than the year.",
+  ch:[
+   {t:"Give them the ball", k:"P", m:1, give:1, r:"Ewa runs her thumb along a seam. \"No stitches,\" she says. Marek says it must be foreign. Pavel takes another picture and gives it to the twins."},
+   {t:"Give them 5, half each", k:"S", r:"2.50 each, so no one argues. Silas approves of the arithmetic. \"Exact,\" he says, and it sounds like a verdict."},
+   {t:"Keep it and let them use your bag as a goal", k:"K", r:"They play in the corridor with a rolled-up scarf until Klara declares a draw. \"Seventeen is enough to start,\" she tells them."}]},
+ {n:15, city:"Vilnius", year:1971, head:"Vilnius, halfway", item:null,
+  d1:"1971, halfway. Under your seat you find a notebook bound in black card: passengers, years, and small marks next to some names. Your name is on the last page, with {marks}. The pages smell faintly of black tea, a photo corner is glued inside the cover, and the columns are ruled like a timetable.",
+  d2:"Whoever owns it will miss it soon. You have time to do one thing before they do.",
+  ch:[
+   {t:"Put it on Klara's trolley", k:"K", r:"Klara finds it under a teapot, opens it, and closes it again. \"You've been reading other people's things,\" she says, kindly, and keeps it."},
+   {t:"Leave it on Pavel's seat", k:"P", r:"Pavel picks it up, photographs the cover, and slides it into his camera bag without a word."},
+   {t:"Hand it to Silas", k:"S", r:"Silas takes it and checks the last page. \"Your column is short,\" he says. \"Keep it short.\""}]},
+ {n:16, city:"Riga", year:1967, head:"Riga, paper for the coast", item:{name:"map of the line", glitch:"a printed square of black dots in the corner", keep:"map"},
+  d1:"1967. Andris draws maps of the coast for fishermen and is saving for good drawing paper. A roll costs 14. He has 10. In the office lies a folded map of this whole line, every station to the end. To him it looks hand-drawn. In the corner is a printed square of black dots his eyes slide over.",
+  d2:"Andris unrolls his last sheet: the coast, drawn so carefully it could be a photograph. Silas leans across to check a station name.",
+  ch:[
+   {t:"Give him the map", k:"S", m:1, give:1, r:"Andris turns it over and over. \"Who drew this? It shows stations I have never heard of.\" Silas writes down his name."},
+   {t:"Give him 4 for the paper", k:"K", r:"He buys the roll at the next stop. Klara wraps it in a tea towel to keep it dry. The map stays folded in your bag."},
+   {t:"Keep it and give him the blank pages from your ticket wallet", k:"P", r:"Pavel says paper is paper and adds three of his photo envelopes. Andris draws the carriage on one, with you in it."}]},
+ {n:17, city:"Tallinn", year:1963, head:"Tallinn, the lighthouse clock", item:{name:"wristwatch", glitch:"a lime green strap that closes with a magnet"},
+  d1:"1963. Liis is the lighthouse keeper's daughter and winds the lamp at set times. She is saving for a wristwatch, so she never has to run to the kitchen clock. It costs 30. She has 24. In the office lies a small steel watch, perfect for her year, except the strap: lime green, soft, and it closes with a magnet.",
+  d2:"Liis checks the station clock against the sun. Silas checks his watch against hers.",
+  ch:[
+   {t:"Give her the watch", k:"K", m:1, give:1, r:"Liis lets the strap close by itself, click, again and again. \"It's the colour of a frog,\" she says. Klara laughs too loudly, as if to cover it."},
+   {t:"Give the watch on Pavel's leather strap", k:"P", give:1, r:"Pavel unbuckles the strap from his camera without a word. Now the watch looks right. He photographs the green strap you took off."},
+   {t:"Give her 6 in coins", k:"S", m:1, r:"Silas counts the coins into her hand. He turns one over. \"Minted a long way from here,\" he says. That is all he says."}]},
+ {n:18, city:"Helsinki", year:1959, head:"Helsinki, football at sea", item:{name:"small speaker", glitch:"switched on, a calm voice says: Connected"},
+  d1:"1959. Ilmari works on a cargo ship and wants to hear the football at sea. He is saving for a transistor radio. It costs 45. He has 38. In the office, a small round speaker: to him, a radio with a fine grille. Switched on, a calm voice says one word: Connected.",
+  d2:"Ilmari taps the window: his ship is in the harbour and sails at dawn. He has one night to find 7.",
+  ch:[
+   {t:"Give him the speaker", k:"P", m:1, give:1, r:"Ilmari switches it on. \"Connected,\" says the voice. He stares at it. Pavel photographs his face, the speaker, and you."},
+   {t:"Give him 7 and say you won a bet", k:"S", r:"Ilmari buys the radio at the harbour kiosk before it shuts. Silas notes the kiosk's closing time, as if it mattered."},
+   {t:"Keep it and ask Klara for the carriage wireless", k:"K", r:"Klara brings a battered wireless from under the trolley. \"It only gets one station,\" she says. \"Tonight that's the football.\" Ilmari stays until the whistle."}]},
+ {n:19, city:"Bratislava", year:1955, head:"Bratislava, Silas is late", item:null,
+  d1:"1955. At Bratislava, Silas gets off to buy a newspaper and does not come back. The whistle blows. Through the window you see him at the kiosk, counting coins, unhurried. No one else boards tonight.",
+  d2:"The train will leave without him unless someone holds it.",
+  ch:[
+   {t:"Hold the door for him", k:"S", r:"Silas steps on with the paper under his arm. \"One minute and forty seconds,\" he says. \"Thank you.\" He does not say why he was so calm."},
+   {t:"Ask Klara to hold the train", k:"K", r:"Klara has a word with the driver and the train waits. Silas owes her a cup of tea, she says. He pays in coins she looks at very closely."},
+   {t:"Ask Pavel to photograph him", k:"P", r:"Silas makes it on the last step. In Pavel's picture he is looking straight at the camera, and the kiosk clock behind him shows a different time from the station's."}]},
+ {n:20, city:"Ljubljana", year:1951, head:"Ljubljana, the hill route", guess:1, item:{name:"black bicycle", glitch:"tyres with no valve that never need pumping"},
+  d1:"1951. Jože has delivered post on foot for twenty years. His new route climbs into the hills, and he is saving for a bicycle. It costs 60. He has 48. In the office leans a black bicycle, heavy and honest. Its brakes squeal like any brakes. Its tyres have no valve and never need pumping.",
+  d2:"Jože has walked so far that his shoes have taken the shape of his feet. Before he gets off, you decide, and then you make your second guess.",
+  ch:[
+   {t:"Give him the bicycle", k:"K", m:1, give:1, r:"Jože presses a tyre with his thumb. It gives, comes back, and has no valve at all. Klara asks which villages he delivers to, and remembers every one."},
+   {t:"Give him 12 and say it's back pay from abroad", k:"S", r:"\"Abroad,\" Silas repeats later, quietly. \"Which abroad, and when?\""},
+   {t:"Keep it and sort his letters by street", k:"P", r:"You sort the bag together. Pavel photographs the neat bundles. Jože says he will save an hour a day, and an hour is worth saving too."}]},
+ {n:21, city:"Zagreb", year:1947, head:"Zagreb, white shoes", item:{name:"white shoes", glitch:"a washing symbol inside the heel"},
+  d1:"1947. Ana marries on Saturday and her only shoes are work shoes. She is saving for white ones. They cost 8. She has 6.50. In the office, plain pretty white shoes in her size. Inside the heel is a little printed symbol: these shoes go in a washing machine.",
+  d2:"Ana practises walking slowly down the corridor, as if down an aisle. Klara is crying a little and says it's the tea.",
+  ch:[
+   {t:"Give her the shoes", k:"P", m:1, give:1, r:"Ana finds the symbol. \"A shoe you wash in a machine?\" she says. \"What machine?\" Pavel takes her picture anyway, for the wedding."},
+   {t:"Give her 1.50", k:"K", r:"Klara slips her a paper bag of sugared almonds as well. \"For the guests,\" she says, and looks at your coins only once."},
+   {t:"Keep them and whiten her shoes with chalk", k:"S", r:"Silas finds a piece of chalk in a pocket full of timetables. By the last bridge the shoes are white enough for Saturday."}]},
+ {n:22, city:"Split", year:1943, head:"Split, the long tunnel", item:null,
+  d1:"1943. Past Split the train enters a long tunnel and every light in the carriage goes out. Somewhere a child starts to cry. A bag of letters has fallen, and you hear them slide under the seats. This is the dark Klara meant at Bruges.",
+  d2:"Nobody is saving for anything here. There is only a dark carriage and a child who wants to see. Everyone will remember what you do now.",
+  ch:[
+   {t:"Switch on the torch", need:"torch", k:"P", m:1, r:"Cold white light fills the carriage. The child stops crying. Everyone stares at the torch, and Pavel, of course, takes a picture.",
+    alt:{t:"Ask Pavel to fire his flash", k:"P", r:"Pavel fires his flash again and again. In each white second you find another letter, and then the child's hand."}},
+   {t:"Hold the child's hand and count out loud", k:"S", r:"You count to two hundred and twelve. Silas counts with you, and he knows exactly when the tunnel ends."},
+   {t:"Ask Klara to guide you", k:"K", r:"Klara knows the carriage blind. She leads you seat by seat to the child and back, and picks up every letter on the way."}]},
+ {n:23, city:"Dubrovnik", year:1939, head:"Dubrovnik, where the big ones are", item:{name:"fishing rod", glitch:"a reel that spins without a sound"},
+  d1:"1939. Niko is ten and saving for a fishing rod. It costs 6. He has 4.50. He wants to fish where the big ones are, but nobody tells a boy that. In the office lies a short green rod, light as a reed. Its reel spins without a sound.",
+  d2:"Niko points to the old harbour wall, where the boys catch tiny fish. The big ones, the men say, are further out. No one will say where.",
+  ch:[
+   {t:"Give him the rod", k:"S", m:1, give:1, r:"Niko winds the reel and hears nothing. \"It's broken,\" he says, then casts, and it isn't. Silas notes the length of the cast."},
+   {t:"Find the deep water on your map", need:"map", k:"P", r:"The map shows a bay past the second headland, with a tiny fish drawn in the corner. Niko learns it by heart. Pavel photographs the map over your shoulder.",
+    alt:{t:"Ask Pavel for his harbour photos", k:"P", r:"Pavel finds a picture of this harbour with a boat far out, past the second headland. Niko learns the spot by heart."}},
+   {t:"Give him 1.50", k:"K", m:1, r:"Niko bites the coin, as he has seen men do. \"It's new,\" he says. \"Newer than new.\" Klara swaps it for one of hers and keeps yours."}]},
+ {n:24, city:"Belgrade", year:1935, head:"Belgrade, three strings", item:{name:"violin strings", glitch:"a label on each coil: synthetic core"},
+  d1:"1935. Branko plays violin in a café band and has played on three strings since winter. A set costs 5. He has 3. In the office, an envelope of strings for his violin. The envelope is ordinary. On each coiled string, a tiny printed label: synthetic core.",
+  d2:"While Branko waits, Pavel lays out photographs, one from every station. You are in all of them, a little blurred. On the back of each, in pencil: a year, and a small mark.",
+  ch:[
+   {t:"Give him the strings", k:"P", m:1, give:1, r:"Branko tunes once and the strings stay put. He plays a waltz for the whole carriage. Pavel photographs the violin, then asks, for the first time, to photograph you properly."},
+   {t:"Give him 2", k:"K", r:"Branko buys strings at the next stop and plays a waltz for the carriage. Klara dances with Silas, badly, and laughs the whole time."},
+   {t:"Keep them and ask him to play on three", k:"S", r:"He plays a tune written for three strings, he says, by someone who also couldn't afford the fourth. Silas knows every note of it."}]},
+ {n:25, city:"Bucharest", year:1932, head:"Bucharest, two and one and a half", item:{name:"sewing kit", glitch:"thread she can't break with her teeth"},
+  d1:"1932. Elena sews dresses for other people's weddings and needs thread and needles for a big order. They cost 2. She has 1.50. In the office, a sewing kit in a tin. The thread is so strong she can't break it with her teeth.",
+  d2:"While Elena threads a needle, you see the black notebook again, open on the trolley. The last page has a rule written in letters too small to read without help.",
+  ch:[
+   {t:"Read it through the reading glasses", need:"glasses", k:"S", r:"Through the thin lenses the tiny letters grow: Catch no one who gives more than they take. Silas watches you read it, as if checking you got it right.",
+    alt:{t:"Ask Silas to read it", k:"S", r:"Silas reads it out without bending close: Catch no one who gives more than they take. You have the feeling he has read it before."}},
+   {t:"Give her the sewing kit", k:"K", m:1, give:1, r:"Elena tries to bite the thread and can't. \"What is this made of?\" Klara takes the tin, looks at it for a long moment, and hands it back."},
+   {t:"Give her 0.50", k:"P", r:"Elena sews a tiny loop into the lining of your coat, \"for the next coin you save\". Pavel photographs the stitch."}]},
+ {n:26, city:"Sofia", year:1929, head:"Sofia, dinner for four", item:null,
+  d1:"1929. The train waits all evening in Sofia, and Klara lays a table in the carriage: bread, soup, four cups. For once nobody is short of anything. Pavel takes no pictures. Silas leaves his timetable closed. Each of them says what they have saved for all their life.",
+  d2:"Klara saved for a second ticket, home to her own year, and never used it. Pavel saved film for one last day. Silas saved minutes, a few each journey, and doesn't say what for. Then they all look at you.",
+  ch:[
+   {t:"Tell them what you are really saving for", k:"K", r:"Klara raises her cup. \"Then you'll get there,\" she says. \"The slow way. It's the only way that lasts.\""},
+   {t:"Ask Pavel what the last day is for", k:"P", r:"\"For a picture I haven't taken yet,\" Pavel says, and looks at you through a frame made of his fingers."},
+   {t:"Ask Silas what the minutes are for", k:"S", r:"\"For someone who misses a train,\" Silas says, \"so they can still catch it.\""}]},
+ {n:27, city:"Plovdiv", year:1927, head:"Plovdiv, a coat with brass buttons", item:{name:"stage coat", glitch:"an inside pocket labelled: phone"},
+  d1:"1927. Stefan plays the lead at the old theatre and has no costume. He is saving for a dark coat with brass buttons. It costs 16. He has 12. In the office hangs exactly that coat. The buttons are perfect. Inside is a flat pocket with a tiny label: phone.",
+  d2:"Stefan rehearses in the corridor. The play, he says, is about a man who comes back from a long journey, and no one recognises him. Silas copies the cast list into a ruled column, one name per line.",
+  ch:[
+   {t:"Give him the coat", k:"S", m:1, give:1, r:"Stefan finds the pocket and reads the label. \"A pocket for a telephone?\" he says, delighted. \"My character would love that.\" Silas writes down its size."},
+   {t:"Give him 4", k:"P", r:"Stefan bows, a full stage bow. Pavel photographs it. \"Come to the opening night,\" Stefan says, \"in whatever year you can.\""},
+   {t:"Keep it and rehearse his lines with him", k:"K", r:"You read the part of everyone who doesn't recognise him. Klara says you are very convincing as a stranger."}]},
+ {n:28, city:"Thessaloniki", year:1926, head:"Thessaloniki, the last shelf", item:{name:"doll", glitch:"a tag on her foot: battery not included"},
+  d1:"1926. Giorgos collects tram fares all day and is saving for a gift for his daughter, who turns seven. A doll costs 10. He has 7. The office is nearly empty now. On the last shelf sits a doll in a blue dress. A tag on her foot says: battery not included.",
+  d2:"Out of habit, Giorgos punches your ticket, then apologises. \"I count other people's journeys all day,\" he says. \"This one is for her.\"",
+  ch:[
+   {t:"Give him the doll", k:"K", m:1, give:1, r:"Giorgos reads the tag and laughs: \"A battery? For a doll?\" Klara laughs with him, pretends to write something down, and winks."},
+   {t:"Give him 3", k:"S", r:"He folds the money into his fare bag, apart from the fares. Silas nods. \"Keep them apart,\" he says. \"Always.\""},
+   {t:"Cut off the tag, then give him the doll", k:"P", give:1, r:"Without the tag she is just a doll. Afterwards Pavel hands you the little tag. \"Evidence,\" he says, and you can't tell if he's joking."}]},
+ {n:29, city:"Edirne", year:1925, head:"Edirne, tickets please", item:null,
+  d1:"1925. At Edirne a bell rings down the whole train: tickets, please. Your ticket has a hole from Giorgos, but no stamp. On the platform, at the windows, stand the people who boarded on the way, in coats from every year: the student, the watchmaker, the twins, the bride.",
+  d2:"Klara, Pavel and Silas stand up at the same moment. One of them is the one who checks. Before they reach you, you can hold your ticket out to one of them.",
+  ch:[
+   {t:"Hold your ticket out to Klara", k:"K", r:"Klara doesn't take it. \"Not yet,\" she says. \"Istanbul.\" She pours you a tea for the last stretch."},
+   {t:"Hold your ticket out to Pavel", k:"P", r:"Pavel photographs the ticket instead of taking it. \"Istanbul,\" he says. \"Everything gets checked in Istanbul.\""},
+   {t:"Hold your ticket out to Silas", k:"S", r:"Silas looks at the hole and then at his watch. \"Istanbul,\" he says. \"We are four minutes early.\""}]},
+ {n:30, city:"Istanbul", year:1925, head:"Istanbul, the end of the line", item:null,
+  d1:"Istanbul, 1925. The line ends at a station of stone and glass. The black notebook lies on your seat, open at your page. Next to your name: {marks}, and under it, in fresh ink: gave more than they took.",
+  d2:"The carriage is quiet. Klara, Pavel and Silas sit facing you, and one of them has the stamp for your ticket.",
+  ch:[
+   {t:"Close the notebook and give it to Klara", k:"K", r:"Klara takes it in both hands, like a full cup."},
+   {t:"Close the notebook and give it to Pavel", k:"P", r:"Pavel takes it without looking down, his eyes on you."},
+   {t:"Close the notebook and give it to Silas", k:"S", r:"Silas takes it and checks the time before he opens it."}]}
  ]
-};
-if (typeof module !== "undefined" && module.exports) module.exports = NTTime; else window.NTTime = NTTime;
+});
+
+
+if (typeof module !== "undefined" && module.exports) module.exports = NTTime;

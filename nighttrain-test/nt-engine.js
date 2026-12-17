@@ -222,10 +222,16 @@
     return S;
   }
 
+  /* The choices that count, in story order. The Time Train keeps one per chapter in S.cp ({chapter: {o, s, m}}),
+     so a station with two chapters (Express) counts both; the Night Train keeps one per station in S.picks. */
+  function chosen(S) {
+    if (S.cp) return Object.keys(S.cp).map(Number).sort((a, b) => a - b).map(n => S.cp[n]);
+    return S.picks.filter(Boolean);
+  }
   function points(S) {
     const pt = {};
     keysOf(S).forEach(k => { pt[k] = 0; });
-    S.picks.forEach(p => { if (p && p.s in pt) pt[p.s]++; });
+    chosen(S).forEach(p => { if (p && p.s in pt) pt[p.s]++; });
     return pt;
   }
   /* Ending = suspect with most points; tie goes to the one chosen most recently. */
@@ -233,18 +239,22 @@
     const pt = points(S);
     const ks = keysOf(S), last = {};
     ks.forEach(k => { last[k] = -1; });
-    S.picks.forEach((p, i) => { if (p && p.s in last) last[p.s] = i; });
+    chosen(S).forEach((p, i) => { if (p && p.s in last) last[p.s] = i; });
     let best = ks[0];
     ks.forEach(k => {
       if (pt[k] > pt[best] || (pt[k] === pt[best] && last[k] > last[best])) best = k;
     });
     return best;
   }
+  /* the Time Train asks its guess as a separate question (S.gs: {chapter: suspect}) */
   function guesses(S) {
+    if (S.gs) return Object.assign({}, S.gs);
     const g = {};
     S.picks.forEach(p => { if (p && GUESS.includes(p.ch)) g[p.ch] = p.s; });
     return g;
   }
+  /* The Time Train: marks next to your name in the black notebook */
+  function marks(S) { return S.cp ? Object.keys(S.cp).reduce((a, n) => a + (S.cp[n].m || 0), 0) : 0; }
   /* Story progress: chapters finished so far (whole or second half read). */
   function chaptersRead(S) {
     const r = [];
@@ -253,7 +263,7 @@
   }
 
   const api = { CHAPTERS, GUESS, LENGTHS, KEYS, keysOf, mulberry, split, planStory, newJourney, savedU, stationCount,
-    canHalf, halfOf, pay, choose, nextDay, migrate, changeGoal, canUndo, undo, points, ending, guesses,
+    canHalf, halfOf, pay, choose, nextDay, migrate, changeGoal, canUndo, undo, points, ending, guesses, chosen, marks,
     chaptersRead, remainingItems };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NTEngine = api;

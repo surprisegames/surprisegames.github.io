@@ -188,7 +188,7 @@ async function run(size, browser, J) {
   if (await p.evaluate(() => NTGame.journey) !== J || await view() !== "prologue") issues.push(size.n + ": boarding the chosen story failed");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let diffs = 0, easy = 0, glows = 0, showMe = 0, acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let guesses = 0, diffs = 0, easy = 0, glows = 0, showMe = 0, acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -296,7 +296,7 @@ async function run(size, browser, J) {
       if (await p.$("#readOn")) { await p.click("#readOn"); continue; }
       await p.waitForSelector(".choice, #cont", { timeout: 4000 }).catch(() => issues.push(size.n + ": no choice under the last page"));
       const c = await p.$(".choice");
-      if (c) { await shot("06-chapter-choice"); const all = await p.$$(".choice"); await all[stations % 2].click(); } else await p.click("#cont");
+      if (c) { await shot("06-chapter-choice"); const all = await p.$$(".choice"); if (J === "time" && all.length !== 3) issues.push(size.n + ": Time Train choice without 3 options"); await all[stations % all.length].click(); } else await p.click("#cont");
       continue;
     }
     if (v === "reply") {
@@ -307,7 +307,16 @@ async function run(size, browser, J) {
       let t2 = 0;
       while (await p.$("#turn")) { if (++t2 > 6) { issues.push(size.n + ": reply too many pages"); break; } await p.click("#turn"); await check("reply page " + (t2 + 1)); }
       await p.click("#toJournal");
-      if (await view() !== "journal") issues.push(size.n + ": reply did not lead to the journal");
+      if (!["journal", "chapter", "guess"].includes(await view()) || (J === "night" && await view() !== "journal")) issues.push(size.n + ": reply did not lead to the journal");
+      continue;
+    }
+    if (v === "guess") {
+      // the Time Train: who does the catching? (after stations 10 and 20)
+      await check("guess"); await shot("08-guess"); guesses++;
+      const gb = await p.$$(".guessB");
+      if (gb.length !== 3) issues.push(size.n + ": guess without 3 faces");
+      await gb[guesses % 3].click();
+      if (await view() === "guess") issues.push(size.n + ": guess did not go on");
       continue;
     }
     if (v === "journal") {
@@ -348,7 +357,7 @@ async function run(size, browser, J) {
   // the end: first the truth as a letter, then the gold ticket
   await check("finale: the truth"); await shot("12-finale-truth");
   const truth = await p.textContent("#body");
-  if (!(J === "time" ? /Your letter was written by/ : /The stranger in Carriage 4 was/).test(truth)) issues.push(size.n + ": the ending does not name the stranger");
+  if (!(J === "time" ? /The one who does the catching/ : /The stranger in Carriage 4 was/).test(truth)) issues.push(size.n + ": the ending does not name the stranger");
   let ft = 0; while (await p.$("#turn") && ft++ < 5) { await p.click("#turn"); await check("finale: the truth, page " + (ft + 1)); }
   await p.click("#toGold"); await p.waitForTimeout(300);
   await check("finale: gold ticket"); await shot("12-finale-gold");
@@ -385,11 +394,12 @@ async function run(size, browser, J) {
   if (nights < s.plan.length - 2) issues.push(size.n + ": only " + nights + " nights for " + s.plan.length + " stations (one station a day)");
   if (replies < 15) issues.push(size.n + ": only " + replies + " replies to choices");
   if (J === "time") {
-    const arrivals = s.plan.filter(x => !(x.segs.length === 1 && x.segs[0][1] === 1)).length;
-    if (diffs + showMe < arrivals - 1) issues.push(size.n + `: only ${diffs + showMe} differences for ${arrivals} arrivals`);
-    if (!glows) issues.push(size.n + ": the glow after two misses was never seen");
+    // every chapter has its own choice; two guesses; every choice is kept in the save
+    const cp = Object.keys(s.cp || {}).length;
+    if (cp !== 30) issues.push(size.n + `: ${cp} Time Train choices kept, expected 30`);
+    if (guesses !== 2 || Object.keys(s.gs || {}).length !== 2) issues.push(size.n + `: ${guesses} guesses, expected 2`);
   }
-  return { J, diffs, easy, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, shortPages, minWords, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  return { J, guesses, diffs, easy, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, shortPages, minWords, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {

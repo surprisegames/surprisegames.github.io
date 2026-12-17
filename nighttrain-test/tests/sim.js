@@ -29,7 +29,22 @@ function play(goal, want, rng, o) {
   function readOne() {
     const i = S.rd || 0, stn = S.plan[i];
     if (!stn) { fail("nothing to read", Object.assign({ i, st: S.st }, ctx)); S.done = true; return; }
-    E.choose(S, rng() < 0.5 ? "a" : "b", STORY);
+    if (story === "time") {
+      // like the game: every chapter read in full has its own choice of three; a thing given away turns its later option into the other way
+      S.cp = S.cp || {};
+      let o = "a";
+      stn.segs.filter(sg => sg[1] !== 1).forEach(sg => {
+        const ch = STORY[sg[0] - 1];
+        const has = id => { const c = STORY.find(x => x.item && x.item.keep === id), p = c && S.cp[c.n]; if (!p) return true; const op = c.opts.find(x => x.key === p.o); return !(op && op.give); };
+        const os = ch.opts.map(x => x.need && !has(x.need) ? Object.assign({ key: x.key + "x" }, x.alt) : x);
+        const pick = os[Math.floor(rng() * os.length)];
+        if (!ch[pick.key] || ch[pick.key][1] !== pick.k) fail("option key missing", ctx);
+        if (pick.need && !has(pick.need)) fail("offered a thing already given away", ctx);
+        S.cp[sg[0]] = { o: pick.key, s: pick.k, m: pick.m || 0 };
+        o = pick.key;
+      });
+      E.choose(S, o, STORY);
+    } else E.choose(S, rng() < 0.5 ? "a" : "b", STORY);
     if (stn.choice && !S.picks[i]) fail("choice not recorded", ctx);
     E.nextDay(S);
   }

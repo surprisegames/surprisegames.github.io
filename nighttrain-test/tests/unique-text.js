@@ -14,7 +14,9 @@ function add(t, where) {
 for (const [id, st] of Object.entries(stories)) {
   st.chapters.forEach(c => {
     const w = f => `${id} ch${c.n} ${f}`;
-    add(c.text, w("text")); add(c.after, w("after")); add(c.a[0], w("choice a")); add(c.b[0], w("choice b"));
+    add(c.text, w("text")); add(c.after, w("after"));
+    if (c.opts) c.opts.forEach(o => { add(o.t, w("choice " + o.key)); add(o.r, w("reply " + o.key)); if (o.alt) { add(o.alt.t, w("choice " + o.key + "x")); add(o.alt.r, w("reply " + o.key + "x")); } });
+    else { add(c.a[0], w("choice a")); add(c.b[0], w("choice b")); }
     (c.reply || []).forEach((r, i) => add(r, w("reply " + "ab"[i])));
     (c.ev || []).forEach((r, i) => add(r, w("card clue " + "ab"[i])));
     add(c.clue, w("clue")); add(c.tease, w("ticket")); add(c.head, w("heading"));

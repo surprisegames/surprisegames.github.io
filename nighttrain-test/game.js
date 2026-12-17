@@ -11,15 +11,29 @@
       lines: { C: "knows every timetable", V: "plays only after midnight", M: "draws maps of nowhere" },
       card: "Paris to Lisbon. Someone writes to you in violet ink.", from: "Paris" },
     time: { id: "time", title: "The Time Train", tag: "a savings mystery back in time", story: window.NTTime, pics: window.NTTimePics, car: 9,
-      names: { K: "Ilona, the clockmaker", P: "Teodor, the postman", S: "Vera, the singer" }, short: { K: "Ilona", P: "Teodor", S: "Vera" },
-      lines: { K: "the clockmaker", P: "the postman", S: "the singer" },
-      card: "From 2026 back to 1925, one night at a time. Spot what changed.", from: "Bilbao, in 2026" }
+      names: { K: "Klara, with the tea trolley", P: "Pavel, with the camera", S: "Silas, with the timetable" }, short: { K: "Klara", P: "Pavel", S: "Silas" },
+      lines: { K: "pours the tea", P: "takes the photos", S: "reads the timetable" },
+      card: "From 2026 back to 1925. Help people who are saving, and don't get caught.", from: "Bilbao, in 2026" }
   };
   let J = JR.night, CH = J.story.chapters, STORY = J.story, PICS = J.pics;
   const isTime = () => J.id === "time";
   function useJourney(id) { J = JR[id] || JR.night; CH = J.story.chapters; STORY = J.story; PICS = J.pics; }
   const NAMES = new Proxy({}, { get: (o, k) => J.short[k] });
   const full = k => J.names[k];
+  /* the Time Train: marks in the black notebook, what is still in your bag, and the choices on offer */
+  const markTxt = () => { const m = E.marks(S); return m === 0 ? "no marks" : m === 1 ? "1 mark" : m + " marks"; };
+  const fillIn = t => isTime() && S ? String(t).replace(/\{marks\}/g, markTxt()) : String(t);
+  function hasItem(id) {
+    const c = CH.find(x => x.item && x.item.keep === id);
+    const p = c && S.cp && S.cp[c.n];
+    if (!c || !p) return !!c;
+    const o = c.opts.find(x => x.key === p.o);
+    return !(o && o.give);
+  }
+  /* an option that needs a thing you gave away becomes its other way (never a block) */
+  const optsOf = ch => ch.opts.map(o => o.need && !hasItem(o.need) && o.alt ? Object.assign({ key: o.key + "x" }, o.alt) : o);
+  const optOf = (ch, key) => { const o = ch.opts.find(x => x.key === key[0]); return key.length > 1 && o.alt ? Object.assign({ key }, o.alt) : o; };
+  const bag = () => CH.filter(c => c.item && c.item.keep && S.cp && S.cp[c.n] && hasItem(c.item.keep)).map(c => c.item.name);
   const nthOf = city => Math.max(1, CH.findIndex(c => c.city === city) + 1);
   const svgEnd = (svg, add) => { const k = svg.lastIndexOf("</svg>"); return svg.slice(0, k) + add + svg.slice(k); };
   const $ = id => document.getElementById(id);
@@ -87,7 +101,7 @@
     let inner = "";
     if (city && isTime()) {
       const n = nthOf(city), y = CH[n - 1].year;
-      inner = (way ? TC.then(n, 240, 276, { year: y, id: "w" }) : TC.split(n, 240, 276, { year: y, id: "w", noNow: true, stack: false, zoom: true }))
+      inner = TC.then(n, 240, 276, { year: way ? "" : y, id: "w" })
         .replace("<svg ", '<svg x="20" y="18" width="240" height="276" ');
       inner += `<g><rect x="62" y="54" width="156" height="26" rx="4" fill="#c89a52" stroke="#5a3024" stroke-width="1.5"/><text x="140" y="72.5" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="700" font-size="15" letter-spacing="1" fill="#2a1208">CARRIAGE 9 · ${y}</text></g>`;
     } else if (city) {
@@ -108,7 +122,7 @@
     if (isTime()) {
       const n = stationCh(i), y = CH[n - 1].year;
       if (onTheWay(i)) return TC.then(n, r.width, r.height, { year: y, label: wayLabel(i), id: "a" });
-      return TC.split(n, r.width, r.height, Object.assign({ year: y, label: CH[n - 1].city, id: "a" }, opts));
+      return TC.then(n, r.width, r.height, { year: y, label: CH[n - 1].city, id: "a" });
     }
     if (onTheWay(i)) { opts.way = true; opts.label = wayLabel(i); }
     return CITIES.svg(cityOf(i), S.plan[i].choice || S.plan[i].segs[0][0], r.width, r.height, opts);
@@ -117,10 +131,10 @@
     const hat = k === "C" ? `<path d="M30 30h40v7H30z" fill="#c0704f"/><path d="M26 37h48v4H26z" fill="#c0704f"/>` : "";
     const bow = k === "V" ? `<path d="M64 76L80 34" stroke="#f0b192" stroke-width="3" stroke-linecap="round"/><ellipse cx="66" cy="78" rx="6" ry="9" fill="#c0704f"/>` : "";
     const gl = k === "M" ? `<circle cx="44" cy="49" r="5" fill="none" stroke="#c0704f" stroke-width="2.4"/><circle cx="56" cy="49" r="5" fill="none" stroke="#c0704f" stroke-width="2.4"/><path d="M49 49h2" stroke="#c0704f" stroke-width="2"/><path d="M32 78q18 8 36 0" stroke="#c0704f" stroke-width="5" fill="none"/>` : "";
-    /* the Time Train: Ilona with her bun and an eyeglass, Teodor in a postman's cap, Vera with a flower in her hair */
-    const bun = k === "K" ? `<circle cx="50" cy="30" r="8" fill="#c0704f"/><circle cx="56" cy="48" r="6" fill="none" stroke="#c0704f" stroke-width="2.6"/><path d="M62 50l8 4" stroke="#c0704f" stroke-width="2"/>` : "";
-    const cap = k === "P" ? `<path d="M33 40q17 -16 34 0z" fill="#c0704f"/><path d="M30 40h44v5h-44z" fill="#c0704f"/><circle cx="50" cy="34" r="2.6" fill="#f8e6dc"/><path d="M68 82l10 -8v16z" fill="#c0704f"/>` : "";
-    const fl = k === "S" ? `<path d="M34 46q2 -16 16 -16q14 0 16 16q-6 -8 -16 -9q-10 1 -16 9z" fill="#c0704f"/><circle cx="66" cy="36" r="5" fill="#f0b192"/><circle cx="66" cy="36" r="2" fill="#c0704f"/>` : "";
+    /* the Time Train: Klara with her bun and a teacup, Pavel with a camera, Silas in a cap with his timetable */
+    const bun = k === "K" ? `<circle cx="50" cy="30" r="8" fill="#c0704f"/><path d="M62 74h16v8q0 7 -8 7q-8 0 -8 -7z" fill="#c0704f"/><path d="M78 76q5 0 5 4t-5 4" fill="none" stroke="#c0704f" stroke-width="2"/>` : "";
+    const cap = k === "P" ? `<rect x="36" y="74" width="28" height="18" rx="3" fill="#c0704f"/><circle cx="50" cy="83" r="6" fill="#3a0e1b"/><circle cx="50" cy="83" r="3" fill="#f0b192"/><path d="M36 70l14 -8l14 8" fill="none" stroke="#c0704f" stroke-width="2"/>` : "";
+    const fl = k === "S" ? `<path d="M33 42q17 -16 34 0z" fill="#c0704f"/><path d="M31 42h38v4h-38z" fill="#c0704f"/><rect x="60" y="72" width="20" height="24" fill="#f0b192"/><path d="M63 78h14M63 83h14M63 88h10" stroke="#3a0e1b" stroke-width="1.4"/>` : "";
     return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#3a0e1b" stroke="#f0b192" stroke-width="3"/><clipPath id="fc${k}"><circle cx="50" cy="50" r="45"/></clipPath><g clip-path="url(#fc${k})"><circle cx="50" cy="${k === "C" || k === "P" ? 52 : 48}" r="15" fill="#f8e6dc"/><path d="M20 100q0-30 30-30t30 30z" fill="#f8e6dc"/>${hat}${gl}${bun}${cap}${fl}</g>${bow}</svg>`;
   }
   function mapScene() {
@@ -160,7 +174,7 @@
     if (screen === "choose") return choose();
     if (screen === "start" || !S) return start();
     app.dataset.view = S.view;
-    ({ prologue, ticket, arrive, chapter, reply, journal, finale })[S.view]();
+    ({ prologue, ticket, arrive, chapter, reply, guess, journal, finale })[S.view]();
     body.scrollTop = 0;
     fit();
   }
@@ -192,7 +206,7 @@
     if (!pickJ) pickJ = cur || (SN && !SN.done && !ST ? "time" : "night");
     const card = id => {
       const jr = JR[id], st = status(id);
-      const pic = id === "time" ? `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${TC.split(1, 112, 150, { id: "cj", noNow: true, stack: false, zoom: true }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`
+      const pic = id === "time" ? `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${TC.then(1, 112, 150, { id: "cj" }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`
         : `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${CITIES.svg("Paris", 0, 112, 150, { noTrain: true, noPlate: true, id: "cj" }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`;
       return `<button class="jcard" data-j="${id}" aria-pressed="${pickJ === id}">${pic}<span class="jt"><span class="jk">Carriage ${jr.car}</span><b>${jr.title}</b><span class="jd">${esc(jr.card)}</span>${st ? `<span class="js">${esc(st)}</span>` : ""}</span></button>`;
     };
@@ -280,13 +294,13 @@
     scene.innerHTML = pg === 0 ? windowScene(CH[0].city, 0, true) : windowScene(CH[0].city, 0);
     const dots = `<div class="dots" aria-label="Page ${pg + 1} of 3">${[0, 1, 2].map(k => `<i class="${k === pg ? "on" : ""}"></i>`).join("")}</div>`;
     if (isTime()) {
-      if (pg === 0) body.innerHTML = `<p class="serif center">An envelope with a stamp so old its colours have faded. The postmark says 1925. Inside, a ticket on thick card.</p>
-        <div class="slip"><span class="ink">The train runs back.</span></div>${dots}`;
-      else if (pg === 1) body.innerHTML = `<p class="serif center">Each night the train goes one step further into the past, from today to 1925. Three old friends ride along.</p>
+      if (pg === 0) body.innerHTML = `<p class="serif center">You come to the station with your savings. The ticket machine takes nothing, and prints a card ticket anyway.</p>
+        <div class="slip"><span class="ink">Carriage 9. Runs back.</span></div>${dots}`;
+      else if (pg === 1) body.innerHTML = `<p class="serif center">Each night the train goes further into the past, from 2026 to 1925. Three passengers ride all the way.</p>
         <div class="sus">${E.KEYS.time.map(k => `<div>${face(k)}${J.short[k]}<b>${J.lines[k]}</b></div>`).join("")}</div>${dots}`;
-      else body.innerHTML = `<p class="serif center">Long ago the three of them saved one coin a day for one ticket. One of them wrote to you.</p>
-        <div class="slip"><span class="ink">Who, and why?</span></div>
-        <p class="small center muted">One station a day: spot what changed, read a short chapter, make one choice. Then set aside the fare to ride on.</p>${dots}`;
+      else body.innerHTML = `<p class="serif center">At every station someone boards who is saving for something. Lost property has just the thing, with one small detail from the future.</p>
+        <div class="slip"><span class="ink">Whoever is caught with a thing from the wrong year gets off in that year.</span></div>
+        <p class="small center muted">One station a day: read, open lost property, choose. Then set aside the fare to ride on.</p>${dots}`;
     } else if (pg === 0) body.innerHTML = `<p class="serif center">A plain envelope arrives with your name on it. Inside: a ticket, and one line in violet ink.</p>
       <div class="slip"><span class="ink">Carriage 4.<br>Do not be late.</span></div>${dots}`;
     else if (pg === 1) body.innerHTML = `<p class="serif center">Notes in violet ink follow you across Europe. Three fellow passengers seem to know more than they say.</p>
@@ -296,7 +310,7 @@
       <p class="small center muted">One station a day: read a short chapter, do one small thing, make one choice. Then set aside the fare to ride on.</p>${dots}`;
     act.innerHTML = `<div class="pair">${pg ? `<button class="btn sec" id="back">Back</button>` : ""}<button class="btn" id="go">${pg < 2 ? (pg ? "Read on" : "Open the ticket") : "Take your seat"}</button></div>`;
     if (pg) $("back").onclick = () => { S.intro = pg - 1; save(); render(); };
-    $("go").onclick = () => { if (pg < 2) { S.intro = pg + 1; save(); render(); } else setView(isTime() && !onTheWay(0) ? "arrive" : "chapter"); };
+    $("go").onclick = () => { if (pg < 2) { S.intro = pg + 1; save(); render(); } else setView("chapter"); };
     swipeTurn(body, d => { const n = pg + d; if (n >= 0 && n <= 2) { S.intro = n; save(); render(); } });
   }
 
@@ -354,14 +368,13 @@
 
   function arrive() {
     if (resting()) return night();
-    if (isTime() && !onTheWay(S.rd || 0)) return arriveTime();
     const i = S.rd || 0;
     head("Saving for", S.name, money(), true);
     drawScene(() => cityScene(i));
     const left = NS() - i - 1;
     const way = onTheWay(i);
     body.innerHTML = `<div class="arr">${S.st > 0 && S.last ? `<div><span class="plus">+${num(S.last)}</span></div>` : ""}
-      <div>Station ${i + 1} of ${NS()} · ${left ? `${left} to go` : "the last station"}</div>${way ? `<div class="small muted">${S.plan[i].segs[0][0] === 1 ? "The train is still waiting in Paris." : "On the way to " + esc(cityOf(i)) + ". You arrive at the next station."}</div>` : ""}
+      <div>Station ${i + 1} of ${NS()}${isTime() && !way ? " · " + CH[stationCh(i) - 1].year : ""} · ${left ? `${left} to go` : "the last station"}</div>${way ? `<div class="small muted">${S.plan[i].segs[0][0] === 1 ? (isTime() ? "The train is still waiting in Bilbao." : "The train is still waiting in Paris.") : "On the way to " + esc(cityOf(i)) + ". You arrive at the next station."}</div>` : ""}
       ${E.canUndo(S) ? `<button class="lnk" id="undo">Tapped by mistake? Undo</button>` : ""}</div>`;
     const lbl = chapterLabel(S.plan[i]);
     act.innerHTML = `<button class="btn" id="read">Read ${lbl}</button>`;
@@ -369,53 +382,10 @@
     if ($("undo")) $("undo").onclick = doUndo;
   }
 
-  /* the Time Train arrives: the city in the year the train stopped (above, or left) and today (below, or right).
-     Two easy changes (a tree, the skyline) are named when tapped; the chapter's own change opens the chapter.
-     Never a block: after two misses it glows, and "Show me" finds it for you. */
-  let wrong = 0, wrongAt = -1;
-  function arriveTime() {
-    const i = S.rd || 0, n = stationCh(i), ch = CH[n - 1], y = ch.year;
-    if (wrongAt !== i) { wrong = 0; wrongAt = i; }
-    if (!S.dfx || S.dfx.r !== i) S.dfx = { r: i, ids: [], last: null };
-    const found = S.df === i, easy = TC.easyOf(n), seen = S.dfx.ids, lastE = easy.find(z => z.id === S.dfx.last);
-    const cut = t => String(t).replace(/^\d{4}:\s*/, "");
-    head("Saving for", S.name, money(), true);
-    // the year the train stopped in, above; today, below (Matt: say plainly which is which)
-    drawScene(() => cityScene(i, { tap: !found, glow: !found && wrong >= 2, found, seen, sub: n === 1 ? "23:59, the train leaves" : "where the train stopped", today: "Today" }));
-    const left = NS() - i - 1, total = 1 + easy.length;
-    let msg;
-    if (found) msg = `<div class="diffNote" id="diffNote"><b>In ${esc(n === 1 ? "2026, at 23:59" : y)}: ${esc(cut(ch.diff.then))}.</b> Today: ${esc(ch.diff.now)}.</div>`;
-    else if (lastE) msg = `<div class="diffNote" id="easyNote"><b>Yes! In ${esc(y)}: ${esc(lastE.then)}.</b> Today: ${esc(lastE.now)}.</div><div class="small" id="diffAsk">${wrong >= 2 ? "Look for the glow." : (k => k > 1 ? `${k} more to find.` : "One more to find.")(total - seen.length)}</div>`;
-    else msg = `<div class="small" id="diffAsk">${wrong >= 2 ? "Look for the glow." : total > 1 ? `${total} things are different today. Tap one in either picture.` : "What is different today? Tap it in either picture."}</div>`;
-    body.innerHTML = `<div class="arr">${S.st > 0 && S.last ? `<div><span class="plus">+${num(S.last)}</span></div>` : ""}
-      <div>Station ${i + 1} of ${NS()} · ${y} · ${left ? `${left} to go` : "the last station"}</div>
-      ${msg}
-      ${E.canUndo(S) ? `<button class="lnk" id="undo">Tapped by mistake? Undo</button>` : ""}</div>`;
-    act.innerHTML = found ? `<button class="btn" id="read">Read ${chapterLabel(S.plan[i])}</button>` : `<button class="btn sec" id="showMe">Not sure? Show me</button>`;
-    const hit = () => { S.df = i; S.dfx.last = null; save(); render(); };
-    if (found) $("read").onclick = () => setView("chapter");
-    else {
-      $("showMe").onclick = hit;
-      scene.classList.add("tapOn");
-      let down = null;
-      scene.onpointerdown = e => { down = [e.clientX, e.clientY]; };
-      scene.onpointerup = e => {
-        if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 24) { down = null; return; }
-        down = null;
-        const els = document.elementsFromPoint(e.clientX, e.clientY);
-        if (els.some(el => el.classList && el.classList.contains("dz"))) return hit();
-        const ez = els.find(el => el.classList && el.classList.contains("dzx"));
-        if (ez) { const id = ez.getAttribute("data-e"); if (!seen.includes(id)) seen.push(id); S.dfx.last = id; save(); return render(); }
-        wrong++; render();
-      };
-    }
-    if ($("undo")) $("undo").onclick = doUndo;
-  }
-
   /* a chapter as pieces: sentences and handwritten notes, never cut inside a sentence */
   const SENT = /[^.!?]+[.!?]+['’”"]?\s*|[^.!?]+$/g;
   function pieces(c, field) {
-    const ch = CH[c - 1], out = [], txt = ch[field] || "";
+    const ch = CH[c - 1], out = [], txt = fillIn(ch[field] || "");
     const sentences = (t, para) => (t.match(SENT) || []).map(x => x.trim()).filter(Boolean).forEach(x => out.push({ t: "s", p: para, h: esc(x) }));
     const k = ch.note ? txt.indexOf(ch.note) : -1;
     if (k >= 0) {
@@ -671,6 +641,10 @@
     } else if (pt === 1) {
       lastAct = `<button class="btn" id="cont">Keep this page for tomorrow</button>`;
       bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); S.readOn = today(); save(); render(); }; };
+    } else if (isTime()) {
+      // every Time Train chapter ends with its own choice, also when two chapters share a station (Express)
+      lastAct = `<p class="ask">What do you do?</p><div class="row2b three">${optsOf(ch).map(o => `<button class="choice" data-o="${o.key}">${esc(o.t)}</button>`).join("")}</div>`;
+      bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => pickTime(c, b.dataset.o, lastSeg));
     } else if (!lastSeg) {
       lastAct = `<button class="btn" id="readOn">Read on: chapter ${stn.segs[cs.seg + 1][0]} ›</button>`;
       bind = () => { $("readOn").onclick = () => { cs.seg++; cs.stage = 0; cs.taps = 0; save(); render(); }; };
@@ -681,6 +655,13 @@
     } else {
       lastAct = `<button class="btn" id="cont">Into the journal</button>`;
       bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); S.readOn = today(); save(); render(); }; };
+    }
+    function pickTime(c, o, endsStation) {
+      const op = optOf(CH[c - 1], o);
+      S.cp = S.cp || {}; S.cp[c] = { o, s: op.k, m: op.m || 0 };
+      S.rep = { c, o, mid: !endsStation };
+      if (endsStation) { E.choose(S, o, CH); S.readOn = today(); }
+      S.view = "reply"; save(); render();
     }
     function doTap() {
       if (cs.stage !== 0 || cs.busy) return;
@@ -707,6 +688,7 @@
   /* what happens after your choice: the answer you asked for */
   function reply() {
     const r = S.rep;
+    if (isTime() && r && CH[r.c - 1] && CH[r.c - 1].opts) return replyTime(r);
     if (!r || !CH[r.c - 1] || !CH[r.c - 1].reply) { S.view = "journal"; return journal(); }
     const ch = CH[r.c - 1], pic = PICS.get(r.c), opt = r.o === "b" ? ch.b : ch.a;
     app.dataset.view = "chapter";
@@ -720,8 +702,52 @@
     showLetter(list, "r" + S.rd + ":" + r.o + ":" + S.goalU, lastAct, () => { $("toJournal").onclick = () => { S.rep = null; setView("journal"); }; });
   }
 
+  function replyTime(r) {
+    const ch = CH[r.c - 1], pic = PICS.get(r.c), op = optOf(ch, r.o);
+    app.dataset.view = "chapter";
+    head(`Chapter ${r.c}`, ch.city, money(), true);
+    scene.classList.add("pic");
+    scene.innerHTML = pic.after;
+    const list = [{ t: "b", keep: true, h: `<div class="you">${esc(op.t)}</div>` }];
+    (fillIn(op.r).match(SENT) || []).map(x => x.trim()).filter(Boolean).forEach(x => list.push({ t: "s", p: "rep", h: esc(x) }));
+    const notes = [];
+    if (op.m) notes.push(op.m === 1 ? "A new mark next to your name in the black notebook." : `${op.m} new marks next to your name in the black notebook.`);
+    if (ch.item && ch.item.keep && !op.give) notes.push(`The ${ch.item.name} stays in your bag. It may help later.`);
+    if (notes.length) list.push({ t: "b", h: `<div class="cont">${esc(notes.join(" "))}</div>` });
+    const guessNow = ch.guess && !(S.gs && S.gs[r.c]);
+    const stn = S.plan[(S.rd || 0) - (r.mid ? 0 : 1)];
+    const lbl = guessNow ? "Make your guess ›" : r.mid ? `Read on: chapter ${stn.segs[S.cs.seg + 1][0]} ›` : "Into the journal ›";
+    showLetter(list, "r" + S.rd + ":" + r.c + ":" + r.o + ":" + S.goalU, `<button class="btn" id="toJournal">${lbl}</button>`, () => {
+      $("toJournal").onclick = () => {
+        if (guessNow) { S.view = "guess"; save(); return render(); }
+        afterReply();
+      };
+    });
+  }
+  function afterReply() {
+    const r = S.rep; S.rep = null;
+    if (r && r.mid) { const cs = chState(); cs.seg++; cs.stage = 0; cs.taps = 0; chPage = 0; return setView("chapter"); }
+    setView("journal");
+  }
+  /* the Time Train: after stations 10 and 20, a guess of its own */
+  function guess() {
+    const r = S.rep, c = r ? r.c : 10;
+    head("Your guess", c === 10 ? "Station 10" : "Station 20", money(), true);
+    drawScene(() => isTime() ? TC.then(c, scene.clientWidth, scene.clientHeight, { year: CH[c - 1].year, label: CH[c - 1].city, id: "g" }) : "");
+    body.innerHTML = `<p class="serif center">${esc(STORY.guess)}</p>
+      <div class="sus">${E.KEYS.time.map(k => `<button class="susB guessB" data-k="${k}">${face(k)}${J.short[k]}<b>${J.lines[k]}</b></button>`).join("")}</div>
+      <p class="small center muted">Only a guess: no wrong answers, nothing to lose. ${c === 10 ? "You guess again after station 20." : "The truth waits at the end of the line."}</p>`;
+    act.innerHTML = "";
+    body.querySelectorAll(".guessB").forEach(b => b.onclick = () => { S.gs = S.gs || {}; S.gs[c] = b.dataset.k; save(); afterReply(); });
+  }
   function guessHint(ch) {
     const g = S.picks[(S.rd || 0) - 1];
+    if (isTime()) {
+      const r = S.plan[(S.rd || 0) - 1], gs = S.gs || {}, c = r && r.segs.map(x => x[0]).find(n => gs[n] && CH[n - 1].guess && E.chaptersRead(S).includes(n));
+      if (!c) return "";
+      const pt = E.points(S), lead = E.keysOf(S).slice().sort((a, b) => pt[b] - pt[a])[0];
+      return `<div class="hintBox">Your guess: <b>${J.short[gs[c]]}</b>.<span class="hx"> No wrong answers. ${c === 10 ? "You guess again after station 20." : "The truth waits at the end of the line."}</span><br><span class="muted">Hint: your choices so far lean towards ${J.short[lead]}.</span></div>`;
+    }
     if (!g || !CH[g.ch - 1].guess) return "";
     const pt = E.points(S);
     const lead = E.keysOf(S).slice().sort((a, b) => pt[b] - pt[a])[0];
@@ -734,10 +760,13 @@
     const i = (S.rd || 0) - 1, stn = S.plan[i];
     const done = stn.segs.filter(s => s[1] !== 1).map(s => s[0]);
     const read = E.chaptersRead(S).length;
-    head("Travel journal", `Clue ${read} of 30`, money(), true);
+    head("Travel journal", isTime() ? `Station ${read} of 30` : `Clue ${read} of 30`, money(), true);
     drawScene(mapScene);
     const pt = E.points(S);
-    const notes = done.length ? `<div class="note">${done.map(c => `<span class="nl">new clue · ${esc(CH[c - 1].city)}</span>${esc(CH[c - 1].clue)}`).join("<br>")}</div>`
+    const tNote = c => { const p = S.cp && S.cp[c]; return p ? `You chose: ${optOf(CH[c - 1], p.o).t}.` : CH[c - 1].clue; };
+    const notes = isTime() && done.length ? `<div class="note">${done.map(c => `<span class="nl">${esc(CH[c - 1].city)} · ${CH[c - 1].year}</span>${esc(tNote(c))}`).join("<br>")}</div>` +
+      `<div class="hintBox small">Black notebook: <b>${markTxt()}</b> next to your name.${bag().length ? ` In your bag: ${esc(bag().join(", "))}.` : ""}</div>`
+      : done.length ? `<div class="note">${done.map(c => `<span class="nl">new clue · ${esc(CH[c - 1].city)}</span>${esc(CH[c - 1].clue)}`).join("<br>")}</div>`
       : `<div class="note"><span class="nl">${esc(cityOf(i))}</span>Half a chapter read. The rest waits at the next station.</div>`;
     body.innerHTML = notes + guessHint() +
       `${susRow(pt)}
@@ -758,8 +787,8 @@
     drawScene(() => isTime() ? TC.then(30, scene.clientWidth, scene.clientHeight, { year: CH[29].year, label: "The end of the line", id: "f" })
       : CITIES.svg(cityOf(last), 30, scene.clientWidth, scene.clientHeight, { label: "The end of the line", id: "f" }));
     if (!pg) {
-      const list = [{ t: "b", keep: true, h: `<div class="reveal ink2">${isTime() ? `Your letter was written by ${full(k)}.` : `The stranger in Carriage 4 was ${full(k)}.`}</div>` }];
-      STORY.endings[k].match(/[^.!?]+[.!?]+['’”"]?\s*|[^.!?]+$/g).forEach(x => list.push({ t: "s", p: "e", h: esc(x.trim()) }));
+      const list = [{ t: "b", keep: true, h: `<div class="reveal ink2">${isTime() ? `The one who does the catching: ${full(k)}.` : `The stranger in Carriage 4 was ${full(k)}.`}</div>` }];
+      fillIn(STORY.endings[k]).match(/[^.!?]+[.!?]+['’”"]?\s*|[^.!?]+$/g).forEach(x => list.push({ t: "s", p: "e", h: esc(x.trim()) }));
       showLetter(list, "f" + k, `<button class="btn" id="toGold">See your gold ticket</button>`, () => { $("toGold").onclick = () => { S.fin = 1; save(); render(); celebrate(); }; });
       return;
     }
@@ -834,6 +863,17 @@
   }
   function suspectCard(k, fromDialog) {
     const desc = (STORY.suspects[k] || "").replace(/^[^:]*:\s*/, "");
+    if (isTime()) {
+      const cs = Object.keys(S.cp || {}).map(Number).sort((a, b) => a - b).filter(n => S.cp[n].s === k);
+      const gs = Object.keys(S.gs || {}).filter(n => S.gs[n] === k);
+      const rows = cs.map(n => { const o = optOf(CH[n - 1], S.cp[n].o); return `<li><small>${esc(CH[n - 1].city)} · ${CH[n - 1].year} · you chose: ${esc(o.t)}</small>${esc(fillIn(o.r))}</li>`; }).join("")
+        + gs.map(n => `<li class="guessLi"><small>Your guess · station ${n}</small>You wrote down ${J.short[k]}.</li>`).join("");
+      openDlg(`<div class="susCard">${face(k)}<div><h2 id="dlgTitle">${J.short[k]}</h2><p class="small">${esc(desc.charAt(0).toUpperCase() + desc.slice(1))}</p></div></div>
+        <p class="small muted">${rows ? `What points to ${J.short[k]} so far:` : `Nothing points to ${J.short[k]} yet. Keep riding.`}</p>${rows ? `<ul class="clueList">${rows}</ul>` : ""}
+        <p class="small muted">Only a hunch, never a verdict: the truth waits at the end of the line.</p>`,
+        [{ t: fromDialog ? "Back to the journal" : "Close", sec: true, fn: fromDialog ? () => { setTimeout(journalDialog); } : null }]);
+      return;
+    }
     const list = S.picks.map((p, i) => ({ p, i })).filter(x => x.p && x.p.s === k);
     const rows = list.map(({ p }) => {
       const ch = CH[p.ch - 1], k2 = p.o === "b" ? 1 : 0;
@@ -850,17 +890,17 @@
   function journalDialog() {
     const read = E.chaptersRead(S);
     const pt = E.points(S);
-    let h = `<h2 id="dlgTitle">Travel journal</h2><p class="small muted">${read.length} of 30 chapters read · ${money()} saved</p>
+    let h = `<h2 id="dlgTitle">Travel journal</h2><p class="small muted">${read.length} of 30 chapters read · ${money()} saved${isTime() ? ` · ${markTxt()} in the black notebook` : ""}</p>
       ${susRow(pt)}`;
     if (!read.length) h += `<p>No clues yet. Your first clue waits at the first station.</p>`;
-    else h += `<ul class="clueList">${read.slice().reverse().map(c => `<li><small>Chapter ${c} · ${esc(CH[c - 1].city)}</small>${esc(CH[c - 1].clue)}<br><button data-c="${c}">Read chapter ${c} again</button></li>`).join("")}</ul>`;
-    h += `<p class="small muted">Stuck on the mystery? ${isTime() ? "Look for who keeps turning up next to the clocks, the letters and the song." : "Look for who keeps appearing next to violet ink, keys and the waltz."} Nothing ever blocks the trip: every answer leads to an ending.</p>`;
+    else h += `<ul class="clueList">${read.slice().reverse().map(c => `<li><small>Chapter ${c} · ${esc(CH[c - 1].city)}${isTime() ? " · " + CH[c - 1].year : ""}</small>${esc(isTime() && S.cp && S.cp[c] ? "You chose: " + optOf(CH[c - 1], S.cp[c].o).t + "." : CH[c - 1].clue)}<br><button data-c="${c}">Read chapter ${c} again</button></li>`).join("")}</ul>`;
+    h += `<p class="small muted">Stuck on the mystery? ${isTime() ? "Watch who notices the small things: the tea, the photographs, the timetable." : "Look for who keeps appearing next to violet ink, keys and the waltz."} Nothing ever blocks the trip: every answer leads to an ending.</p>`;
     openDlg(h);
     bindSus(dBody, true);
     dBody.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
       const ch = CH[+b.dataset.c - 1];
-      const part = f => { const t = ch[f], k = ch.note ? t.indexOf(ch.note) : -1; return k >= 0 ? `<div class="pt">${esc(t.slice(0, k))}</div><div class="ink">${esc(ch.note)}</div><div class="pt">${esc(t.slice(k + ch.note.length))}</div>` : `<div class="pt">${esc(t)}</div>`; };
-      openDlg(`<h2 id="dlgTitle">Chapter ${ch.n} · ${esc(ch.city)}</h2><article class="paper"><div class="ch">${esc(ch.head)}</div>${part("text")}<div class="orn" aria-hidden="true">· · ·</div>${part("after")}${(() => { const pk = S.picks.find(x => x && x.ch === ch.n); return pk && ch.reply ? `<div class="orn" aria-hidden="true">· · ·</div><div class="you">${esc((pk.o === "b" ? ch.b : ch.a)[0])}</div><div class="pt">${esc(ch.reply[pk.o === "b" ? 1 : 0])}</div>` : ""; })()}</article>`,
+      const part = f => { const t = fillIn(ch[f]), k = ch.note ? t.indexOf(ch.note) : -1; return k >= 0 ? `<div class="pt">${esc(t.slice(0, k))}</div><div class="ink">${esc(ch.note)}</div><div class="pt">${esc(t.slice(k + ch.note.length))}</div>` : `<div class="pt">${esc(t)}</div>`; };
+      openDlg(`<h2 id="dlgTitle">Chapter ${ch.n} · ${esc(ch.city)}</h2><article class="paper"><div class="ch">${esc(ch.head)}</div>${part("text")}<div class="orn" aria-hidden="true">· · ·</div>${part("after")}${(() => { if (isTime()) { const p = S.cp && S.cp[ch.n]; if (!p) return ""; const o = optOf(ch, p.o); return `<div class="orn" aria-hidden="true">· · ·</div><div class="you">${esc(o.t)}</div><div class="pt">${esc(fillIn(o.r))}</div>`; } const pk = S.picks.find(x => x && x.ch === ch.n); return pk && ch.reply ? `<div class="orn" aria-hidden="true">· · ·</div><div class="you">${esc((pk.o === "b" ? ch.b : ch.a)[0])}</div><div class="pt">${esc(ch.reply[pk.o === "b" ? 1 : 0])}</div>` : ""; })()}</article>`,
         [{ t: "Back to the journal", sec: true, fn: () => { setTimeout(journalDialog); } }]);
     });
   }
@@ -908,9 +948,11 @@
     openDlg(`<h2 id="dlgTitle">How to play</h2>
       <p class="tag" style="text-align:left">${J.tag}</p>
       <h3>Every day, about two minutes</h3>
-      <ul class="rules">${isTime() ? `<li><b>Spot what changed.</b> One picture shows the city in the year the train stopped, the other the same city today. Tap what is different; one change leads into the chapter. Two misses and it glows.</li>` : ""}<li><b>Read.</b> A short chapter at your station, with a picture.</li>
+      <ul class="rules">${isTime() ? `<li><b>Read.</b> Someone boards who is saving for something, and tells you how much is missing.</li>
+      <li><b>Open lost property.</b> Tap the picture. There is just the thing, with one small detail from the future.</li>
+      <li><b>Choose one of three.</b> Give the thing, give the missing amount, or keep it and help another way. Someone may notice: a mark in the black notebook. Some things you keep help later; without them there is always another way.</li>` : `<li><b>Read.</b> A short chapter at your station, with a picture.</li>
       <li><b>Do one small thing.</b> Knock, open, look closer: tap the picture.</li>
-      <li><b>Choose.</b> One small choice. The clue goes into your journal.</li>
+      <li><b>Choose.</b> One small choice. The clue goes into your journal.</li>`}
       <li><b>Buy the next ticket.</b> Set aside its fare in your jar or account, then tap. The train rides on.</li></ul>
       <h3>No pressure</h3>
       <ul class="rules"><li><b>One station a day.</b> After today's chapter the next station opens tomorrow.</li>
@@ -922,7 +964,7 @@
       <h3>The journey</h3>
       <ul class="rules"><li><b>Express</b> 15 stations, <b>Classic</b> 30, <b>Grand Tour</b> 60. A small goal makes a shorter trip.</li>
       <li>Fares are different every day: whole numbers or halves. Together they make <b>exactly</b> your total.</li>
-      <li>${isTime() ? "Halfway and later on: who wrote your letter? Make your guess." : "Halfway and later on: who is the stranger in Carriage 4? Make your guess."}</li>
+      <li>${isTime() ? "After stations 10 and 20: who does the catching? Make your guess." : "Halfway and later on: who is the stranger in Carriage 4? Make your guess."}</li>
       <li>The last fare: the truth, one of three endings, and your gold ticket.</li></ul>
       <p class="small muted">Your progress stays on this device. For a backup, use Save code in the Menu.</p>`);
   }
@@ -951,7 +993,7 @@
   const okJ = s => s && Array.isArray(s.am) && s.am.length && s.plan && s.plan.length >= s.am.length;
   function fixJ(s, story) {
     s = E.migrate(s); s.story = story;
-    if (!["prologue", "ticket", "arrive", "chapter", "reply", "journal", "finale"].includes(s.view)) s.view = "ticket";
+    if (!["prologue", "ticket", "arrive", "chapter", "reply", "guess", "journal", "finale"].includes(s.view)) s.view = "ticket";
     if (s.view === "ticket" && s.st >= s.am.length) { s.view = (s.rd || 0) < s.plan.length ? "arrive" : "finale"; s.done = s.view === "finale"; }
     return s;
   }
@@ -976,7 +1018,9 @@
     S = E.newJourney({ name: "Preview", goal: 3000, want: 30, story: cur });
     while (S.st < S.am.length) {
       const st = S.plan[S.rd], c = st && st.choice ? CH[st.choice - 1] : null;
-      E.choose(S, c && c.b[1] === want ? "b" : "a", CH);
+      if (cur === "time") { S.cp = S.cp || {}; st.segs.filter(x => x[1] !== 1).forEach(x => { const ch = CH[x[0] - 1], o = ch.opts.find(y => y.k === want) || ch.opts[0]; S.cp[x[0]] = { o: o.key, s: o.k, m: o.m || 0 }; }); }
+      const o = c ? (["a", "b", "c"].find(k => c[k] && c[k][1] === want) || "a") : "a";
+      E.choose(S, o, CH);
       E.pay(S, false);
     }
     while ((S.rd || 0) < S.plan.length) E.choose(S, "a", CH);
@@ -990,7 +1034,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12171622";
+      const v = "?v=12171847";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "tstory.js" + v, "tcities.js" + v, "tpics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
