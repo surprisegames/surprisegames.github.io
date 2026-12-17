@@ -188,7 +188,7 @@ async function run(size, browser, J) {
   if (await p.evaluate(() => NTGame.journey) !== J || await view() !== "prologue") issues.push(size.n + ": boarding the chosen story failed");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let diffs = 0, glows = 0, showMe = 0, acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let diffs = 0, easy = 0, glows = 0, showMe = 0, acts = 0, replies = 0, susHidden = 0, nights = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -246,6 +246,17 @@ async function run(size, browser, J) {
             }
             if (!(await p.$("#scene .dzGlow"))) issues.push(size.n + ": the difference does not glow after two misses");
             else { glows++; await check("arrive: glow"); await shot("05-arrive-glow"); }
+          }
+          if (k % 3 === 1 && await p.$("#scene .dzx")) {
+            // an easy change (the tree, the skyline): it is named, it is not a miss, and the hunt goes on
+            const e = await p.evaluate(() => { for (const el of document.querySelectorAll("#scene .dzx")) { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementsFromPoint(x, y).find(t => t.classList && (t.classList.contains("dz") || t.classList.contains("dzx"))); if (top === el && x > 0 && y > 0 && x < innerWidth && y < innerHeight) return { x, y, w: r.width, h: r.height }; } return null; });
+            if (e) {
+              if (e.w < 44 || e.h < 44) issues.push(size.n + `: easy change tap zone under 44px (${e.w.toFixed(0)}x${e.h.toFixed(0)})`);
+              await p.touchscreen.tap(e.x, e.y); await p.waitForTimeout(120); easy++;
+              if (!(await p.$("#easyNote"))) issues.push(size.n + ": tapping an easy change says nothing");
+              if (await p.$("#scene .dzGlow")) issues.push(size.n + ": an easy change counted as a miss");
+              await check("arrive: easy change"); await shot("05-arrive-easy");
+            }
           }
           // tap the difference itself, on the then side or the now side
           const z = await p.evaluate(side => { const r = document.querySelectorAll("#scene .dz")[side].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, diffs % 2);
@@ -378,7 +389,7 @@ async function run(size, browser, J) {
     if (diffs + showMe < arrivals - 1) issues.push(size.n + `: only ${diffs + showMe} differences for ${arrivals} arrivals`);
     if (!glows) issues.push(size.n + ": the glow after two misses was never seen");
   }
-  return { J, diffs, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, shortPages, minWords, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
+  return { J, diffs, easy, showMe, glows, acts, replies, nights, pagesTurned, wayScenes, shortPages, minWords, size: size.n, layout: size.layout, stations: s.am.length, paid: paidSum, goal, errors, issues };
 }
 
 (async () => {
@@ -391,7 +402,7 @@ async function run(size, browser, J) {
   for (const J of (process.env.NT_J ? [process.env.NT_J] : ["night", "time"])) for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser, J);
     results.push(r);
-    console.log(`${r.J.padEnd(6)}${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}${r.J === "time" ? `  differences ${r.diffs}+${r.showMe} shown, glow ${r.glows}` : ""}  page turns ${r.pagesTurned} (fewest words on a page ${r.minWords}, short pages ${r.shortPages})  JS errors ${r.errors.length}  issues ${r.issues.length}`);
+    console.log(`${r.J.padEnd(6)}${r.size.padEnd(20)} ${r.layout.padEnd(24)} stations ${String(r.stations).padStart(2)}  paid ${r.paid} of ${r.goal}  on the way ${r.wayScenes}  actions ${r.acts}  replies ${r.replies}  nights ${r.nights}${r.J === "time" ? `  differences ${r.diffs}+${r.showMe} shown, glow ${r.glows}, easy ${r.easy}` : ""}  page turns ${r.pagesTurned} (fewest words on a page ${r.minWords}, short pages ${r.shortPages})  JS errors ${r.errors.length}  issues ${r.issues.length}`);
     r.errors.slice(0, 5).forEach(e => console.log("   ERR " + e));
     [...new Set(r.issues)].slice(0, 12).forEach(e => console.log("   ! " + e));
   }

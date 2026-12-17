@@ -80,7 +80,7 @@
     let inner = "";
     if (city && isTime()) {
       const n = nthOf(city), y = CH[n - 1].year;
-      inner = (way ? TC.then(n, 240, 276, { year: y, id: "w" }) : TC.split(n, 240, 276, { year: y, id: "w", noNow: true }))
+      inner = (way ? TC.then(n, 240, 276, { year: y, id: "w" }) : TC.split(n, 240, 276, { year: y, id: "w", noNow: true, stack: false, zoom: true }))
         .replace("<svg ", '<svg x="20" y="18" width="240" height="276" ');
       inner += `<g><rect x="62" y="54" width="156" height="26" rx="4" fill="#c89a52" stroke="#5a3024" stroke-width="1.5"/><text x="140" y="72.5" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="700" font-size="15" letter-spacing="1" fill="#2a1208">CARRIAGE 9 · ${y}</text></g>`;
     } else if (city) {
@@ -185,7 +185,7 @@
     if (!pickJ) pickJ = cur || (SN && !SN.done && !ST ? "time" : "night");
     const card = id => {
       const jr = JR[id], st = status(id);
-      const pic = id === "time" ? `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${TC.split(1, 112, 150, { id: "cj", noNow: true }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`
+      const pic = id === "time" ? `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${TC.split(1, 112, 150, { id: "cj", noNow: true, stack: false, zoom: true }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`
         : `<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="cj${id}"><path d="M4 146V58A56 54 0 0 1 116 58V146Z"/></clipPath><g clip-path="url(#cj${id})">${CITIES.svg("Paris", 0, 112, 150, { noTrain: true, noPlate: true, id: "cj" }).replace("<svg ", '<svg x="4" y="0" width="112" height="150" ')}</g><path d="M4 146V58A56 54 0 0 1 116 58V146" fill="none" stroke="#f0b192" stroke-width="3"/></svg>`;
       return `<button class="jcard" data-j="${id}" aria-pressed="${pickJ === id}">${pic}<span class="jt"><span class="jk">Carriage ${jr.car}</span><b>${jr.title}</b><span class="jd">${esc(jr.card)}</span>${st ? `<span class="js">${esc(st)}</span>` : ""}</span></button>`;
     };
@@ -361,23 +361,30 @@
     if ($("undo")) $("undo").onclick = doUndo;
   }
 
-  /* the Time Train arrives: the city then and now, side by side. Tap the one thing that changed.
+  /* the Time Train arrives: the city in the year the train stopped (above, or left) and today (below, or right).
+     Two easy changes (a tree, the skyline) are named when tapped; the chapter's own change opens the chapter.
      Never a block: after two misses it glows, and "Show me" finds it for you. */
   let wrong = 0, wrongAt = -1;
   function arriveTime() {
-    const i = S.rd || 0, n = stationCh(i), ch = CH[n - 1];
+    const i = S.rd || 0, n = stationCh(i), ch = CH[n - 1], y = ch.year;
     if (wrongAt !== i) { wrong = 0; wrongAt = i; }
-    const found = S.df === i;
+    if (!S.dfx || S.dfx.r !== i) S.dfx = { r: i, ids: [], last: null };
+    const found = S.df === i, easy = TC.easyOf(n), seen = S.dfx.ids, lastE = easy.find(z => z.id === S.dfx.last);
+    const cut = t => String(t).replace(/^\d{4}:\s*/, "");
     head("Saving for", S.name, money(), true);
-    drawScene(() => cityScene(i, { tap: !found, glow: !found && wrong >= 2, found }));
-    const left = NS() - i - 1;
+    // the year the train stopped in, above; today, below (Matt: say plainly which is which)
+    drawScene(() => cityScene(i, { tap: !found, glow: !found && wrong >= 2, found, seen, sub: n === 1 ? "23:59, the train leaves" : "where the train stopped", today: "Today" }));
+    const left = NS() - i - 1, total = 1 + easy.length;
+    let msg;
+    if (found) msg = `<div class="diffNote" id="diffNote"><b>In ${esc(n === 1 ? "2026, at 23:59" : y)}: ${esc(cut(ch.diff.then))}.</b> Today: ${esc(ch.diff.now)}.</div>`;
+    else if (lastE) msg = `<div class="diffNote" id="easyNote"><b>Yes! In ${esc(y)}: ${esc(lastE.then)}.</b> Today: ${esc(lastE.now)}.</div><div class="small" id="diffAsk">${wrong >= 2 ? "Look for the glow." : (k => k > 1 ? `${k} more to find.` : "One more to find.")(total - seen.length)}</div>`;
+    else msg = `<div class="small" id="diffAsk">${wrong >= 2 ? "Look for the glow." : total > 1 ? `${total} things are different today. Tap one in either picture.` : "What is different today? Tap it in either picture."}</div>`;
     body.innerHTML = `<div class="arr">${S.st > 0 && S.last ? `<div><span class="plus">+${num(S.last)}</span></div>` : ""}
-      <div>Station ${i + 1} of ${NS()} · ${ch.year} · ${left ? `${left} to go` : "the last station"}</div>
-      ${found ? `<div class="diffNote" id="diffNote"><b>${esc(ch.diff.then)}.</b> Now: ${esc(ch.diff.now)}.</div>`
-        : `<div class="small" id="diffAsk">${wrong >= 2 ? "Look for the glow." : `What changed since ${ch.year}? Tap it in the picture.`}</div>`}
+      <div>Station ${i + 1} of ${NS()} · ${y} · ${left ? `${left} to go` : "the last station"}</div>
+      ${msg}
       ${E.canUndo(S) ? `<button class="lnk" id="undo">Tapped by mistake? Undo</button>` : ""}</div>`;
     act.innerHTML = found ? `<button class="btn" id="read">Read ${chapterLabel(S.plan[i])}</button>` : `<button class="btn sec" id="showMe">Not sure? Show me</button>`;
-    const hit = () => { S.df = i; save(); render(); };
+    const hit = () => { S.df = i; S.dfx.last = null; save(); render(); };
     if (found) $("read").onclick = () => setView("chapter");
     else {
       $("showMe").onclick = hit;
@@ -387,8 +394,11 @@
       scene.onpointerup = e => {
         if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 24) { down = null; return; }
         down = null;
-        if (document.elementsFromPoint(e.clientX, e.clientY).some(el => el.classList && el.classList.contains("dz"))) hit();
-        else { wrong++; render(); }
+        const els = document.elementsFromPoint(e.clientX, e.clientY);
+        if (els.some(el => el.classList && el.classList.contains("dz"))) return hit();
+        const ez = els.find(el => el.classList && el.classList.contains("dzx"));
+        if (ez) { const id = ez.getAttribute("data-e"); if (!seen.includes(id)) seen.push(id); S.dfx.last = id; save(); return render(); }
+        wrong++; render();
       };
     }
     if ($("undo")) $("undo").onclick = doUndo;
@@ -890,7 +900,7 @@
     openDlg(`<h2 id="dlgTitle">How to play</h2>
       <p class="tag" style="text-align:left">${J.tag}</p>
       <h3>Every day, about two minutes</h3>
-      <ul class="rules">${isTime() ? `<li><b>Spot what changed.</b> The city then and now, side by side: tap the difference. Two misses and it glows.</li>` : ""}<li><b>Read.</b> A short chapter at your station, with a picture.</li>
+      <ul class="rules">${isTime() ? `<li><b>Spot what changed.</b> One picture shows the city in the year the train stopped, the other the same city today. Tap what is different; one change leads into the chapter. Two misses and it glows.</li>` : ""}<li><b>Read.</b> A short chapter at your station, with a picture.</li>
       <li><b>Do one small thing.</b> Knock, open, look closer: tap the picture.</li>
       <li><b>Choose.</b> One small choice. The clue goes into your journal.</li>
       <li><b>Buy the next ticket.</b> Set aside its fare in your jar or account, then tap. The train rides on.</li></ul>
@@ -972,7 +982,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12171030";
+      const v = "?v=12171314";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "tstory.js" + v, "tcities.js" + v, "tpics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

@@ -356,14 +356,52 @@
     k.dz(240, 176, 44, 42);
   };
 
+  /* ---------------- easy changes ----------------
+     Besides the one change the chapter is about, every city from ten years back on has two changes anyone can see:
+     a tree that has grown, and a new glass building on the skyline (where a factory chimney smoked, up to 1975). */
+  const STORY = root.NTTime || (typeof require !== "undefined" ? require("./tstory.js") : null);
+  const yearOf = n => (STORY && STORY.chapters[n - 1] ? STORY.chapters[n - 1].year : 2026);
+  const NOW = 2026;
+  /* where the easy changes stand, per city: the side away from the chapter's own change */
+  function slots(n, diff) {
+    const fx = diff ? diff[0] + diff[2] / 2 : 140, right = fx < 140;
+    return { tree: right ? 262 : 18, tower: right ? 232 : 48 };
+  }
+  function easy(n, era, diff) {
+    const y = yearOf(n), gap = NOW - y, out = { back: "", top: "", zones: [] };
+    if (gap < 10) return out;
+    const s = slots(n, diff), then = era === "then";
+    // 1 the tree: a young one then, a big one now
+    const tx = s.tree;
+    const ol = then ? `stroke="@P" stroke-width="1.4"` : `stroke="#f0b192" stroke-width="1.6"`;
+    if (then) out.top += `<g fill="${DARK}" ${ol}><path d="M${tx - 1.6} 301V278h3.2V301Z"/><circle cx="${tx}" cy="272" r="9"/></g><path d="M${tx - 1.6} 280h3.2" stroke="${DARK}" stroke-width="3"/>`;
+    else out.top += `<g fill="${DARK}" ${ol}><path d="M${tx - 3.5} 301V258h7V301Z"/><circle cx="${tx - 13}" cy="258" r="12"/><circle cx="${tx + 13}" cy="258" r="12"/><circle cx="${tx}" cy="244" r="19"/></g><g fill="${DARK}"><circle cx="${tx - 12}" cy="258" r="10.4"/><circle cx="${tx + 12}" cy="258" r="10.4"/><circle cx="${tx}" cy="245" r="17.4"/><path d="M${tx - 2.7} 262h5.4v10h-5.4Z"/></g>`;
+    out.zones.push({ id: "tree", box: [tx - 24, 228, 48, 73], then: "a young tree", now: "the tree has grown tall" });
+    // 2 the skyline: a glass building now; a smoking factory chimney up to 1975
+    const bx = s.tower;
+    if (then) {
+      if (y <= 1975) {
+        out.back += `<path d="M${bx - 5} 300L${bx - 3.5} 120H${bx + 3.5}L${bx + 5} 300Z" fill="@G"/><g fill="@G" opacity=".55"><circle cx="${bx + 4}" cy="108" r="7"/><circle cx="${bx + 14}" cy="96" r="9"/><circle cx="${bx + 28}" cy="86" r="11"/></g>`;
+        out.zones.push({ id: "sky", box: [bx - 16, 76, 58, 224], then: "a factory chimney, smoking", now: "a glass tower" });
+      } else out.zones.push({ id: "sky", box: [bx - 16, 110, 32, 190], then: "no tower yet", now: "a glass tower" });
+    } else {
+      let w = "";
+      for (let yy = 124; yy < 290; yy += 9) for (let xx = bx - 11; xx < bx + 10; xx += 6) w += `<rect x="${xx}" y="${yy}" width="3" height="4"/>`;
+      out.back += `<path d="M${bx - 15} 300V118L${bx + 15} 108V300Z" fill="#4a1a2c" stroke="#f0b192" stroke-width="1.2" stroke-opacity=".7"/><g fill="${LIT}" opacity=".7">${w}</g>`;
+      out.zones.push({ id: "sky", box: [bx - 16, 104, 32, 196], then: y <= 1975 ? "a factory chimney, smoking" : "no tower yet", now: "a glass tower" });
+    }
+    return out;
+  }
+
   /* ---------------- drawing ---------------- */
   /* one city in one era, as SVG markup in city space (no outer svg) */
   function draw(n, era) {
     const k = kit(n);
     (C[n] || C[1])(k, era === "then");
-    let o = k.back.join("") + `<path d="${k.d.join(" ")}" fill="${DARK}"/>` + k.top.join("") + k.lit.join("");
+    const e = easy(n, era, k.diff);
+    let o = k.back.join("") + e.back + `<path d="${k.d.join(" ")}" fill="${DARK}"/>` + k.top.join("") + e.top + k.lit.join("");
     if (era === "now") o += K.lights(k);
-    return { svg: paint(o, era), diff: k.diff };
+    return { svg: paint(o, era), diff: k.diff, easy: e.zones };
   }
   /* a narrow frame shows less sky and comes closer to the difference, so it is big enough to see and tap */
   function viewFor(w, h, opts, d) {
@@ -402,23 +440,39 @@
     const [x, y, w, h] = d, col = era === "then" ? "#a8432c" : "#f7d98f";
     return `<ellipse class="${cls}" cx="${f(x + w / 2)}" cy="${f(y + h / 2)}" rx="${f(w / 2 + 6)}" ry="${f(h / 2 + 6)}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${cls === "dzGlow" ? "6 4" : "none"}"/>`;
   }
-  function half(n, era, x, w, h, opts, id) {
-    const d = draw(n, era), v = viewFor(w, h, opts, draw(n, "now").diff);
-    const extra = (opts.found ? ring(d.diff, era, "dzRing") : opts.glow ? ring(d.diff, era, "dzGlow") : "") + (opts.tap ? zone(d.diff, v, w, "dz") : "");
-    return `<svg x="${f(x)}" y="0" width="${f(w)}" height="${f(h)}" viewBox="${f(v.x0)} ${f(v.y0)} ${f(v.vw)} ${f(v.vh)}" preserveAspectRatio="xMidYMax slice">${sky(era, v, id + era)}${d.svg}${extra}</svg>`;
+  function half(n, era, x, y, w, h, opts, id) {
+    const d = draw(n, era), zoom = opts.zoom, v = viewFor(w, h, opts, zoom ? draw(n, "now").diff : null);
+    let extra = (opts.found ? ring(d.diff, era, "dzRing") : opts.glow ? ring(d.diff, era, "dzGlow") : "");
+    (opts.seen || []).forEach(id2 => { const z = d.easy.find(e => e.id === id2); if (z) extra += ring(z.box, era, "dzSeen"); });
+    if (opts.tap) {
+      // the easy changes first, so the chapter's own change lies on top where they meet
+      d.easy.forEach(z => { extra += zone(z.box, v, w, "dzx").replace("<rect ", `<rect data-e="${z.id}" `); });
+      extra += zone(d.diff, v, w, "dz");
+    }
+    return `<svg x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" viewBox="${f(v.x0)} ${f(v.y0)} ${f(v.vw)} ${f(v.vh)}" preserveAspectRatio="xMidYMax slice">${sky(era, v, id + era)}${d.svg}${extra}</svg>`;
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /* stacked (the year on top, today below) when that gives each half a shape closer to a whole city */
+  function stacked(w, h, opts) {
+    if (opts.stack != null) return opts.stack;
+    const good = a => Math.abs(Math.log(a / 1.45));
+    return good(w / (h / 2)) < good((w / 2) / h);
+  }
   function split(n, w, h, opts) {
     opts = opts || {};
     w = Math.max(120, w || 390); h = Math.max(80, h || 300);
-    const hw = w / 2, id = "tc" + n + (opts.id || "");
+    const st = stacked(w, h, opts), id = "tc" + n + (opts.id || "");
     const year = opts.year != null ? String(opts.year) : "";
-    const fs = Math.max(16, Math.min(22, w / 18));
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" width="100%" height="100%" preserveAspectRatio="none" role="img" aria-label="${esc(opts.label || "")}: ${esc(year)} on the left, now on the right">
-${half(n, "then", 0, hw, h, opts, id)}${half(n, "now", hw, hw, h, opts, id)}
-<path d="M${f(hw)} 0V${f(h)}" stroke="#f6e3cc" stroke-width="1.6" stroke-dasharray="5 4"/>
-${year ? `<text x="10" y="${f(fs + 8)}" font-family="'Playfair Display',serif" font-weight="700" font-size="${f(fs)}" fill="#5a3024">${esc(year)}</text>` : ""}
-${opts.noNow ? "" : `<text x="${f(w - 10)}" y="${f(fs + 8)}" text-anchor="end" font-family="Inter,sans-serif" font-weight="700" font-size="${f(Math.max(16, fs * .78))}" letter-spacing="1.5" fill="#f8e6dc">NOW</text>`}</svg>`;
+    const fs = Math.max(16, Math.min(22, w / 18)), ls = Math.max(16, fs * .78);
+    const A = st ? [0, 0, w, h / 2] : [0, 0, w / 2, h], B = st ? [0, h / 2, w, h / 2] : [w / 2, 0, w / 2, h];
+    const today = opts.today || "Today"; opts.today = today;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" width="100%" height="100%" preserveAspectRatio="none" role="img" aria-label="${esc(opts.label || "")}: ${esc(year)} ${st ? "above" : "on the left"}, today ${st ? "below" : "on the right"}">
+${half(n, "then", ...A, opts, id)}${half(n, "now", ...B, opts, id)}
+<path d="${st ? `M0 ${f(h / 2)}H${f(w)}` : `M${f(w / 2)} 0V${f(h)}`}" stroke="#f6e3cc" stroke-width="2" stroke-dasharray="5 4"/>
+${year ? `<rect x="4" y="5" width="${f(Math.min(w - 8, year.length * fs * .62 + (st && opts.sub ? (opts.sub.length + 3) * 8.6 : 0) + 14))}" height="${f(fs + 12)}" rx="6" fill="#f6e3cc" opacity=".88"/>` : ""}
+${opts.noNow || !st ? "" : `<rect x="4" y="${f(h / 2 + 5)}" width="${f(opts.today ? opts.today.length * ls * .66 + 16 : 60)}" height="${f(ls + 12)}" rx="6" fill="#2a0a14" opacity=".55"/>`}
+${year ? `<text x="10" y="${f(fs + 8)}" font-family="'Playfair Display',serif" font-weight="700" font-size="${f(fs)}" fill="#5a3024">${esc(year)}${st && opts.sub ? `<tspan font-family="Inter,sans-serif" font-weight="600" font-size="16" fill="#7a4a3a"> · ${esc(opts.sub)}</tspan>` : ""}</text>` : ""}
+${opts.noNow ? "" : `<text x="${f(st ? 10 : w - 10)}" y="${f((st ? h / 2 : 0) + ls + 8)}" ${st ? "" : 'text-anchor="end" '}font-family="Inter,sans-serif" font-weight="700" font-size="${f(ls)}" letter-spacing="1" fill="#f8e6dc">${esc(today)}</text>`}</svg>`;
   }
   function then(n, w, h, opts) {
     opts = opts || {};
@@ -431,7 +485,9 @@ ${opts.noNow ? "" : `<text x="${f(w - 10)}" y="${f(fs + 8)}" text-anchor="end" f
 ${year ? `<text x="10" y="${f(fs + 8)}" font-family="'Playfair Display',serif" font-weight="700" font-size="${f(fs)}" fill="#5a3024">${esc(year)}</text>` : ""}
 ${lbl ? `<text x="${f(w - 10)}" y="${f(fs + 8)}" text-anchor="end" font-family="Inter,sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#5a3024">${esc(lbl)}</text>` : ""}</svg>`;
   }
-  const api = { split, then, draw, count: 30 };
+  /* the easy changes of a city, for the words under the picture */
+  const easyOf = n => draw(n, "now").easy;
+  const api = { split, then, draw, easyOf, count: 30 };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NTTimeCities = api;
 })(typeof window !== "undefined" ? window : globalThis);
