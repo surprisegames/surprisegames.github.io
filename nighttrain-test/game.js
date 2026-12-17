@@ -627,6 +627,10 @@
         all.slice(-2).forEach(x => list.push({ t: "s", p: "recap", h: x.h }));
       } else pieces(c, "text").forEach(x => list.push(x));
       if (pt === 1) list.push({ t: "b", h: `<div class="cont">To be continued at the next station…</div>` });
+    } else if (stage === 2) {
+      // the Time Train: the three choices get a page of their own, so they never squeeze the letter
+      list.push({ t: "b", keep: true, h: `<div class="ch">${esc(ch.head)}</div>` });
+      list.push({ t: "s", p: "q", h: "What do you do?" });
     } else pieces(c, "after").forEach(x => list.push(x));
     let lastAct, bind;
     if (canAct) {
@@ -643,8 +647,13 @@
       bind = () => { $("cont").onclick = () => { E.choose(S, "a", CH); S.readOn = today(); save(); render(); }; };
     } else if (isTime()) {
       // every Time Train chapter ends with its own choice, also when two chapters share a station (Express)
-      lastAct = `<p class="ask">What do you do?</p><div class="row2b three">${optsOf(ch).map(o => `<button class="choice" data-o="${o.key}">${esc(o.t)}</button>`).join("")}</div>`;
-      bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => pickTime(c, b.dataset.o, lastSeg));
+      if (stage === 1) {
+        lastAct = `<button class="btn" id="toChoose">What do you do? ›</button>`;
+        bind = () => { $("toChoose").onclick = () => { cs.stage = 2; chPage = 0; save(); render(); }; };
+      } else {
+        lastAct = `<div class="row2b three">${optsOf(ch).map(o => `<button class="choice" data-o="${o.key}">${esc(o.t)}</button>`).join("")}</div>`;
+        bind = () => act.querySelectorAll(".choice").forEach(b => b.onclick = () => pickTime(c, b.dataset.o, lastSeg));
+      }
     } else if (!lastSeg) {
       lastAct = `<button class="btn" id="readOn">Read on: chapter ${stn.segs[cs.seg + 1][0]} ›</button>`;
       bind = () => { $("readOn").onclick = () => { cs.seg++; cs.stage = 0; cs.taps = 0; save(); render(); }; };

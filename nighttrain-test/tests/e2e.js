@@ -294,6 +294,7 @@ async function run(size, browser, J) {
         continue;
       }
       if (await p.$("#readOn")) { await p.click("#readOn"); continue; }
+      if (await p.$("#toChoose")) { await p.click("#toChoose"); continue; }
       await p.waitForSelector(".choice, #cont", { timeout: 4000 }).catch(() => issues.push(size.n + ": no choice under the last page"));
       const c = await p.$(".choice");
       if (c) { await shot("06-chapter-choice"); const all = await p.$$(".choice"); if (J === "time" && all.length !== 3) issues.push(size.n + ": Time Train choice without 3 options"); await all[stations % all.length].click(); } else await p.click("#cont");
@@ -358,7 +359,7 @@ async function run(size, browser, J) {
   await check("finale: the truth"); await shot("12-finale-truth");
   const truth = await p.textContent("#body");
   if (!(J === "time" ? /The one who does the catching/ : /The stranger in Carriage 4 was/).test(truth)) issues.push(size.n + ": the ending does not name the stranger");
-  let ft = 0; while (await p.$("#turn") && ft++ < 5) { await p.click("#turn"); await check("finale: the truth, page " + (ft + 1)); }
+  let ft = 0; while (await p.$("#turn") && ft++ < 10) { await p.click("#turn"); await check("finale: the truth, page " + (ft + 1)); }
   await p.click("#toGold"); await p.waitForTimeout(300);
   await check("finale: gold ticket"); await shot("12-finale-gold");
   const s = await p.evaluate(() => NTGame.state);

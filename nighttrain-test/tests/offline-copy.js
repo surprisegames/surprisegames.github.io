@@ -35,7 +35,7 @@ const file = "file://" + path.resolve(process.argv[2]);
         continue;
       }
       if (await p.$("#night")) { await p.evaluate(() => NTGame.skipDay()); continue; }   // one station a day
-      const btn = await p.$("#go, #turn, #doAct, #readOn, .choice, .guessB, #cont, #toJournal, #next, #read, #showMe, #paid");
+      const btn = await p.$("#go, #turn, #doAct, #readOn, #toChoose, .choice, .guessB, #cont, #toJournal, #next, #read, #showMe, #paid");
       if (!btn) { issues.push(`${w}x${h}: stuck on ${v}`); break; }
       await btn.click(); await p.waitForTimeout(v === "chapter" ? 120 : 30);
       if (await p.$(".ntTap")) await p.waitForTimeout(0);
