@@ -578,7 +578,8 @@
     const pt = E.points(S);
     const lead = E.keysOf(S).slice().sort((a, b) => pt[b] - pt[a])[0];
     const later = g.ch === 10 ? "You can change your mind later." : "The truth waits at the end of the line.";
-    return `<div class="hintBox">Your guess: <b>${full(g.s)}</b>. No wrong answers, nothing to lose. ${later}<br><span class="muted">Hint: your choices so far lean towards ${full(lead)}.</span></div>`;
+    const nm = k => isTime() ? J.short[k] : full(k);
+    return `<div class="hintBox">Your guess: <b>${nm(g.s)}</b>. No wrong answers, nothing to lose. ${later}<br><span class="muted">Hint: your choices so far lean towards ${nm(lead)}.</span></div>`;
   }
 
   function journal() {

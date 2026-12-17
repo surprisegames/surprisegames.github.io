@@ -14,7 +14,7 @@ html = html
   .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="data:image/svg+xml;base64,${b64("icon.svg")}">`)
   .replace(/<link rel="stylesheet" href="nt\.css[^"]*">/, () => `<style>\n${css}\n</style>`)
   .replace(/<script src="\.\.\/core\/(engine|app)\.js[^"]*"><\/script>/g, (_, f) => `<script>\n${js("../core/" + f + ".js")}\n</script>`)
-  .replace(/<script src="(nt-engine|story|cities|pics|game)\.js[^"]*"><\/script>/g, (_, f) => `<script>\n${js(f + ".js")}\n</script>`)
+  .replace(/<script src="(nt-engine|story|cities|pics|tstory|tcities|tpics|game)\.js[^"]*"><\/script>/g, (_, f) => `<script>\n${js(f + ".js")}\n</script>`)
   .replace("<title>The Night Train · SurpriseGames</title>", "<title>The Night Train · offline copy · SurpriseGames</title>");
 if (/<script src=/.test(html) || /href="(?!data:)[^"#]+\.(css|woff2)/.test(html) || /url\(fonts\//.test(html)) throw new Error("a file is still linked, not inside");
 fs.writeFileSync(out, html);

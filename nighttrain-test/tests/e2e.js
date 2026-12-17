@@ -363,8 +363,12 @@ async function run(size, browser, J) {
 }
 
 (async () => {
+  // no text may appear twice across both journeys
+  const uniq = require("child_process").spawnSync("node", [__dirname + "/unique-text.js"], { encoding: "utf8" });
+  console.log("no-repeat check: " + uniq.stdout.trim());
   const browser = await chromium.launch();
   const results = [];
+  if (uniq.status !== 0) results.push({ errors: [], issues: ["repeated text across the journeys"] });
   for (const J of (process.env.NT_J ? [process.env.NT_J] : ["night", "time"])) for (const size of SIZES.filter(z => !process.env.NT_ONLY || process.env.NT_ONLY.split(",").includes(z.n))) {
     const r = await run(size, browser, J);
     results.push(r);

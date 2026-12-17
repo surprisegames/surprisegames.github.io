@@ -8,8 +8,8 @@ const H = "http://localhost:8765/";
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const jobs = [["Letter", "nighttrain-test/start-here.html?letter", "1-START-HERE-The-Night-Train.pdf"],
-                ["A4", "nighttrain/print.html", "2-The-Night-Train-Printables-A4.pdf"],
-                ["Letter", "nighttrain/print.html?letter", "3-The-Night-Train-Printables-US-Letter.pdf"]];
+                ["A4", "nighttrain-test/print.html", "2-The-Night-Train-Printables-A4.pdf"],
+                ["Letter", "nighttrain-test/print.html?letter", "3-The-Night-Train-Printables-US-Letter.pdf"]];
   let bad = 0;
   for (const [fmt, url, name] of jobs) {
     await p.goto(H + url); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
