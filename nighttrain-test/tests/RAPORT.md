@@ -57,3 +57,11 @@ Policzone skryptem dla planu 60 stacji:
 - Ten sam przedmiot wraca najwyżej 2 razy i za każdym razem z inną czynnością: mapa (rozwiń / dorysuj brakującą linię), pozytywka (podnieś wieko / nakręć), klucz (nakręć pozytywkę / przekręć drugi klucz).
 - Typowanie autora wraca 2 razy (rozdziały 10 i 20); za drugim razem możesz zmienić zdanie, a gra pokazuje, w którą stronę prowadzą Twoje wybory.
 - Do decyzji: w Grand Tour 30 stacji „w drodze” to czytanie pierwszej połowy rozdziału bez akcji i bez wyboru („Keep this page for tomorrow”). Treść i obrazek są za każdym razem inne, ale forma tych 30 dni jest ta sama.
+
+## Karta podejrzanego (prawdziwe wskazówki)
+
+- W dzienniku dotknięcie podejrzanego otwiera jego kartę: rysunek, opis i lista „co wskazuje na niego”. Przy każdej pozycji jest miasto, Twój wybór i jedno zdanie z prawdziwą wskazówką z tej sceny (np. „Berlin: konduktor sam przyniósł herbatę, choć wagon był zamknięty”).
+- Typowania z rozdziałów 10 i 20 są oznaczone jako „Your guess”, nie jako wskazówki.
+- Napisane 56 wskazówek; skrypt sprawdza, że każda nazywa swojego podejrzanego.
+- Poprawione odpowiedzi bez związku z podejrzanym: Nicea („Check your pocket”: kółko z kasownika i gwizdek konduktora) oraz oba wybory w Lizbonie (ostatnie kasowanie biletu; takt walca z okna wagonu 4).
+- Odstęp między przyciskami podejrzanych: 10 px.

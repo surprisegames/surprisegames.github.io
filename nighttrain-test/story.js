@@ -1,4 +1,4 @@
-/* The Night Train story. Each chapter: text (the letter), act (one hands-on moment: button, hint, taps, sound words), after (what you find), then a choice, and "reply" is what happens after each option. "note" marks the words written in violet ink (shown as a handwritten note). Teasers go on the ticket to that station. */
+/* The Night Train story. Each chapter: text (the letter), act (one hands-on moment: button, hint, taps, sound words), after (what you find), then a choice, and "reply" is what happens after each option, "ev" the clue each option gives about its suspect (shown on the suspect card). "note" marks the words written in violet ink (shown as a handwritten note). Teasers go on the ticket to that station. */
 var NTStory = {
  "title": "The Night Train",
  "premise": "A ticket arrives with your name and one line: Carriage 4. Do not be late. Notes in violet ink follow you across Europe. Three fellow passengers seem to know more than they say. All three knew your grandmother, Margit, who rode this train fifty years ago and never finished her journey. The note-writer wants you to finish it for her.",
@@ -41,6 +41,10 @@ var NTStory = {
    "reply": [
     "'A friend of a friend,' he says, and his moustache twitches as if he were hiding a smile. 'Someone who keeps promises. You will meet them before Lisbon.'",
     "You smile and climb aboard. Somewhere down the train a single soft note sounds on a violin, as if someone had been waiting for you to step inside."
+   ],
+   "ev": [
+    "The conductor hid a smile: the ticket came from 'a friend of a friend', someone who keeps promises.",
+    "A single violin note sounded the moment you stepped aboard, as if someone was waiting for you."
    ]
   },
   {
@@ -70,6 +74,10 @@ var NTStory = {
    "reply": [
     "You fold the sketch into your notebook. A minute later the cartographer passes your seat, glances at the coat, and for a moment his step falters.",
     "The conductor takes the coat without a word, then pauses. 'Keep the drawing,' he says quietly, and hands it back. 'It was always meant for you.'"
+   ],
+   "ev": [
+    "The cartographer faltered when he saw the coat that held the station sketch.",
+    "The conductor gave the sketch back: 'It was always meant for you.'"
    ]
   },
   {
@@ -101,6 +109,10 @@ var NTStory = {
    "reply": [
     "Compartment 8 is dark and locked. But when you press your ear to the door, you hear the faint click of a violin case snapping shut.",
     "Back in your seat you listen for a long time. The violin begins again, further away now, and under it you hear a pencil scratching on paper, someone drawing in the dark."
+   ],
+   "ev": [
+    "Behind the locked door of compartment 8, a violin case snapped shut.",
+    "Someone in the dark was sketching with a pencil, the way the cartographer always does."
    ]
   },
   {
@@ -130,6 +142,10 @@ var NTStory = {
    "reply": [
     "He stops at the door. 'Someone who once drew this map with me,' he says. 'Ask me again in Budapest.' Then he is gone.",
     "The conductor brings the tea himself, although the dining car is closed. He looks at the napkin, then at you, and says only: 'He still draws that city.'"
+   ],
+   "ev": [
+    "The cartographer: the napkin map was drawn with someone 'who once drew this map with me'.",
+    "The conductor brought your tea when the dining car was closed, and knew who still draws that city."
    ]
   },
   {
@@ -160,6 +176,10 @@ var NTStory = {
    "reply": [
     "You take a photograph. When you look at it later, the conductor is in the corner of the picture, watching you from the far end of the corridor.",
     "The violinist runs a gloved finger along the crossed-out line. 'Some stops are not missed,' she says. 'They are saved for later.'"
+   ],
+   "ev": [
+    "The conductor was watching you from the end of the corridor in your photograph.",
+    "The violinist on the crossed-out stop: 'Some stops are not missed. They are saved for later.'"
    ]
   },
   {
@@ -191,6 +211,10 @@ var NTStory = {
    "reply": [
     "You hum, but you only know it up to the same place. The violinist smiles a little sadly. 'Nobody knows the ending,' she says. 'Not yet.'",
     "She hesitates. 'A promise,' she says at last. 'Ask the man with the maps. He was there when she made it.'"
+   ],
+   "ev": [
+    "The violinist knows the waltz only up to the same place you do: 'Nobody knows the ending. Not yet.'",
+    "The violinist: Margit kept a promise, and the man with the maps was there when she made it."
    ]
   },
   {
@@ -221,6 +245,10 @@ var NTStory = {
    "reply": [
     "He reads it and hands it back without blinking. 'Vienna has moved before,' he says. 'On maps, at least.' His violet pen stays in his pocket.",
     "You slip the note into your notebook. Across the aisle the cartographer looks up from his work and quickly hides his violet fingertips in his sleeve."
+   ],
+   "ev": [
+    "The conductor read the violet note without blinking: 'Vienna has moved before.'",
+    "The cartographer hid his violet fingertips the moment you put the note away."
    ]
   },
   {
@@ -250,6 +278,10 @@ var NTStory = {
    "reply": [
     "'A young woman with a coin purse and a very loud laugh,' he says. 'She made me promise in pencil, so that I could never rub it out.'",
     "As your finger touches the little city, music starts behind you. The violinist is standing in the doorway, playing the same waltz very softly."
+   ],
+   "ev": [
+    "The cartographer drew the nameless city because a young woman made him promise, in pencil.",
+    "The violinist began the waltz the moment your finger touched the nameless city."
    ]
   },
   {
@@ -280,6 +312,10 @@ var NTStory = {
    "reply": [
     "'It has been paid for,' the conductor says, 'for fifty years. Every night I punch it, and every night it stays empty. Perhaps not for much longer.'",
     "The seat is warm, as if someone had just left it. Under the cushion you find a crumb of rosin, the kind violinists rub on their bows."
+   ],
+   "ev": [
+    "The conductor has punched the empty seat's ticket every night for fifty years.",
+    "Rosin under the empty seat's cushion: the kind violinists rub on their bows."
    ]
   },
   {
@@ -341,6 +377,10 @@ var NTStory = {
    "reply": [
     "He looks out at the fog for a long time. 'Not yet,' he says. 'I promised to tell it only at the end of the line.'",
     "'She caught the next train,' the violinist says, 'and played for us all night in the waiting room. That was the night she taught me the waltz.'"
+   ],
+   "ev": [
+    "The conductor will tell the joke only 'at the end of the line'. He promised.",
+    "The violinist learned the waltz from Margit, the night she missed her train."
    ]
   },
   {
@@ -370,6 +410,10 @@ var NTStory = {
    "reply": [
     "He takes it with both hands. 'Thank you,' he says. 'I have drawn that key thirty times and never once lost it to the wind. Until today.'",
     "You slip the page into your coat. That evening the violinist plays a new tune, and you could swear it has twenty-nine notes and then a pause."
+   ],
+   "ev": [
+    "The cartographer has drawn that key thirty times.",
+    "The violinist played a new tune that same evening: twenty-nine notes and a pause."
    ]
   },
   {
@@ -399,6 +443,10 @@ var NTStory = {
    "reply": [
     "She lifts the lid and listens to the three notes with her eyes closed. 'Her box,' she whispers. 'I have not heard it for fifty years.'",
     "You search the corridor until midnight and find nothing. The conductor watches you from his little office and says kindly, 'Some keys find you.'"
+   ],
+   "ev": [
+    "The violinist knew the music box at once: 'Her box. I have not heard it for fifty years.'",
+    "The conductor watched you search and said kindly: 'Some keys find you.'"
    ]
   },
   {
@@ -428,6 +476,10 @@ var NTStory = {
    "reply": [
     "The conductor sits down beside you. Neither of you speaks. After a while he says, 'She sat exactly there, and I sat exactly here. I should have said something.'",
     "'Because she did not want to finish it alone,' the cartographer says. 'She told me so on the train back. I drew it on a map so that I would never forget.'"
+   ],
+   "ev": [
+    "The conductor sat where he sat fifty years ago: 'I should have said something.'",
+    "The cartographer drew Margit's reason on a map, so that he would never forget."
    ]
   },
   {
@@ -458,6 +510,10 @@ var NTStory = {
    "reply": [
     "You wear it on a string around your neck. The violinist notices it at once and stops playing in the middle of a bar, as if she had seen a ghost.",
     "He turns it over in his inky fingers. 'She marked our route with coins like this,' he says. 'One for every city. Except one.'"
+   ],
+   "ev": [
+    "The violinist stopped mid-bar when she saw Margit's coin around your neck.",
+    "The cartographer: Margit marked their route with coins like this one. One for every city except one."
    ]
   },
   {
@@ -487,6 +543,10 @@ var NTStory = {
    "reply": [
     "'She said music was for sharing,' the violinist says, 'and on the way home she had no one left to share it with.'",
     "The violinist glances towards the front of the train. 'The same man who still punches your ticket,' she says."
+   ],
+   "ev": [
+    "The violinist took Margit's violin when Margit stopped playing.",
+    "The violinist says the conductor brought Margit home, and he still punches your ticket."
    ]
   },
   {
@@ -516,6 +576,10 @@ var NTStory = {
    "reply": [
     "'To keep something safe,' he says, 'until someone in her family paid every fare alone. I am a patient man. I have had practice.'",
     "Your watch is right. But when you look up, the cartographer is checking his own, and he turns the date away from you rather quickly."
+   ],
+   "ev": [
+    "The conductor's watch is stopped at a promise he made fifty years ago.",
+    "The cartographer turned his own watch away so you could not see its date."
    ]
   },
   {
@@ -545,6 +609,10 @@ var NTStory = {
    "reply": [
     "'The journey she meant to finish,' he says. 'Every station, and one more. We left the last city empty. It was waiting for its name.'",
     "The M on the map matches the handwriting on the back of your photograph. The violinist, passing in the corridor, stops to look over your shoulder."
+   ],
+   "ev": [
+    "The cartographer and Margit drew the whole journey together, and left the last city empty.",
+    "The M on the old map matches the handwriting on your photograph; the violinist looked over your shoulder."
    ]
   },
   {
@@ -575,6 +643,10 @@ var NTStory = {
    "reply": [
     "She takes your hand in both of hers. 'Thank you for listening to the end,' she says. 'It took me fifty years to learn it.'",
     "Inside, beside the note, is a scrap of map: the coast near Granada, with a small circle drawn in fine brown ink."
+   ],
+   "ev": [
+    "The violinist: it took her fifty years to learn the waltz to the end.",
+    "Inside the envelope: a scrap of map in fine brown ink, like the cartographer's."
    ]
   },
   {
@@ -638,6 +710,10 @@ var NTStory = {
    "reply": [
     "Your coin splashes into the water. The conductor nods, satisfied. 'Now you will come back too,' he says. 'That is how it works.'",
     "You keep it. The cartographer, waiting by the train, sees you put it away and smiles for the first time on the whole journey."
+   ],
+   "ev": [
+    "The conductor nodded when your coin hit the water: 'Now you will come back too.'",
+    "The cartographer smiled for the first time when you kept your coin, as Margit did."
    ]
   },
   {
@@ -667,6 +743,10 @@ var NTStory = {
    "reply": [
     "'Somewhere new,' he says, 'with someone she loved. She never decided where. She left that to whoever came next.'",
     "'I knew,' the violinist says. 'I have always known. I have just never been brave enough to say it out loud.'"
+   ],
+   "ev": [
+    "The cartographer: the extra city was Margit's next destination, 'somewhere new, with someone she loved'.",
+    "The violinist always knew, but never dared to say it out loud."
    ]
   },
   {
@@ -695,8 +775,12 @@ var NTStory = {
    },
    "after": "It is the longest note yet, and the violet ink is a little shaky. She did not stop because she was afraid. She stopped because she wanted to come back with someone. Look in your own pocket.",
    "reply": [
-    "Your fingers find something small and cold. You do not take it out yet. Down the corridor a door closes softly, and somewhere a whistle blows.",
+    "Your fingers find a tiny circle of paper, the kind a ticket punch leaves behind. Someone slipped it into your pocket. Down the corridor, the conductor's whistle blows twice.",
     "She reads it twice. 'That is just how Margit would put it,' she says, 'but this is not her hand.' Then she looks at you for a long moment."
+   ],
+   "ev": [
+    "A tiny paper circle in your pocket, the kind a ticket punch leaves behind. Then the conductor's whistle, twice.",
+    "The violinist: the note sounds like Margit, but it is not her hand."
    ]
   },
   {
@@ -728,6 +812,10 @@ var NTStory = {
    "reply": [
     "'Two keys for two friends,' he says. 'She gave one to each of the people she trusted most. One of them has found you. The other is still waiting.'",
     "He studies it through his magnifying glass. 'I drew this lock once,' he says, 'on the back of a map, for her. I never thought it was real.'"
+   ],
+   "ev": [
+    "The conductor: two keys for two friends Margit trusted. One of them has found you.",
+    "The cartographer once drew this second lock, for Margit."
    ]
   },
   {
@@ -757,6 +845,10 @@ var NTStory = {
    "reply": [
     "You fold it into your notebook beside the sketch and the photographs. The violinist watches it go, and she looks almost relieved.",
     "He reads the notes as if he could hear them. 'Violet ink,' he says. 'Now who on this train would use that?' His eyes twinkle."
+   ],
+   "ev": [
+    "The violinist looked relieved when you kept the sheet music.",
+    "The conductor noticed the violet ink on the sheet music, and his eyes twinkled."
    ]
   },
   {
@@ -786,6 +878,10 @@ var NTStory = {
    "reply": [
     "You tell them about her kitchen, her waltz and her jar of coins. The conductor has to take off his cap and look out of the window.",
     "You listen until the candles burn low. The violinist hums the waltz, and for once all three of them sing along, right up to the old stopping place."
+   ],
+   "ev": [
+    "The conductor had to look out of the window when you spoke about Margit at eighty.",
+    "The violinist hummed the waltz, and all three sang along to the old stopping place."
    ]
   },
   {
@@ -815,6 +911,10 @@ var NTStory = {
    "reply": [
     "The longer you look, the clearer it gets: the extra city sits exactly where the old timetable has its torn, crossed-out stop.",
     "She plays the waltz, and this time she adds a new last bar. It sounds like a train arriving somewhere it has never been before."
+   ],
+   "ev": [
+    "The cartographer's extra city sits exactly on the crossed-out stop of the old timetable.",
+    "The violinist added a new last bar to the waltz, like a train arriving."
    ]
   },
   {
@@ -844,6 +944,10 @@ var NTStory = {
    "reply": [
     "The key is warm from his cap. 'Fifty years,' the conductor says softly. 'Now it is yours. And so is the rest of her journey.'",
     "'Margit,' he says, 'on the platform in Oslo. The cartographer was there. He drew the moment on a napkin, the way he draws everything.'"
+   ],
+   "ev": [
+    "The conductor kept the second key in his cap for fifty years.",
+    "The conductor: the cartographer drew Margit's promise on a napkin, on the platform in Oslo."
    ]
   },
   {
@@ -874,6 +978,10 @@ var NTStory = {
    "reply": [
     "You read the first page. It is about the waltz, about a young girl who carried a violin case across Europe, and about friends who never stopped waiting.",
     "You fold the letter away. The cartographer nods. 'Good,' he says. 'Some things are best read where they were meant to end.'"
+   ],
+   "ev": [
+    "Margit's letter tells of a girl with a violin case and friends who never stopped waiting.",
+    "The cartographer: some things are best read where they were meant to end."
    ]
   },
   {
@@ -903,8 +1011,12 @@ var NTStory = {
    },
    "after": "Her handwriting is small and steady. I saved for this one coin at a time, and so did you. The journey was never about the last station. It was about the one who keeps going. You fold the letter, and the doors of the train slide open.",
    "reply": [
-    "You step down onto the platform. The air smells of the river and of warm bread. Someone is walking towards you.",
-    "You turn and wave at Carriage 4. In the window, for a moment, you see three faces smiling back. Then someone on the platform says your name."
+    "You step down onto the platform. Behind you, the conductor punches your ticket one last time, with the same click you heard in Paris. The air smells of the river and of warm bread. Someone is walking towards you.",
+    "You turn and wave at Carriage 4. From an open window drifts one bar of the waltz, played very softly. Then someone on the platform says your name."
+   ],
+   "ev": [
+    "The conductor punched your ticket one last time, with the same click you heard in Paris.",
+    "One bar of the violinist's waltz drifted from an open window of Carriage 4."
    ]
   }
  ]

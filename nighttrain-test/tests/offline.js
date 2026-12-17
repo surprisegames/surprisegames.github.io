@@ -11,7 +11,7 @@ const URL = process.env.NT_URL || "http://localhost:8765/nighttrain-test/";
   await p.evaluate(async () => { await navigator.serviceWorker.register("../sw.js"); await navigator.serviceWorker.ready; });
   await p.reload();                                   // now controlled by the service worker
   await p.evaluate(async () => {                       // same warm-up list the game uses on https
-    const v = "?v=12172000";
+    const v = "?v=12172100";
     const files = ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v];
     await Promise.all(files.map(f => fetch(f)));
     await new Promise(r => setTimeout(r, 800));

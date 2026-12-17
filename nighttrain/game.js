@@ -529,11 +529,12 @@
     const desc = (NTStory.suspects[k] || "").replace(/^[^:]*:\s*/, "");
     const list = S.picks.map((p, i) => ({ p, i })).filter(x => x.p && x.p.s === k);
     const rows = list.map(({ p }) => {
-      const ch = CH[p.ch - 1], opt = (p.o === "b" ? ch.b : ch.a)[0];
-      return `<li><small>${ch.guess ? `Your guess · chapter ${ch.n}` : `Chapter ${ch.n} · ${esc(ch.city)}`}</small>${esc(opt)}</li>`;
+      const ch = CH[p.ch - 1], k2 = p.o === "b" ? 1 : 0;
+      if (ch.guess) return `<li class="guessLi"><small>Your guess · chapter ${ch.n}</small>You wrote down the ${NAMES[k]}.</li>`;
+      return `<li><small>${esc(ch.city)} · you chose: ${esc((k2 ? ch.b : ch.a)[0])}</small>${esc(ch.ev ? ch.ev[k2] : "")}</li>`;
     }).join("");
     openDlg(`<div class="susCard">${face(k)}<div><h2 id="dlgTitle">The ${NAMES[k]}</h2><p class="small">${esc(desc.charAt(0).toUpperCase() + desc.slice(1))}</p></div></div>
-      <p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? "choice points" : "choices point"} to the ${NAMES[k]}:` : `No clues point to the ${NAMES[k]} yet. Keep riding.`}</p>
+      <p class="small muted">${list.length ? `What points to the ${NAMES[k]} so far:` : `No clues point to the ${NAMES[k]} yet. Keep riding.`}</p>
       ${list.length ? `<ul class="clueList">${rows}</ul>` : ""}
       <p class="small muted">Only a hunch, never a verdict: the truth waits at the end of the line.</p>`,
       [{ t: fromDialog ? "Back to the journal" : "Close", sec: true, fn: fromDialog ? () => { setTimeout(journalDialog); } : null }]);
@@ -655,7 +656,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12172000";
+      const v = "?v=12172100";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
