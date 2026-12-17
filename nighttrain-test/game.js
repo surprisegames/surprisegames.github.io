@@ -77,11 +77,22 @@
     return o + "</svg>";
   }
 
+  /* pictures drawn to the size of their frame: redraw when the frame changes size
+     (the text below can grow after the picture is drawn: bigger text settings, page zoom, browser bars) */
+  let sceneDraw = null, sceneWH = "";
+  function drawScene(fn) { sceneDraw = fn; sceneWH = scene.clientWidth + "x" + scene.clientHeight; scene.innerHTML = fn(); }
+  if ("ResizeObserver" in window) new ResizeObserver(() => {
+    if (!sceneDraw) return;
+    const wh = scene.clientWidth + "x" + scene.clientHeight;
+    if (wh !== sceneWH && scene.clientHeight > 0) { sceneWH = wh; scene.innerHTML = sceneDraw(); }
+  }).observe(scene);
+
   /* ---------- screens ---------- */
   function render() {
     halfModeGuard();
     body._turn = null;
     scene.onpointerdown = scene.onpointerup = null; scene.classList.remove("tapOn", "pic");
+    sceneDraw = null;
     if (!S) return start();
     app.dataset.view = S.view;
     ({ prologue, ticket, arrive, chapter, reply, journal, finale })[S.view]();
@@ -195,7 +206,7 @@
   function arrive() {
     const i = S.rd || 0;
     head("Saving for", S.name, money(), true);
-    scene.innerHTML = cityScene(i);
+    drawScene(() => cityScene(i));
     const left = NS() - i - 1;
     const way = onTheWay(i);
     body.innerHTML = `<div class="arr">${S.st > 0 && S.last ? `<div><span class="plus">+${num(S.last)}</span></div>` : ""}
@@ -433,7 +444,7 @@
     const done = stn.segs.filter(s => s[1] !== 1).map(s => s[0]);
     const read = E.chaptersRead(S).length;
     head("Travel journal", `Clue ${read} of 30`, money(), true);
-    scene.innerHTML = mapScene();
+    drawScene(mapScene);
     const pt = E.points(S);
     const notes = done.length ? `<div class="note">${done.map(c => `<span class="nl">new clue · ${esc(CH[c - 1].city)}</span>${esc(CH[c - 1].clue)}`).join("<br>")}</div>`
       : `<div class="note"><span class="nl">${esc(cityOf(i))}</span>Half a chapter read. The rest waits at the next station.</div>`;
@@ -453,7 +464,7 @@
     const pg = S.fin || 0;
     head(pg ? "You have arrived" : "The truth", S.name, `${num(S.goalU)} of ${num(S.goalU)}`, true);
     const last = S.plan.length - 1;
-    scene.innerHTML = CITIES.svg(cityOf(last), 30, scene.clientWidth, scene.clientHeight, { label: "The end of the line", id: "f" });
+    drawScene(() => CITIES.svg(cityOf(last), 30, scene.clientWidth, scene.clientHeight, { label: "The end of the line", id: "f" }));
     if (!pg) {
       const list = [{ t: "b", keep: true, h: `<div class="reveal ink2">The stranger in Carriage 4 was the ${NAMES[k]}.</div>` }];
       STORY.endings[k].match(/[^.!?]+[.!?]+['’”"]?\s*|[^.!?]+$/g).forEach(x => list.push({ t: "s", p: "e", h: esc(x.trim()) }));
@@ -656,7 +667,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12172100";
+      const v = "?v=12180930";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));
