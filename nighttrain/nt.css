@@ -100,6 +100,11 @@ header:empty{display:none}
 .note .nl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--rose);display:block;margin-bottom:.1em}
 .sus{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;text-align:center;font-size:16px;line-height:1.2}
 .sus b{display:block;color:var(--cop);font-weight:600}
+.susB{font:inherit;color:inherit;background:#ffffff0d;border:1px solid #f0b19240;border-radius:12px;padding:.3em .2em;min-height:44px;cursor:pointer;touch-action:manipulation;line-height:1.2}
+.susB:active{background:#f0b19226}
+.susCard{display:flex;gap:.8em;align-items:center;margin-bottom:.4em}
+.susCard .face{width:4.2em;height:4.2em;flex:0 0 auto;margin:0}
+.susCard h2{margin:0}
 .face{width:3.4em;height:3.4em;margin:0 auto .3em;display:block}
 .hintBox{border:1.5px dashed #f0b19288;border-radius:10px;padding:.7em .9em;font-size:max(16px,.95em);line-height:1.4}
 .hintBox b{color:var(--cop)}

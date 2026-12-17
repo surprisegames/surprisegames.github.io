@@ -438,11 +438,12 @@
     const notes = done.length ? `<div class="note">${done.map(c => `<span class="nl">new clue · ${esc(CH[c - 1].city)}</span>${esc(CH[c - 1].clue)}`).join("<br>")}</div>`
       : `<div class="note"><span class="nl">${esc(cityOf(i))}</span>Half a chapter read. The rest waits at the next station.</div>`;
     body.innerHTML = notes + guessHint() +
-      `<div class="sus">${["C", "V", "M"].map(k => `<div>${face(k)}${NAMES[k]}<b>${pt[k]} ${pt[k] === 1 ? "clue" : "clues"}</b></div>`).join("")}</div>
+      `${susRow(pt)}
        <button class="lnk" id="allClues">Read the whole journal</button>`;
     const lbl = S.st < N() ? (S.rd < S.plan.length ? "Buy the next ticket" : "Pay the last fare") : (S.rd < S.plan.length ? "Ride on" : "Step onto the platform");
     act.innerHTML = `<button class="btn" id="next">${lbl}</button>`;
     $("allClues").onclick = journalDialog;
+    bindSus(body, false);
     $("next").onclick = () => { E.nextDay(S); if (S.view === "finale") S.fin = 0; save(); render(); };
   }
 
@@ -517,15 +518,37 @@
     });
   }
 
+  /* the three suspects: tap one to see the clues that point to them */
+  function susRow(pt) {
+    return `<div class="sus">${["C", "V", "M"].map(k => `<button class="susB" data-k="${k}" aria-label="The ${NAMES[k]}: ${pt[k]} ${pt[k] === 1 ? "clue" : "clues"}. Open the card">${face(k)}${NAMES[k]}<b>${pt[k]} ${pt[k] === 1 ? "clue" : "clues"}</b></button>`).join("")}</div>`;
+  }
+  function bindSus(root, fromDialog) {
+    root.querySelectorAll(".susB").forEach(b => b.onclick = () => suspectCard(b.dataset.k, fromDialog));
+  }
+  function suspectCard(k, fromDialog) {
+    const desc = (NTStory.suspects[k] || "").replace(/^[^:]*:\s*/, "");
+    const list = S.picks.map((p, i) => ({ p, i })).filter(x => x.p && x.p.s === k);
+    const rows = list.map(({ p }) => {
+      const ch = CH[p.ch - 1], opt = (p.o === "b" ? ch.b : ch.a)[0];
+      return `<li><small>${ch.guess ? `Your guess · chapter ${ch.n}` : `Chapter ${ch.n} · ${esc(ch.city)}`}</small>${esc(opt)}</li>`;
+    }).join("");
+    openDlg(`<div class="susCard">${face(k)}<div><h2 id="dlgTitle">The ${NAMES[k]}</h2><p class="small">${esc(desc.charAt(0).toUpperCase() + desc.slice(1))}</p></div></div>
+      <p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? "choice points" : "choices point"} to the ${NAMES[k]}:` : `No clues point to the ${NAMES[k]} yet. Keep riding.`}</p>
+      ${list.length ? `<ul class="clueList">${rows}</ul>` : ""}
+      <p class="small muted">Only a hunch, never a verdict: the truth waits at the end of the line.</p>`,
+      [{ t: fromDialog ? "Back to the journal" : "Close", sec: true, fn: fromDialog ? () => { setTimeout(journalDialog); } : null }]);
+  }
+
   function journalDialog() {
     const read = E.chaptersRead(S);
     const pt = E.points(S);
     let h = `<h2 id="dlgTitle">Travel journal</h2><p class="small muted">${read.length} of 30 chapters read · ${money()} saved</p>
-      <div class="sus">${["C", "V", "M"].map(k => `<div>${face(k)}${NAMES[k]}<b>${pt[k]} ${pt[k] === 1 ? "clue" : "clues"}</b></div>`).join("")}</div>`;
+      ${susRow(pt)}`;
     if (!read.length) h += `<p>No clues yet. Your first clue waits at the first station.</p>`;
     else h += `<ul class="clueList">${read.slice().reverse().map(c => `<li><small>Chapter ${c} · ${esc(CH[c - 1].city)}</small>${esc(CH[c - 1].clue)}<br><button data-c="${c}">Read chapter ${c} again</button></li>`).join("")}</ul>`;
     h += `<p class="small muted">Stuck on the mystery? Look for who keeps appearing next to violet ink, keys and the waltz. Nothing ever blocks the trip: every answer leads to an ending.</p>`;
     openDlg(h);
+    bindSus(dBody, true);
     dBody.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
       const ch = CH[+b.dataset.c - 1];
       const part = f => { const t = ch[f], k = ch.note ? t.indexOf(ch.note) : -1; return k >= 0 ? `<div class="pt">${esc(t.slice(0, k))}</div><div class="ink">${esc(ch.note)}</div><div class="pt">${esc(t.slice(k + ch.note.length))}</div>` : `<div class="pt">${esc(t)}</div>`; };
@@ -632,7 +655,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12162200";
+      const v = "?v=12172000";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

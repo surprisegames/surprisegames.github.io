@@ -170,7 +170,7 @@ async function run(size, browser) {
   await p.click("#board");
   for (let k = 0; k < 3; k++) { await check("prologue " + (k + 1)); await shot("02-prologue-" + (k + 1)); await p.click("#go"); }
 
-  let acts = 0, replies = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
+  let acts = 0, replies = 0, susHidden = 0, pagesTurned = 0, wayScenes = 0, paidSum = 0, stations = 0, guard = 0, reloads = 0, didHalf = false, didUndo = false, didGoal = false, swipes = 0;
   let goal = money(size.goal);
   while (++guard < 400) {
     const v = await view();
@@ -260,6 +260,16 @@ async function run(size, browser) {
         await check("journal dialog"); await shot("11-journal-list");
         const s = await swipe(p, ".dBody"); if (s.needed && !s.moved) issues.push(size.n + ": journal list does not scroll by finger");
         await p.click(".dAct button");
+      }
+      // a suspect's card: tap the face, see the choices that point to them, close
+      if (stations === 8) {
+        const sb = await p.$("#body .susB");
+        if (sb && await sb.isVisible()) {
+          await sb.click(); await check("suspect card"); await shot("11b-suspect-card");
+          if (!(await p.$(".susCard"))) issues.push(size.n + ": suspect card did not open");
+          const s2 = await swipe(p, ".dBody"); if (s2.needed && !s2.moved) issues.push(size.n + ": suspect card does not scroll by finger");
+          await p.click(".dAct button");
+        } else susHidden++;
       }
       // close and reopen the game half-way: nothing may be lost
       if (stations === 7 && reloads === 0) {
