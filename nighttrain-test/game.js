@@ -8,7 +8,10 @@
   const LINES = { C: "knows every timetable", V: "plays only after midnight", M: "draws maps of nowhere" };
   const $ = id => document.getElementById(id);
   const app = $("app"), hd = $("hd"), scene = $("scene"), body = $("body"), act = $("act");
-  const store = A ? A.store : { get: k => JSON.parse(localStorage.getItem(k) || "null"), set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: k => localStorage.removeItem(k) };
+  /* test page only: ?preview=end (or end-C, end-V, end-M) opens a finished sample journey at the end of the line.
+     Nothing is saved or deleted in preview, so a real trip on this device stays untouched. */
+  const PV = (location.search.match(/[?&]preview=end(?:-([CVM]))?/) || null);
+  const store = PV ? { get: () => null, set: () => {}, del: () => {} } : A ? A.store : { get: k => JSON.parse(localStorage.getItem(k) || "null"), set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: k => localStorage.removeItem(k) };
 
   let S = null;
   let draft = { name: "", goal: "", want: 30 };
@@ -660,6 +663,18 @@
     }
   }
   load();
+  if (PV) {
+    const want = PV[1] || "M";
+    S = E.newJourney({ name: "Preview", goal: 3000, want: 30 });
+    while (S.st < S.am.length) {
+      const st = S.plan[S.rd], c = st && st.choice ? CH[st.choice - 1] : null;
+      E.choose(S, c && c.b[1] === want ? "b" : "a", CH);
+      E.pay(S, false);
+    }
+    while ((S.rd || 0) < S.plan.length) E.choose(S, "a", CH);
+    S.view = "finale"; S.fin = 0; S.done = true;
+    setTimeout(() => toast("Preview of the ending. Your saved trip is untouched."), 300);
+  }
   render();
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!S) return; const sc = body.scrollTop; const focus = document.activeElement && document.activeElement.tagName === "INPUT"; if (!focus) { render(); body.scrollTop = sc; } }, 150); });
