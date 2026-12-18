@@ -59,6 +59,29 @@
     27: [`<path d="M206 98h64l14 100h-92z" fill="#2a2a3a" stroke="${INK}" stroke-width="2"/>${[120, 140, 160, 180].map(y => `<circle cx="244" cy="${y}" r="3.5" fill="${BR}"/>`).join("")}<rect x="212" y="140" width="22" height="34" fill="#5a4a6a" stroke="#888"/>`, [223, 157, 18]],
     28: [`<circle cx="240" cy="110" r="16" fill="#f1d2b0" stroke="${INK}" stroke-width="2"/><path d="M220 196l8 -66h24l8 66z" fill="#4a7ab8" stroke="${INK}" stroke-width="2"/><rect x="246" y="192" width="18" height="10" fill="#fff" stroke="#888"/>`, [255, 197, 13]]
   };
+  /* the detail from the future, drawn on the thing itself (not only named): readable text, a port, a light */
+  const tx = (x, y, t, size, col, w) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="${w || 700}" font-size="${size}" fill="${col}">${t}</text>`;
+  const lab = (x, y, w, h, inner) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.2"/>${inner}`;
+  const DET = {
+    2: [tx(244, 173, "VALID TO 2027", 9, "#fff"), [244, 170, 30]],
+    3: [tx(240, 189, "03.2026", 12, "#c0392b"), [240, 185, 26]],
+    4: [lab(276, 162, 40, 16, tx(276, 166, "11.2025", 9, "#c0392b")), [276, 162, 24]],
+    5: [lab(236, 196, 52, 16, tx(236, 200, "No. 2026", 10, "#c0392b")), [236, 196, 30]],
+    6: [tx(238, 128, "12:00", 13, "#fff") + `<rect x="226" y="176" width="24" height="3" rx="1.5" fill="#fff"/>`, [238, 186, 22]],
+    7: [`<rect x="286" y="144" width="8" height="14" rx="3" fill="#111" stroke="#c0392b" stroke-width="2"/>`, [290, 151, 16]],
+    9: [lab(232, 112, 30, 14, tx(232, 116, "2024", 10, "#c0392b")), [232, 112, 20]],
+    10: [lab(262, 134, 44, 14, tx(262, 138, "SINCE 2022", 7.5, "#c0392b")), [262, 134, 26]],
+    11: [`<rect x="263" y="138" width="8" height="16" rx="3" fill="#111" stroke="#c0392b" stroke-width="2"/>`, [267, 146, 16]],
+    12: [`<circle cx="227" cy="112" r="7" fill="#e8eef2" stroke="#9ab" stroke-width="1.5"/><circle cx="245" cy="108" r="7" fill="#e8eef2" stroke="#9ab" stroke-width="1.5"/>` + lab(236, 186, 50, 14, tx(236, 190, "for screens", 8, "#c0392b")), [236, 112, 22]],
+    13: [`<circle cx="264" cy="148" r="20" fill="#9fd0ff" opacity=".55"/>` + tx(264, 152, "blue light", 7.5, "#1a4a8a"), [264, 148, 24]],
+    18: [`<circle cx="270" cy="126" r="6" fill="#4ab0ff"/><path d="M254 92h64v22h-40l-8 8z" fill="#fff" stroke="${INK}" stroke-width="1.2"/>` + tx(286, 107, "Connected", 10, "#1a4a8a"), [270, 126, 14]],
+    21: [lab(220, 170, 20, 16, `<path d="M213 166l2 8h10l2 -8M212 166q4 -3 8 0q4 3 8 0" fill="none" stroke="#1a4a8a" stroke-width="1.4"/>`), [220, 170, 18]],
+    24: [lab(259, 170, 50, 16, tx(259, 174, "synthetic core", 6.5, "#c0392b")), [259, 170, 28]],
+    27: [lab(223, 150, 20, 10, tx(223, 153, "phone", 6, "#c0392b")), [223, 156, 20]],
+    28: [lab(255, 202, 52, 12, tx(255, 205, "no battery incl.", 6, "#c0392b")), [255, 200, 28]]
+  };
+  const ZOOM = { 2: 1.6, 3: 2.2, 4: 2.4, 5: 1.9, 10: 2.1, 12: 2.4, 24: 1.9, 28: 1.8 };
+  for (const k in DET) { IT[k][0] += DET[k][0]; IT[k][1] = DET[k][1]; }
   /* the stations without a thing in lost property */
   const EX = {
     1: a => card(200, 130, 100, 46, -6, `<circle cx="226" cy="153" r="10" fill="none" stroke="${BR}" stroke-width="5"/>${S("M236 153h40v8M268 153v8", 4).replace(INK, BR)}`) + (a ? tag(250, 112, "for whoever is saving") : ""),
@@ -78,10 +101,10 @@
     O[n] = a => !a ? fig(110, w[0], w[1]) + box(240, 170) : glitchView(n, w, it, lbl.tag || "");
   }
   /* after the tap: the thing, and its one detail from the future made easy to see */
-  let STYLE = "";                    // "" = as published; A, B, C = options for Matt to choose from
+  let STYLE = "A";                    // "" = as published; A, B, C = options for Matt to choose from
   function glitchView(n, w, it, t) {
     const [gx, gy, gr] = it[1];
-    if (!STYLE) return fig(110, w[0], w[1]) + it[0] + ring(gx, gy, gr) + tag(250, gy < 120 ? 232 : 94, t);
+    if (!STYLE) return fig(110, w[0], w[1]) + it[0] + `<circle cx="${gx}" cy="${gy}" r="${gr + 6}" fill="#ffd34d" opacity=".28"/>` + ring(gx, gy, gr) + tag(250, gy < 120 ? 232 : 94, t);
     if (STYLE === "B") {             // the thing fills the picture, the detail ringed
       const k = 1.75, tx = 170 - 240 * k, ty = 150 - 150 * k;
       const X = gx * k + tx, Y = gy * k + ty;
@@ -92,8 +115,8 @@
         `<circle cx="${gx}" cy="${gy}" r="${gr + 10}" fill="none" stroke="#ffd34d" stroke-width="5"/>` + bigTag(Math.max(110, Math.min(230, gx)), gy < 130 ? gy + gr + 44 : gy - gr - 26, t);
     }
     /* A: a magnifying glass shows the detail three times bigger */
-    const Lx = 112, Ly = 84, Lr = 62, z = 3;
-    return fig(52, w[0], w[1]) + it[0] + ring(gx, gy, gr) +
+    const Lx = 150, Ly = 80, Lr = 58, z = ZOOM[n] || 3;
+    return fig(44, w[0], w[1]) + it[0] + ring(gx, gy, gr) +
       `<path d="M${Lx + Lr * .7} ${Ly + Lr * .7}L${gx - gr * .7} ${gy - gr * .7}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` +
       `<defs><clipPath id="lz${n}"><circle cx="${Lx}" cy="${Ly}" r="${Lr}"/></clipPath></defs><g clip-path="url(#lz${n})"><rect x="${Lx - Lr}" y="${Ly - Lr}" width="${2 * Lr}" height="${2 * Lr}" fill="${PAP}"/><g transform="translate(${Lx} ${Ly}) scale(${z}) translate(${-gx} ${-gy})">${it[0]}</g></g>` +
       `<circle cx="${Lx}" cy="${Ly}" r="${Lr}" fill="none" stroke="${INK}" stroke-width="6"/><circle cx="${Lx}" cy="${Ly}" r="${Lr - 4}" fill="none" stroke="#c0392b" stroke-width="3"/>` + bigTag(Lx, Ly + Lr + 30, t);
