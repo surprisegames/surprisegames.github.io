@@ -110,3 +110,26 @@ Policzone skryptem dla planu 60 stacji:
 | 1280×800 (Grand Tour) | OK | OK |
 
 Wszędzie 0 błędów JS i 0 uwag strażnika (nachodzenie, odstęp przycisków ≥ 8 px, przyciski ≥ 44 px, tekst ≥ 16 px, górny pasek ≤ 1/3). Suma wpłat = cel, zamknięcie i ponowne otwarcie bez utraty postępów, jedna stacja dziennie. Strefa stuknięcia różnicy ma zawsze ≥ 44 px. Poprawione w trakcie: ekran wyboru w poziomie (pełna szerokość), dziennik z podpowiedzią przy 844×390 (jeszcze ciaśniejsza wersja) i odstęp od Menu przy 667×225.
+
+## Wersja 5: drugi pociąg, The Time Train, w wersji do sprzedaży
+
+- `nighttrain/` ma teraz dwie podróże: The Night Train i The Time Train (2026 → 1925). Klucz zapisu bez zmian (`sg-nighttrain`), stare podróże działają dalej.
+- Poprawki po pełnym sprawdzeniu przez recenzenta:
+  - po zmianie celu w trakcie stacji nie czytasz drugi raz rozdziału, który już był;
+  - jedna notka o rzeczy w torbie zamiast dwóch;
+  - na ekranach typowania i w dzienniku „rozdział”, a nie „stacja”;
+  - podpis lupy przeniesiony na dół, żeby nie zasłaniał rzeczy;
+  - zakończenia dzielą się na stronach w miejscu końca zdania;
+  - próbne zakończenia (`?preview`) działają tylko na stronie testowej.
+- Testy wersji do sprzedaży:
+  - Playwright: oba pociągi w 12 rozmiarach, 24 przejścia, 0 błędów JS, 0 problemów;
+  - symulacja: 103 500 podróży, 0 błędów;
+  - 678 tekstów, 0 powtórzeń;
+  - kopia offline gra bez sieci od startu do końca;
+  - PDF-y: 2, 14 i 14 stron, wszystko mieści się na stronie.
+- Unikalność w najdłuższym planie (Time Train):
+  - 30 rozdziałów i 30 różnych miast i lat;
+  - 90 wyborów i 3 wybory zastępcze, każdy z inną odpowiedzią;
+  - 22 różne rzeczy z biura rzeczy znalezionych, każda z innym szczegółem z przyszłości;
+  - typowanie 2 razy, po rozdziale 10 i 20;
+  - 3 rzeczy wracają po raz drugi, za każdym razem w innej sytuacji: latarka (7 → 22), okulary (13 → 25), mapa (16 → 23).
