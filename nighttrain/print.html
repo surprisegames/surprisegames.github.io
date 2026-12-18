@@ -78,6 +78,9 @@ svg.ln *{vector-effect:non-scaling-stroke}
 .nb td.w{width:120px;white-space:nowrap}
 .nb td.w span{display:inline-flex;width:30px;height:30px;border:1.4px solid #111;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-right:4px}
 :root.letter .nb td{height:52px}
+.tnb td.c{width:150px;font-size:15px}
+.tnb td{height:52px}
+:root.letter .tnb td{height:47px}
 :root.letter .sus .card{min-height:500px}
 .labels{display:grid;grid-template-rows:1fr 1fr;gap:26px;height:calc(100% - 20px)}
 .lab{border:2px dashed #666;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;position:relative}
@@ -100,11 +103,13 @@ svg.ln *{vector-effect:non-scaling-stroke}
 </style></head><body>
 <div id="pages"></div>
 <script src="story.js"></script>
+<script src="tstory.js"></script>
 <script>
 const q = new URLSearchParams(location.search);
 if (q.has("letter")) { document.documentElement.classList.add("letter"); document.styleSheets[0].insertRule("@page{margin:0;size:letter}", document.styleSheets[0].cssRules.length); }
 document.body.className = "A";
 const CITIES = NTStory.chapters.map(c => c.city);
+const TCH = NTTime.chapters;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const ft = () => `<div class="ft"><b>SG</b>SurpriseGames · The Night Train · surprisegames.github.io/nighttrain</div>`;
 const page = (inner, cls = "") => `<div class="page ${cls}"><div class="frame"></div>${inner}${ft()}</div>`;
@@ -118,25 +123,32 @@ const violinist = `<svg viewBox="0 0 120 140" class="ln"><g ${S}><path d="M46 50
 const cartographer = `<svg viewBox="0 0 120 140" class="ln"><g ${S}><path d="M40 46 q20 -18 40 0"/><circle cx="60" cy="60" r="16"/><circle cx="53" cy="60" r="5"/><circle cx="68" cy="60" r="5"/><path d="M58 60 h5"/><path d="M28 136 q2 -42 32 -46 q30 4 32 46"/><path d="M16 118 l28 -14 l26 10 l30 -12 v26 l-30 12 l-26 -10 l-28 14z"/><path d="M44 104 v26 M70 114 v26"/><path d="M84 30 l6 10 l-12 0z"/><path d="M84 40 v8"/></g></svg>`;
 const goldTicket = w => `<svg viewBox="0 0 300 150" style="width:${w}px"><g ${S}><path d="M10 20 H290 V58 a16 16 0 0 0 0 34 V130 H10 V92 a16 16 0 0 0 0 -34z"/><path d="M220 24 V126" stroke-dasharray="6 5"/><text x="120" y="70" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="21" fill="#111" stroke="none" letter-spacing="2">GOLD TICKET</text><text x="120" y="98" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="17" fill="#111" stroke="none">the whole journey, every fare</text><path d="M255 60 l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1z"/></g></svg>`;
 
+/* the Time Train suspects (own line drawings) */
+const ilona = `<svg viewBox="0 0 120 140" class="ln"><g ${S}><circle cx="60" cy="30" r="9"/><circle cx="60" cy="58" r="17"/><circle cx="67" cy="56" r="6"/><path d="M73 58 l12 6"/><path d="M52 68 q8 6 16 0"/><path d="M26 136 q2 -44 34 -50 q32 6 34 50"/><path d="M40 112 h40 v20 h-40z"/><path d="M60 112 v-6"/><circle cx="96" cy="100" r="9"/><path d="M96 94 v6 h4"/></g></svg>`;
+const teodor = `<svg viewBox="0 0 120 140" class="ln"><g ${S}><path d="M38 44 q22 -24 44 0z"/><path d="M34 44 h52"/><circle cx="60" cy="40" r="2"/><circle cx="60" cy="62" r="16"/><path d="M50 70 q10 6 20 0"/><path d="M26 136 q2 -44 34 -48 q32 4 34 48"/><path d="M40 88 l44 40"/><path d="M78 112 h26 v22 h-26z"/><path d="M78 112 l13 10 l13 -10"/></g></svg>`;
+const vera = `<svg viewBox="0 0 120 140" class="ln"><g ${S}><path d="M42 56 q0 -26 18 -26 q18 0 18 26 q-8 -12 -18 -13 q-10 1 -18 13z"/><circle cx="60" cy="60" r="16"/><circle cx="80" cy="38" r="6"/><path d="M80 32 v12 M74 38 h12"/><path d="M52 68 q8 7 16 0"/><path d="M24 136 q4 -40 36 -46 q32 6 36 46"/><path d="M86 74 q8 -6 12 2 q-4 8 -12 4"/><path d="M92 80 l-10 22"/><path d="M18 60 q4 -6 8 0 M14 50 q6 -8 12 0"/></g></svg>`;
+const pavel = `<svg viewBox="0 0 120 140" class="ln"><g ${S}><circle cx="60" cy="56" r="17"/><path d="M44 50 q16 -16 32 0"/><path d="M52 66 q8 6 16 0"/><path d="M24 136 q4 -40 36 -46 q32 6 36 46"/><rect x="40" y="96" width="40" height="26" rx="3"/><circle cx="60" cy="109" r="8"/><path d="M46 92 l6 -6 h16 l6 6"/><path d="M40 96 q-10 -20 6 -34 M80 96 q10 -20 -6 -34"/></g></svg>`;
+
 /* the route: thirty ticket stubs to punch or colour */
 const route = () => `<div class="stubs">${CITIES.map((c, i) => `<div class="stub"><div><div class="no">No. ${i + 1}</div><div class="punch"></div></div><div class="ct">${esc(c)}</div><div class="dl"></div><div class="rd">chapter read ☐</div></div>`).join("")}</div>`;
+const troute = () => `<div class="stubs">${TCH.map((c, i) => `<div class="stub"><div><div class="no">No. ${i + 1} · ${c.year}</div><div class="punch"></div></div><div class="ct">${esc(c.city)}</div><div class="dl"></div><div class="rd">spotted what changed ☐</div></div>`).join("")}</div>`;
 
 const P = [];
 // 1 how to use
-P.push(page(`${head("The Night Train", "Your printables: for the table, the fridge or the savings jar")}
+P.push(page(`${head("The Night Train", "Two journeys: The Night Train and The Time Train. Printables for the table, the fridge or the savings jar")}
 <div style="text-align:center;margin:22px 0 4px">${train(380)}</div>
 <div class="steps">${[
   "Play on your phone, tablet or computer. Each station: read a short chapter, do one small thing, make one choice, then set aside the fare.",
-  "<b>The route.</b> Colour or punch a city each time you reach it. Thirty cities, Paris to Lisbon.",
+  "<b>The route.</b> Colour or punch a city each time you reach it. The Night Train: Paris to Lisbon. The Time Train: Bilbao in 2026 back to Istanbul in 1925.",
   "<b>Fare log.</b> Write down every fare you set aside. The game tells you the amount. Your running total always ends at your goal.",
-  "<b>Suspects and detective notebook.</b> Write the clue from each city and tick who you suspect. You will be asked for your guess at chapters 10 and 20.",
+  "<b>Suspects and detective notebook.</b> One set for each train. Write the clue from each city and tick who you suspect. You will be asked for your guess at chapters 10 and 20.",
   "<b>Labels.</b> Stick one on the jar or envelope where the money goes.",
   "<b>Gold ticket.</b> Fill it in at the end of the line, and keep it."
 ].map((t, i) => `<div class="st"><div class="n">${i + 1}</div><div>${t}</div></div>`).join("")}</div>
 <div class="box" style="font-size:17px;line-height:2.1">My journey: &nbsp;☐ Express, 15 stations &nbsp; ☐ Classic, 30 &nbsp; ☐ Grand Tour, 60<br>My ticket is for <span class="blank" style="min-width:260px"></span> &nbsp; Goal <span class="blank" style="min-width:110px"></span><br>I boarded on <span class="blank" style="min-width:160px"></span> &nbsp; I arrived on <span class="blank" style="min-width:160px"></span></div>
 <div class="box">Print at 100% (actual size). Black and white is fine. Lost your place? Your progress is saved in the game.</div>`));
 // 2 route
-P.push(page(`${head("The route", "Paris to Lisbon in thirty cities: colour each one when you arrive")}${route()}`));
+P.push(page(`${head("The route", "The Night Train: Paris to Lisbon in thirty cities. Colour each one when you arrive")}${route()}`));
 // 3-4 fare log
 for (let p = 0; p < 2; p++) P.push(page(`${head("Fare log", p ? "Tickets 31 to 60 (Grand Tour)" : "Write each fare as you set it aside. Express has 15 tickets, Classic 30, Grand Tour 60.")}
 <table class="log"><tr><th>Ticket</th><th>Date</th><th>Fare</th><th>Total so far</th><th>City</th></tr>
@@ -149,6 +161,14 @@ P.push(page(`${head("The suspects", "Someone on this train writes to you in viol
 for (let p = 0; p < 2; p++) P.push(page(`${head("Detective notebook", "The clue from each city, and who you suspect")}
 <table class="nb"><tr><th>City</th><th>The clue</th><th>I suspect</th></tr>
 ${CITIES.slice(p * 15, p * 15 + 15).map((c, i) => `<tr><td class="c"><small>CHAPTER ${p * 15 + i + 1}</small>${esc(c)}</td><td></td><td class="w"><span>C</span><span>V</span><span>M</span></td></tr>`).join("")}</table>`));
+// the Time Train: route, suspects, notebook
+P.push(page(`${head("The Time Train", "Carriage 9: from 2026 back to 1925, one city and one year at a time")}${troute()}`));
+P.push(page(`${head("The suspects", "The Time Train: one of them catches people from the wrong year. Who?")}
+<div class="sus">${[["Klara", ilona, "With the tea trolley. Pours you a cup before you ask, and never needs to ask anyone their year."], ["Pavel", pavel, "With the old camera. Photographs every station, and every passenger."], ["Silas", teodor, "With the timetable. Counts minutes, and writes in the margins."]].map(([n, svg, t]) => `<div class="card">${svg}<h2>${n}</h2><p>${t}</p><div class="lines">${"<div></div>".repeat(q.has("letter") ? 8 : 10)}</div></div>`).join("")}</div>
+<div class="box" style="text-align:center">My guess after chapter 10: <span class="blank"></span> &nbsp; My guess after chapter 20: <span class="blank"></span></div>`));
+for (let p = 0; p < 2; p++) P.push(page(`${head("Time notebook", "Who boarded, what you gave or kept, and who you suspect")}
+<table class="nb tnb"><tr><th>City</th><th>What I gave or kept · who noticed</th><th>I suspect</th></tr>
+${TCH.slice(p * 15, p * 15 + 15).map((c, i) => `<tr><td class="c"><small>CHAPTER ${p * 15 + i + 1} · ${c.year}</small>${esc(c.city)}</td><td></td><td class="w"><span>K</span><span>P</span><span>S</span></td></tr>`).join("")}</table>`));
 // 8 labels
 P.push(page(`<div class="labels">${[0, 1].map(() => `<div class="lab">${train(260)}<div class="ttl">The Night Train fund</div><div class="row">My ticket is for <span class="blank"></span></div><div class="row">Goal <span class="blank" style="min-width:140px"></span> &nbsp; Journey <span class="blank" style="min-width:140px"></span></div><div class="row" style="font-size:14px;color:#444">Cut along the dashed line. For a jar, an envelope or a box.</div></div>`).join("")}</div>`));
 // 9 gold ticket certificate
@@ -156,6 +176,11 @@ P.push(page(`<div class="cert">${goldTicket(330)}<div class="row" style="letter-
 <div class="big">Arrived</div><div class="row">rode the Night Train from Paris to the end of the line<br>and set aside every single fare for</div><div class="blank" style="min-width:420px;height:40px"></div>
 <div class="row">Goal <span class="blank" style="min-width:160px"></span> &nbsp; Stations <span class="blank" style="min-width:90px"></span></div>
 <div class="row">The note-writer was <span class="blank" style="min-width:220px"></span></div>
+<div class="row">Date <span class="blank" style="min-width:200px"></span></div></div>`));
+P.push(page(`<div class="cert">${goldTicket(330)}<div class="row" style="letter-spacing:.2em;font-size:14px">THIS CERTIFIES THAT</div><div class="blank" style="min-width:420px;height:40px"></div>
+<div class="big">Back in 1925</div><div class="row">rode the Time Train from 2026 all the way back to 1925<br>and set aside every single fare for</div><div class="blank" style="min-width:420px;height:40px"></div>
+<div class="row">Goal <span class="blank" style="min-width:160px"></span> &nbsp; Stations <span class="blank" style="min-width:90px"></span></div>
+<div class="row">The one who did the catching was <span class="blank" style="min-width:220px"></span></div>
 <div class="row">Date <span class="blank" style="min-width:200px"></span></div></div>`));
 document.getElementById("pages").innerHTML = P.join("");
 </script></body></html>

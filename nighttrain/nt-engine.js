@@ -6,6 +6,9 @@
   const CHAPTERS = 30;
   const GUESS = [10, 20];                 // chapters where the reader names a suspect
   const LENGTHS = { 15: "Express", 30: "Classic", 60: "Grand Tour" };
+  /* two journeys share the engine; each has its own three suspects */
+  const KEYS = { night: ["C", "V", "M"], time: ["K", "P", "S"] };
+  const keysOf = S => KEYS[(S && S.story) || "night"] || KEYS.night;
 
   function mulberry(seed) {
     let a = seed >>> 0;
@@ -104,6 +107,7 @@
   function remainingItems(S) {
     let lastCh = 0, mid = 0;
     for (let i = 0; i < fixedStations(S); i++) S.plan[i].segs.forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
+    keptSegs(S).forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
     const items = [];
     if (mid) items.push({ ch: mid, p: 2 });
     for (let c = lastCh + 1; c <= CHAPTERS; c++) items.push({ ch: c, p: 0 });
@@ -111,20 +115,41 @@
   }
   function capacity(items) { return items.reduce((a, it) => a + (it.p === 0 ? 2 : 1), 0); }
 
+  /* Chapters already read inside the station being read now (S.keep of them, set by the game before a goal change).
+     They stay at the start of that station, so nothing is read twice. */
+  function keptSegs(S) {
+    const k = S.keep | 0, i = S.rd || 0;
+    return k > 0 && i === fixedStations(S) && S.plan[i] ? S.plan[i].segs.slice(0, k) : [];
+  }
+  function setChoice(stn) {
+    const done = stn.segs.filter(sg => sg[1] !== 1).map(sg => sg[0]);
+    const g = done.filter(c => GUESS.includes(c));
+    stn.choice = g.length ? g[g.length - 1] : (done.length ? done[done.length - 1] : 0);
+    return stn;
+  }
+
   /* Re-plan the stations still ahead so they add up to restU halves. */
   function replanAhead(S, restU, rng) {
     const fx = fixedStations(S), owed = fx - S.st;      // owed: stations already fixed whose fare is still to pay (0 or 1)
     if (restU <= 0) {                                    // arrive now
+      delete S.keep;
       S.am = S.am.slice(0, S.st); S.plan = S.plan.slice(0, fx);   // a station already read stays in the story
       return;
     }
-    const items = remainingItems(S);
+    const kept = keptSegs(S);
+    delete S.keep;
+    const items = remainingItems(Object.assign({}, S, { keep: kept.length }));
     const P = Math.max(0, Math.min(S.want - fx, restU - owed, capacity(items)));
     const F = owed + P;
     S.am = S.am.slice(0, S.st).concat(F > 0 ? split(restU, F, rng) : []);
     S.plan = S.plan.slice(0, fx).concat(P > 0 ? planStory(items, P) : []);
     // only the fare of a page already read is left, but chapters remain: they are read together after that fare
     if (P === 0 && items.length) S.plan.push(planStory(items, 1)[0]);
+    if (kept.length) {
+      const at = S.plan[fx];
+      if (at) { at.segs = kept.concat(at.segs); setChoice(at); }
+      else S.plan.push(setChoice({ segs: kept.slice() }));
+    }
   }
   function canRaise(S) { return (fixedStations(S) - S.st) + Math.min(S.want - fixedStations(S), capacity(remainingItems(S))) >= 1; }
 
@@ -134,7 +159,7 @@
     if (!(goalU >= 1)) throw new Error("Goal must be at least 0.5");
     if (!LENGTHS[want]) throw new Error("Journey length must be 15, 30 or 60");
     const S = {
-      game: "nighttrain", v: 2, rd: 0, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
+      game: "nighttrain", v: 2, story: opts.story === "time" ? "time" : "night", rd: 0, name: String(opts.name || "My goal").slice(0, 40), goalU, want,
       am: [], plan: [], st: 0, view: "prologue", picks: [], last: 0, prev: null,
       started: opts.today || "", lastPay: "", done: false
     };
@@ -219,27 +244,39 @@
     return S;
   }
 
+  /* The choices that count, in story order. The Time Train keeps one per chapter in S.cp ({chapter: {o, s, m}}),
+     so a station with two chapters (Express) counts both; the Night Train keeps one per station in S.picks. */
+  function chosen(S) {
+    if (S.cp) return Object.keys(S.cp).map(Number).sort((a, b) => a - b).map(n => S.cp[n]);
+    return S.picks.filter(Boolean);
+  }
   function points(S) {
-    const pt = { C: 0, V: 0, M: 0 };
-    S.picks.forEach(p => { if (p) pt[p.s]++; });
+    const pt = {};
+    keysOf(S).forEach(k => { pt[k] = 0; });
+    chosen(S).forEach(p => { if (p && p.s in pt) pt[p.s]++; });
     return pt;
   }
   /* Ending = suspect with most points; tie goes to the one chosen most recently. */
   function ending(S) {
     const pt = points(S);
-    const last = { C: -1, V: -1, M: -1 };
-    S.picks.forEach((p, i) => { if (p) last[p.s] = i; });
-    let best = "C";
-    ["C", "V", "M"].forEach(k => {
+    const ks = keysOf(S), last = {};
+    ks.forEach(k => { last[k] = -1; });
+    chosen(S).forEach((p, i) => { if (p && p.s in last) last[p.s] = i; });
+    let best = ks[0];
+    ks.forEach(k => {
       if (pt[k] > pt[best] || (pt[k] === pt[best] && last[k] > last[best])) best = k;
     });
     return best;
   }
+  /* the Time Train asks its guess as a separate question (S.gs: {chapter: suspect}) */
   function guesses(S) {
+    if (S.gs) return Object.assign({}, S.gs);
     const g = {};
     S.picks.forEach(p => { if (p && GUESS.includes(p.ch)) g[p.ch] = p.s; });
     return g;
   }
+  /* The Time Train: marks next to your name in the black notebook */
+  function marks(S) { return S.cp ? Object.keys(S.cp).reduce((a, n) => a + (S.cp[n].m || 0), 0) : 0; }
   /* Story progress: chapters finished so far (whole or second half read). */
   function chaptersRead(S) {
     const r = [];
@@ -247,8 +284,8 @@
     return r;
   }
 
-  const api = { CHAPTERS, GUESS, LENGTHS, mulberry, split, planStory, newJourney, savedU, stationCount,
-    canHalf, halfOf, pay, choose, nextDay, migrate, changeGoal, canUndo, undo, points, ending, guesses,
+  const api = { CHAPTERS, GUESS, LENGTHS, KEYS, keysOf, mulberry, split, planStory, newJourney, savedU, stationCount,
+    canHalf, halfOf, pay, choose, nextDay, migrate, changeGoal, canUndo, undo, points, ending, guesses, chosen, marks,
     chaptersRead, remainingItems };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NTEngine = api;
