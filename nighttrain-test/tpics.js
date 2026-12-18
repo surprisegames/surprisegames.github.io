@@ -75,8 +75,30 @@
     if (EX[n]) { O[n] = EX[n]; continue; }
     const w = WHO[n] || ["#5a4a3a", "#3a2a1a"], it = IT[n];
     const lbl = (STORY.stations ? STORY.stations[n - 1].item : STORY.chapters[n - 1].item) || {};
-    O[n] = a => fig(110, w[0], w[1]) + (a ? it[0] + ring(it[1][0], it[1][1], it[1][2]) + tag(it[1][0] < 250 ? 250 : 250, it[1][1] < 120 ? 232 : 94, lbl.tag || "") : box(240, 170));
+    O[n] = a => !a ? fig(110, w[0], w[1]) + box(240, 170) : glitchView(n, w, it, lbl.tag || "");
   }
+  /* after the tap: the thing, and its one detail from the future made easy to see */
+  let STYLE = "";                    // "" = as published; A, B, C = options for Matt to choose from
+  function glitchView(n, w, it, t) {
+    const [gx, gy, gr] = it[1];
+    if (!STYLE) return fig(110, w[0], w[1]) + it[0] + ring(gx, gy, gr) + tag(250, gy < 120 ? 232 : 94, t);
+    if (STYLE === "B") {             // the thing fills the picture, the detail ringed
+      const k = 1.75, tx = 170 - 240 * k, ty = 150 - 150 * k;
+      const X = gx * k + tx, Y = gy * k + ty;
+      return `<g transform="translate(${tx} ${ty}) scale(${k})">${it[0]}</g>` + `<circle cx="${X}" cy="${Y}" r="${gr * k}" fill="none" stroke="#c0392b" stroke-width="5" stroke-dasharray="9 5"/>` + bigTag(Math.max(110, Math.min(230, X)), Y < 120 ? Math.min(244, Y + gr * k + 30) : Math.max(28, Y - gr * k - 14), t);
+    }
+    if (STYLE === "C") {             // everything else dims, a spotlight on the detail
+      return fig(110, w[0], w[1]) + it[0] + `<defs><mask id="sp${n}"><rect width="340" height="260" fill="#fff"/><circle cx="${gx}" cy="${gy}" r="${gr + 10}" fill="#000"/></mask></defs><rect width="340" height="260" fill="#1a0a06" opacity=".62" mask="url(#sp${n})"/>` +
+        `<circle cx="${gx}" cy="${gy}" r="${gr + 10}" fill="none" stroke="#ffd34d" stroke-width="5"/>` + bigTag(Math.max(110, Math.min(230, gx)), gy < 130 ? gy + gr + 44 : gy - gr - 26, t);
+    }
+    /* A: a magnifying glass shows the detail three times bigger */
+    const Lx = 112, Ly = 84, Lr = 62, z = 3;
+    return fig(52, w[0], w[1]) + it[0] + ring(gx, gy, gr) +
+      `<path d="M${Lx + Lr * .7} ${Ly + Lr * .7}L${gx - gr * .7} ${gy - gr * .7}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` +
+      `<defs><clipPath id="lz${n}"><circle cx="${Lx}" cy="${Ly}" r="${Lr}"/></clipPath></defs><g clip-path="url(#lz${n})"><rect x="${Lx - Lr}" y="${Ly - Lr}" width="${2 * Lr}" height="${2 * Lr}" fill="${PAP}"/><g transform="translate(${Lx} ${Ly}) scale(${z}) translate(${-gx} ${-gy})">${it[0]}</g></g>` +
+      `<circle cx="${Lx}" cy="${Ly}" r="${Lr}" fill="none" stroke="${INK}" stroke-width="6"/><circle cx="${Lx}" cy="${Ly}" r="${Lr - 4}" fill="none" stroke="#c0392b" stroke-width="3"/>` + bigTag(Lx, Ly + Lr + 30, t);
+  }
+  const bigTag = (x, y, t) => { const hw = t.length * 5.6 + 10; x = Math.max(hw + 4, Math.min(336 - hw, x)); return `<rect x="${x - hw}" y="${y - 21}" width="${2 * hw}" height="30" rx="6" fill="${PAP}" stroke="#c0392b" stroke-width="2.4"/>` + T(x, y, t, 23, 0, "#a02a1c"); };
   /* where to tap: the box on the shelf (or the thing itself) */
   const TAP = {};
   for (let n = 1; n <= 30; n++) TAP[n] = EX[n] ? ({ 1: [250, 153], 8: [240, 160], 15: [240, 160], 19: [241, 140], 22: [170, 150], 26: [220, 160], 29: [246, 153], 30: [240, 160] })[n] : [240, 170];
@@ -94,6 +116,6 @@
     if (!cache[n]) cache[n] = { before: pic(n, false), after: pic(n, true), tx: TAP[n][0] / 3.4, ty: TAP[n][1] / 2.6 };
     return cache[n];
   }
-  const api = { get };
+  const api = { get, style(x) { STYLE = x; for (const k in cache) delete cache[k]; } };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NTTimePics = api;
 })(typeof window !== "undefined" ? window : globalThis);
