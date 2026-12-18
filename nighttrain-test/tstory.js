@@ -35,9 +35,9 @@ var NTTime = (function (D) {
  },
  guess: "Who do you think does the catching?",
  endings: {
-  K: "Klara stamps your ticket with the dent of her teapot. She catches people from the wrong years. She let you stay because you gave more than you took. The tea stains are hers, and so are the coins she kept; Pavel and Silas only helped. She gives you the teapot, for the next thing you save for. You will be home by morning.",
+  K: "Klara stamps your ticket. She catches people from the wrong years. She let you stay because you gave more than you took. The tea stains are hers, and so are the coins she kept; Pavel and Silas only helped. She gives you the teapot, for the next thing you save for. You will be home by morning.",
   P: "Pavel opens his camera bag. Every mark in the notebook was copied from the back of a photograph: he catches people on film. Klara and Silas only helped. Yours are the only pictures he never handed in. He gives you the photo from Bilbao. The empty seat beside you was waiting for him. You will be home by morning.",
-  S: "Silas stamps your ticket: a small round hole, the size of a minute. He checks years for a living, and saves the minutes he takes from timetables for people who would miss the train. The ruled columns are his; Klara and Pavel only helped. He gives you his watch. It runs forward, toward home."
+  S: "Silas punches your ticket. The hole is the size of a minute. He checks years for a living, and saves the minutes he takes from timetables for people who would miss the train. The ruled columns are his; Klara and Pavel only helped. He gives you his watch. It runs forward, toward home."
  },
  stations: [
  {n:1, city:"Bilbao", year:2026, head:"Bilbao, a ticket that runs back", item:{name:"brass key", glitch:"a paper tag: For whoever is saving"},
@@ -53,7 +53,7 @@ var NTTime = (function (D) {
   ch:[
    {t:"Give her the pass", k:"S", m:1, give:1, r:"Inès reads the corner and laughs: \"2027. A misprint. Lucky me.\" Across the aisle, Silas writes one line in the margin of his timetable."},
    {t:"Give her the 12 and say you won a raffle", k:"P", r:"She counts it twice. Pavel photographs the coins in her open hand. \"Saving pays,\" he says, \"one way or another.\""},
-   {t:"Keep the pass for later", k:"K", r:"Klara gives Inès a paper cup of tea for the walk and tells her spring is closer than it looks. Then she watches you slip the pass into your pocket."}]},
+   {t:"Leave the pass on its shelf", k:"K", r:"Klara gives Inès a paper cup of tea for the walk and tells her spring is closer than it looks. Then she watches you put the pass back on its shelf."}]},
  {n:3, city:"Lyon", year:2019, head:"Lyon, piano at night", item:{name:"earbuds", glitch:"a receipt dated March 2026"},
   d1:"2019. Maëlle practises piano at night, while her brother sleeps in the same room. She is saving for headphones. They cost 60. She has 52. In the office, white earbuds in a small case: to her, a good pair of headphones. Folded under the case, a receipt dated March 2026.",
   d2:"Pavel has his camera up before you even stand. Silas pretends to read. Klara pours tea very slowly.",
@@ -144,7 +144,7 @@ var NTTime = (function (D) {
   ch:[
    {t:"Put it on Klara's trolley", k:"K", r:"Klara finds it under a teapot, opens it, and closes it again. \"You've been reading other people's things,\" she says, kindly, and keeps it."},
    {t:"Leave it on Pavel's seat", k:"P", r:"Pavel picks it up, photographs the cover, and slides it into his camera bag without a word."},
-   {t:"Hand it to Silas", k:"S", r:"Silas takes it and checks the last page. \"Your column is short,\" he says. \"Keep it short.\""}]},
+   {t:"Hand it to Silas", k:"S", r:"Silas takes it and checks the last page. \"Every column ends somewhere,\" he says. \"Yours is not finished.\""}]},
  {n:16, city:"Riga", year:1967, head:"Riga, paper for the coast", item:{name:"map of the line", glitch:"a printed square of black dots in the corner", keep:"map"},
   d1:"1967. Andris draws maps of the coast for fishermen and is saving for good drawing paper. A roll costs 14. He has 10. In the office lies a folded map of this whole line, every station to the end. To him it looks hand-drawn. In the corner is a printed square of black dots his eyes slide over.",
   d2:"Andris unrolls his last sheet: the coast, drawn so carefully it could be a photograph. Silas leans across to check a station name.",
@@ -247,7 +247,7 @@ var NTTime = (function (D) {
    {t:"Hold your ticket out to Pavel", k:"P", r:"Pavel photographs the ticket instead of taking it. \"Istanbul,\" he says. \"Everything gets checked in Istanbul.\""},
    {t:"Hold your ticket out to Silas", k:"S", r:"Silas looks at the hole and then at his watch. \"Istanbul,\" he says. \"We are four minutes early.\""}]},
  {n:30, city:"Istanbul", year:1925, head:"Istanbul, the end of the line", item:null,
-  d1:"Istanbul, 1925. The line ends at a station of stone and glass. The black notebook lies on your seat, open at your page. Next to your name: {marks}, and under it, in fresh ink: gave more than they took.",
+  d1:"Istanbul, 1925. The line ends at a station of stone and glass. The black notebook lies on your seat, open at your page. Next to your name: {marks}, and under it one more line in fresh ink, still drying.",
   d2:"The carriage is quiet. Klara, Pavel and Silas sit facing you, and one of them has the stamp for your ticket.",
   ch:[
    {t:"Close the notebook and give it to Klara", k:"K", r:"Klara takes it in both hands, like a full cup."},

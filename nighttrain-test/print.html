@@ -165,7 +165,7 @@ ${CITIES.slice(p * 15, p * 15 + 15).map((c, i) => `<tr><td class="c"><small>CHAP
 P.push(page(`${head("The Time Train", "Carriage 9: from 2026 back to 1925, one city and one year at a time")}${troute()}`));
 P.push(page(`${head("The suspects", "The Time Train: one of them catches people from the wrong year. Who?")}
 <div class="sus">${[["Klara", ilona, "With the tea trolley. Pours you a cup before you ask, and never needs to ask anyone their year."], ["Pavel", pavel, "With the old camera. Photographs every station, and every passenger."], ["Silas", teodor, "With the timetable. Counts minutes, and writes in the margins."]].map(([n, svg, t]) => `<div class="card">${svg}<h2>${n}</h2><p>${t}</p><div class="lines">${"<div></div>".repeat(q.has("letter") ? 8 : 10)}</div></div>`).join("")}</div>
-<div class="box" style="text-align:center">My guess at station 10: <span class="blank"></span> &nbsp; My guess at station 20: <span class="blank"></span></div>`));
+<div class="box" style="text-align:center">My guess after chapter 10: <span class="blank"></span> &nbsp; My guess after chapter 20: <span class="blank"></span></div>`));
 for (let p = 0; p < 2; p++) P.push(page(`${head("Time notebook", "Who boarded, what you gave or kept, and who you suspect")}
 <table class="nb tnb"><tr><th>City</th><th>What I gave or kept · who noticed</th><th>I suspect</th></tr>
 ${TCH.slice(p * 15, p * 15 + 15).map((c, i) => `<tr><td class="c"><small>CHAPTER ${p * 15 + i + 1} · ${c.year}</small>${esc(c.city)}</td><td></td><td class="w"><span>K</span><span>P</span><span>S</span></td></tr>`).join("")}</table>`));

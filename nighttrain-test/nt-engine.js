@@ -107,6 +107,7 @@
   function remainingItems(S) {
     let lastCh = 0, mid = 0;
     for (let i = 0; i < fixedStations(S); i++) S.plan[i].segs.forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
+    keptSegs(S).forEach(sg => { lastCh = sg[0]; mid = sg[1] === 1 ? sg[0] : 0; });
     const items = [];
     if (mid) items.push({ ch: mid, p: 2 });
     for (let c = lastCh + 1; c <= CHAPTERS; c++) items.push({ ch: c, p: 0 });
@@ -114,20 +115,41 @@
   }
   function capacity(items) { return items.reduce((a, it) => a + (it.p === 0 ? 2 : 1), 0); }
 
+  /* Chapters already read inside the station being read now (S.keep of them, set by the game before a goal change).
+     They stay at the start of that station, so nothing is read twice. */
+  function keptSegs(S) {
+    const k = S.keep | 0, i = S.rd || 0;
+    return k > 0 && i === fixedStations(S) && S.plan[i] ? S.plan[i].segs.slice(0, k) : [];
+  }
+  function setChoice(stn) {
+    const done = stn.segs.filter(sg => sg[1] !== 1).map(sg => sg[0]);
+    const g = done.filter(c => GUESS.includes(c));
+    stn.choice = g.length ? g[g.length - 1] : (done.length ? done[done.length - 1] : 0);
+    return stn;
+  }
+
   /* Re-plan the stations still ahead so they add up to restU halves. */
   function replanAhead(S, restU, rng) {
     const fx = fixedStations(S), owed = fx - S.st;      // owed: stations already fixed whose fare is still to pay (0 or 1)
     if (restU <= 0) {                                    // arrive now
+      delete S.keep;
       S.am = S.am.slice(0, S.st); S.plan = S.plan.slice(0, fx);   // a station already read stays in the story
       return;
     }
-    const items = remainingItems(S);
+    const kept = keptSegs(S);
+    delete S.keep;
+    const items = remainingItems(Object.assign({}, S, { keep: kept.length }));
     const P = Math.max(0, Math.min(S.want - fx, restU - owed, capacity(items)));
     const F = owed + P;
     S.am = S.am.slice(0, S.st).concat(F > 0 ? split(restU, F, rng) : []);
     S.plan = S.plan.slice(0, fx).concat(P > 0 ? planStory(items, P) : []);
     // only the fare of a page already read is left, but chapters remain: they are read together after that fare
     if (P === 0 && items.length) S.plan.push(planStory(items, 1)[0]);
+    if (kept.length) {
+      const at = S.plan[fx];
+      if (at) { at.segs = kept.concat(at.segs); setChoice(at); }
+      else S.plan.push(setChoice({ segs: kept.slice() }));
+    }
   }
   function canRaise(S) { return (fixedStations(S) - S.st) + Math.min(S.want - fixedStations(S), capacity(remainingItems(S))) >= 1; }
 

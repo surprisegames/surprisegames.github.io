@@ -20,6 +20,7 @@
   function useJourney(id) { J = JR[id] || JR.night; CH = J.story.chapters; STORY = J.story; PICS = J.pics; }
   const NAMES = new Proxy({}, { get: (o, k) => J.short[k] });
   const full = k => J.names[k];
+  const nbSeen = () => Object.keys((S && S.cp) || {}).some(c => +c >= 15);   // the notebook is found in chapter 15
   /* the Time Train: marks in the black notebook, what is still in your bag, and the choices on offer */
   const markTxt = () => { const m = E.marks(S); return m === 0 ? "no marks" : m === 1 ? "1 mark" : m + " marks"; };
   const fillIn = t => isTime() && S ? String(t).replace(/\{marks\}/g, markTxt()) : String(t);
@@ -40,7 +41,7 @@
   const app = $("app"), hd = $("hd"), scene = $("scene"), body = $("body"), act = $("act");
   /* test page only: ?preview=end (or end-C, end-V, end-M) opens a finished sample journey at the end of the line.
      Nothing is saved or deleted in preview, so a real trip on this device stays untouched. */
-  const PV = (location.search.match(/[?&]preview=end(?:-([CVMKPS]))?/) || null);
+  const PV = /nighttrain-test/.test(location.pathname) ? (location.search.match(/[?&]preview=end(?:-([CVMKPS]))?/) || null) : null;   // sample endings: test page only
   const store = PV ? { get: () => null, set: () => {}, del: () => {} } : A ? A.store : { get: k => JSON.parse(localStorage.getItem(k) || "null"), set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: k => localStorage.removeItem(k) };
 
   let S = null;
@@ -720,8 +721,8 @@
     const list = [{ t: "b", keep: true, h: `<div class="you">${esc(op.t)}</div>` }];
     (fillIn(op.r).match(SENT) || []).map(x => x.trim()).filter(Boolean).forEach(x => list.push({ t: "s", p: "rep", h: esc(x) }));
     const notes = [];
-    if (op.m) notes.push(op.m === 1 ? "A new mark next to your name in the black notebook." : `${op.m} new marks next to your name in the black notebook.`);
-    if (ch.item && ch.item.keep && !op.give) notes.push(`The ${ch.item.name} stays in your bag. It may help later.`);
+    if (op.m) { const nb = r.c >= 15 ? " in the black notebook" : ". Someone noticed"; notes.push(op.m === 1 ? `A new mark next to your name${nb}.` : `${op.m} new marks next to your name${nb}.`); }
+    if (ch.item && ch.item.keep && !op.give && !/in your bag/.test(op.r)) notes.push(`You keep the ${ch.item.name} in your bag. It may help later.`);
     if (notes.length) list.push({ t: "b", h: `<div class="cont">${esc(notes.join(" "))}</div>` });
     const guessNow = ch.guess && !(S.gs && S.gs[r.c]);
     const stn = S.plan[(S.rd || 0) - (r.mid ? 0 : 1)];
@@ -738,14 +739,14 @@
     if (r && r.mid) { const cs = chState(); cs.seg++; cs.stage = 0; cs.taps = 0; chPage = 0; return setView("chapter"); }
     setView("journal");
   }
-  /* the Time Train: after stations 10 and 20, a guess of its own */
+  /* the Time Train: after chapters 10 and 20, a guess of its own */
   function guess() {
     const r = S.rep, c = r ? r.c : 10;
-    head("Your guess", c === 10 ? "Station 10" : "Station 20", money(), true);
+    head("Your guess", c === 10 ? "After chapter 10" : "After chapter 20", money(), true);
     drawScene(() => isTime() ? TC.then(c, scene.clientWidth, scene.clientHeight, { year: CH[c - 1].year, label: CH[c - 1].city, id: "g" }) : "");
     body.innerHTML = `<p class="serif center">${esc(STORY.guess)}</p>
       <div class="sus">${E.KEYS.time.map(k => `<button class="susB guessB" data-k="${k}">${face(k)}${J.short[k]} <b>${J.lines[k]}</b></button>`).join("")}</div>
-      <p class="small center muted">Only a guess: no wrong answers, nothing to lose. ${c === 10 ? "You guess again after station 20." : "The truth waits at the end of the line."}</p>`;
+      <p class="small center muted">Only a guess: no wrong answers, nothing to lose. ${c === 10 ? "You guess again after chapter 20." : "The truth waits at the end of the line."}</p>`;
     act.innerHTML = "";
     body.querySelectorAll(".guessB").forEach(b => b.onclick = () => { S.gs = S.gs || {}; S.gs[c] = b.dataset.k; save(); afterReply(); });
   }
@@ -755,7 +756,7 @@
       const r = S.plan[(S.rd || 0) - 1], gs = S.gs || {}, c = r && r.segs.map(x => x[0]).find(n => gs[n] && CH[n - 1].guess && E.chaptersRead(S).includes(n));
       if (!c) return "";
       const pt = E.points(S), lead = E.keysOf(S).slice().sort((a, b) => pt[b] - pt[a])[0];
-      return `<div class="hintBox">Your guess: <b>${J.short[gs[c]]}</b>.<span class="hx"> No wrong answers. ${c === 10 ? "You guess again after station 20." : "The truth waits at the end of the line."}</span><br><span class="muted">Hint: your choices so far lean towards ${J.short[lead]}.</span></div>`;
+      return `<div class="hintBox">Your guess: <b>${J.short[gs[c]]}</b>.<span class="hx"> No wrong answers. ${c === 10 ? "You guess again after chapter 20." : "The truth waits at the end of the line."}</span><br><span class="muted">Hint: your choices so far lean towards ${J.short[lead]}.</span></div>`;
     }
     if (!g || !CH[g.ch - 1].guess) return "";
     const pt = E.points(S);
@@ -769,12 +770,12 @@
     const i = (S.rd || 0) - 1, stn = S.plan[i];
     const done = stn.segs.filter(s => s[1] !== 1).map(s => s[0]);
     const read = E.chaptersRead(S).length;
-    head("Travel journal", isTime() ? `Station ${read} of 30` : `Clue ${read} of 30`, money(), true);
+    head("Travel journal", isTime() ? `Chapter ${read} of 30` : `Clue ${read} of 30`, money(), true);
     drawScene(mapScene);
     const pt = E.points(S);
     const tNote = c => { const p = S.cp && S.cp[c]; return p ? `You chose: ${optOf(CH[c - 1], p.o).t}.` : CH[c - 1].clue; };
     const notes = isTime() && done.length ? `<div class="note">${done.map(c => `<span class="nl">${esc(CH[c - 1].city)} · ${CH[c - 1].year}</span>${esc(tNote(c))}`).join("<br>")}</div>` +
-      `<div class="hintBox small">Black notebook: <b>${markTxt()}</b> next to your name.${bag().length ? ` In your bag: ${esc(bag().join(", "))}.` : ""}</div>`
+      `<div class="hintBox small">${nbSeen() ? "Black notebook" : "Marks"}: <b>${markTxt()}</b> next to your name.${bag().length ? ` In your bag: ${esc(bag().join(", "))}.` : ""}</div>`
       : done.length ? `<div class="note">${done.map(c => `<span class="nl">new clue · ${esc(CH[c - 1].city)}</span>${esc(CH[c - 1].clue)}`).join("<br>")}</div>`
       : `<div class="note"><span class="nl">${esc(cityOf(i))}</span>Half a chapter read. The rest waits at the next station.</div>`;
     body.innerHTML = notes + guessHint() +
@@ -793,7 +794,7 @@
     const pg = S.fin || 0;
     head(pg ? "You have arrived" : "The truth", S.name, `${num(S.goalU)} of ${num(S.goalU)}`, true);
     const last = S.plan.length - 1;
-    drawScene(() => isTime() ? TC.then(30, scene.clientWidth, scene.clientHeight, { year: CH[29].year, label: "The end of the line", id: "f" })
+    drawScene(() => isTime() ? TC.then(30, scene.clientWidth, scene.clientHeight, { label: "The end of the line", id: "f" })
       : CITIES.svg(cityOf(last), 30, scene.clientWidth, scene.clientHeight, { label: "The end of the line", id: "f" }));
     if (!pg) {
       const list = [{ t: "b", keep: true, h: `<div class="reveal ink2">${isTime() ? `The one who does the catching: ${full(k)}.` : `The stranger in Carriage 4 was ${full(k)}.`}</div>` }];
@@ -899,7 +900,7 @@
   function journalDialog() {
     const read = E.chaptersRead(S);
     const pt = E.points(S);
-    let h = `<h2 id="dlgTitle">Travel journal</h2><p class="small muted">${read.length} of 30 chapters read · ${money()} saved${isTime() ? ` · ${markTxt()} in the black notebook` : ""}</p>
+    let h = `<h2 id="dlgTitle">Travel journal</h2><p class="small muted">${read.length} of 30 chapters read · ${money()} saved${isTime() ? ` · ${markTxt()}${nbSeen() ? " in the black notebook" : " next to your name"}` : ""}</p>
       ${susRow(pt)}`;
     if (!read.length) h += `<p>No clues yet. Your first clue waits at the first station.</p>`;
     else h += `<ul class="clueList">${read.slice().reverse().map(c => `<li><small>Chapter ${c} · ${esc(CH[c - 1].city)}${isTime() ? " · " + CH[c - 1].year : ""}</small>${esc(isTime() && S.cp && S.cp[c] ? "You chose: " + optOf(CH[c - 1], S.cp[c].o).t + "." : CH[c - 1].clue)}<br><button data-c="${c}">Read chapter ${c} again</button></li>`).join("")}</ul>`;
@@ -939,7 +940,10 @@
     if (!(g > 0)) { err.textContent = "Write the new total, like 3000 or 22.5."; return false; }
     if (u < saved()) { err.textContent = `It can't be lower than ${num(saved())}, which is already set aside.`; return false; }
     if (u > 200000000) { err.textContent = "Try a total under 100,000,000."; return false; }
+    const cs = S.cs && S.cs.r === S.rd ? S.cs : null;   // chapters already read in this station stay read
+    S.keep = !cs ? 0 : S.view === "chapter" ? cs.seg : (S.view === "reply" && S.rep && S.rep.mid ? cs.seg + 1 : 0);
     const ok = E.changeGoal(S, u, $("ngName").value);
+    delete S.keep;
     if (!ok) { err.textContent = "The train is already at its last station. Finish this trip, then start a new one with a bigger goal."; return false; }
     halfMode = false; save(); render();
     if (S.view === "finale") { S.fin = 0; save(); render(); toast("You have arrived!"); }
@@ -973,7 +977,7 @@
       <h3>The journey</h3>
       <ul class="rules"><li><b>Express</b> 15 stations, <b>Classic</b> 30, <b>Grand Tour</b> 60. A small goal makes a shorter trip.</li>
       <li>Fares are different every day: whole numbers or halves. Together they make <b>exactly</b> your total.</li>
-      <li>${isTime() ? "After stations 10 and 20: who does the catching? Make your guess." : "Halfway and later on: who is the stranger in Carriage 4? Make your guess."}</li>
+      <li>${isTime() ? "After chapters 10 and 20: who does the catching? Make your guess." : "Halfway and later on: who is the stranger in Carriage 4? Make your guess."}</li>
       <li>The last fare: the truth, one of three endings, and your gold ticket.</li></ul>
       <p class="small muted">Your progress stays on this device. For a backup, use Save code in the Menu.</p>`);
   }
@@ -1043,7 +1047,7 @@
     A.registerSW("../sw.js");
     // keep a copy of this game's files for offline play (the shared service worker stores what passes through it)
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12171847";
+      const v = "?v=12182000";
       ["./", "nt.css" + v, "nt-engine.js" + v, "story.js" + v, "cities.js" + v, "pics.js" + v, "tstory.js" + v, "tcities.js" + v, "tpics.js" + v, "game.js" + v, "../core/engine.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg",
         ...["inter-latin-400-normal", "inter-latin-500-normal", "inter-latin-700-normal", "playfair-display-latin-400-normal", "playfair-display-latin-700-normal", "playfair-display-latin-400-italic", "cormorant-garamond-latin-500-normal", "cormorant-garamond-latin-500-italic", "caveat-latin-500-normal", "playfair-display-latin-ext-700-normal", "inter-latin-ext-400-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

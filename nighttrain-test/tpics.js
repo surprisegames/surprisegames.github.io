@@ -32,7 +32,7 @@
   const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="6 4"/>`;
   const tag = (x, y, t) => { const hw = t.length * 4.6 + 8; x = Math.max(hw + 4, Math.min(336 - hw, x)); return tagAt(x, y, t); };
   const tagAt = (x, y, t) => `<rect x="${x - t.length * 4.6 - 8}" y="${y - 17}" width="${t.length * 9.2 + 16}" height="24" rx="5" fill="${PAP}" stroke="#c0392b" stroke-width="1.6"/>` + T(x, y, t, 19, 0, "#a02a1c");
-  const box = (x, y) => `<rect x="${x - 42}" y="${y - 30}" width="84" height="60" fill="#a07a52" stroke="${INK}" stroke-width="2"/>${S(`M${x - 42} ${y - 12}h84`, 1.4)}` + card(x - 26, y - 4, 52, 22, -4, T(x, y + 13, "lost property", 13));
+  const box = (x, y) => `<rect x="${x - 42}" y="${y - 30}" width="84" height="60" fill="#a07a52" stroke="${INK}" stroke-width="2"/>${S(`M${x - 42} ${y - 12}h84`, 1.4)}` + card(x - 36, y - 4, 72, 22, -4, T(x, y + 13, "lost property", 13));
   const wheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="4"/>${S(`M${x - r} ${y}h${2 * r}M${x} ${y - r}v${2 * r}`, 1)}`;
   /* each thing from lost property: svg, where the detail from the future is [x, y, r] */
   const IT = {
@@ -80,7 +80,7 @@
     27: [lab(223, 150, 20, 10, tx(223, 153, "phone", 6, "#c0392b")), [223, 156, 20]],
     28: [lab(255, 202, 52, 12, tx(255, 205, "no battery incl.", 6, "#c0392b")), [255, 200, 28]]
   };
-  const ZOOM = { 2: 1.6, 3: 2.2, 4: 2.4, 5: 1.9, 10: 2.1, 12: 2.4, 24: 1.9, 28: 1.8 };
+  const ZOOM = { 14: 1.4, 20: 1.5, 2: 1.6, 3: 2.2, 4: 2.4, 5: 1.9, 10: 2.1, 12: 2.4, 24: 1.9, 28: 1.8 };
   for (const k in DET) { IT[k][0] += DET[k][0]; IT[k][1] = DET[k][1]; }
   /* the stations without a thing in lost property */
   const EX = {
@@ -91,7 +91,7 @@
     22: a => `<rect x="0" y="0" width="340" height="260" fill="#120806" opacity="${a ? .55 : .85}"/>` + (a ? glow(170, 150, 70) : ""),
     26: a => `<rect x="120" y="164" width="200" height="12" fill="${WOOD}" stroke="${INK}" stroke-width="2"/>` + [150, 200, 250, 300].map(x => `<path d="M${x - 10} 150h20v10q0 6 -10 6q-10 0 -10 -6z" fill="${PAP}" stroke="${INK}" stroke-width="1.4"/>` + (a ? S(`M${x} 144q-4 -8 0 -14`, 1.2) : "")).join(""),
     29: a => card(196, 128, 100, 50, -5, `<text x="246" y="150" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="700" font-size="13" fill="${INK}">CARRIAGE 9</text>${a ? `<circle cx="278" cy="140" r="4" fill="${WOOD}"/>` : ""}`) + (a ? T(246, 112, "Tickets, please", 20) : ""),
-    30: a => a ? card(182, 110, 120, 80, -2, S("M192 128h46M192 140h40M252 128h40", 1) + T(242, 172, "gave more than they took", 14)) : `<rect x="210" y="120" width="70" height="80" fill="#1a1a1a" stroke="${INK}" stroke-width="2"/>`
+    30: a => a ? card(182, 110, 120, 80, -2, S("M192 128h46M192 140h40M252 128h40", 1) + T(242, 172, "still drying", 16)) : `<rect x="210" y="120" width="70" height="80" fill="#1a1a1a" stroke="${INK}" stroke-width="2"/>`
   };
   const O = {};
   for (let n = 1; n <= 30; n++) {
@@ -119,7 +119,7 @@
     return fig(44, w[0], w[1]) + it[0] + ring(gx, gy, gr) +
       `<path d="M${Lx + Lr * .7} ${Ly + Lr * .7}L${gx - gr * .7} ${gy - gr * .7}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` +
       `<defs><clipPath id="lz${n}"><circle cx="${Lx}" cy="${Ly}" r="${Lr}"/></clipPath></defs><g clip-path="url(#lz${n})"><rect x="${Lx - Lr}" y="${Ly - Lr}" width="${2 * Lr}" height="${2 * Lr}" fill="${PAP}"/><g transform="translate(${Lx} ${Ly}) scale(${z}) translate(${-gx} ${-gy})">${it[0]}</g></g>` +
-      `<circle cx="${Lx}" cy="${Ly}" r="${Lr}" fill="none" stroke="${INK}" stroke-width="6"/><circle cx="${Lx}" cy="${Ly}" r="${Lr - 4}" fill="none" stroke="#c0392b" stroke-width="3"/>` + bigTag(Lx, Ly + Lr + 30, t);
+      `<circle cx="${Lx}" cy="${Ly}" r="${Lr}" fill="none" stroke="${INK}" stroke-width="6"/><circle cx="${Lx}" cy="${Ly}" r="${Lr - 4}" fill="none" stroke="#c0392b" stroke-width="3"/>` + bigTag(170, 250, t);   // the label sits on the ground, under the thing and its ring
   }
   const bigTag = (x, y, t) => { const hw = t.length * 5.6 + 10; x = Math.max(hw + 4, Math.min(336 - hw, x)); return `<rect x="${x - hw}" y="${y - 21}" width="${2 * hw}" height="30" rx="6" fill="${PAP}" stroke="#c0392b" stroke-width="2.4"/>` + T(x, y, t, 23, 0, "#a02a1c"); };
   /* where to tap: the box on the shelf (or the thing itself) */
@@ -139,6 +139,6 @@
     if (!cache[n]) cache[n] = { before: pic(n, false), after: pic(n, true), tx: TAP[n][0] / 3.4, ty: TAP[n][1] / 2.6 };
     return cache[n];
   }
-  const api = { get, style(x) { STYLE = x; for (const k in cache) delete cache[k]; } };
+  const api = { get, style(x) { STYLE = x; for (const k in cache) delete cache[k]; }, item: n => IT[n] };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NTTimePics = api;
 })(typeof window !== "undefined" ? window : globalThis);
