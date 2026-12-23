@@ -18,22 +18,69 @@
   }
   function shuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  function pickItems(venue, n, rnd) {
-    const menu = shuffle(venue.items, rnd), out = [];
-    for (let i = 0; i < n; i++) out.push(menu[i % menu.length]);
-    return out;
+  /* ---------------- no order and no challenge ever comes twice ----------------
+     used = { order: { <café>: [code] }, ch: [code] }, saved with the game. A code is a short text built from places in
+     the lists of art.js: order "3:0a" = guest 3 with menu things 0 and 10; challenge "e5b" = place, way, extra. */
+  const D36 = n => n.toString(36);
+  const freshUsed = () => ({ order: {}, ch: [] });
+  const cafe = id => { const v = ART.VENUES.find(x => x.id === id); if (!v) throw new Error("unknown café " + id); return v; };
+  function orderCode(venueId, guest, items) {
+    const menu = cafe(venueId).items;
+    return D36(guest) + ":" + items.map(k => menu.indexOf(k)).sort((a, b) => a - b).map(D36).join("");
+  }
+  const COMBOS = {};
+  function combos(n, k) {                        // all sets of k things from a menu of n, as lists of places
+    const key = n + "/" + k; if (COMBOS[key]) return COMBOS[key];
+    const out = []; (function add(from, pre) { if (pre.length === k) { out.push(pre); return; } for (let i = from; i < n; i++) add(i + 1, pre.concat(i)); })(0, []);
+    return (COMBOS[key] = out);
+  }
+  function levelsFor(kids) { return kids === 2 ? [LEVELS_TWO[0], LEVELS_TWO[0], LEVELS_TWO[1], LEVELS_TWO[1], LEVELS_TWO[2], LEVELS_TWO[2]] : LEVELS_ONE; }
+  function least(list, score, rnd) {             // a random one of those with the lowest score
+    let best = Infinity, pool = [];
+    for (const x of list) { const s = score(x); if (s < best) { best = s; pool = [x]; } else if (s === best) pool.push(x); }
+    return pool[Math.floor(rnd() * pool.length)];
   }
 
-  /* kids: 1 or 2. Returns the plan of orders for a plush-guest shift. Every guest at most once. */
-  function planShift(venueId, kids, rnd) {
+  /* kids: 1 or 2. Returns the plan of orders for a plush-guest shift: every guest at most once, every order new in this
+     café, and as few things as possible twice in one shift. null = this café has no full new shift left. */
+  function planShift(venueId, kids, rnd, used) {
     rnd = rnd || Math.random;
-    const venue = ART.VENUES.find(v => v.id === venueId);
-    if (!venue) throw new Error("unknown café " + venueId);
-    const two = kids === 2;
-    const levels = two ? [LEVELS_TWO[0], LEVELS_TWO[0], LEVELS_TWO[1], LEVELS_TWO[1], LEVELS_TWO[2], LEVELS_TWO[2]] : LEVELS_ONE;
-    const guests = shuffle(ART.CUSTOMERS.map((c, i) => i), rnd).slice(0, levels.length);
-    return levels.map((n, i) => ({ guest: guests[i], table: ART.CUSTOMERS[guests[i]].table, items: pickItems(venue, n, rnd), kid: two ? i % 2 : 0 }));
+    const venue = cafe(venueId), menu = venue.items, seen = new Set((used && used.order && used.order[venueId]) || []);
+    const free = k => ART.CUSTOMERS.map((_, g) => combos(menu.length, k).filter(set => !seen.has(D36(g) + ":" + set.map(D36).join(""))));
+    const byLevel = {}, busy = new Set(), onTray = new Array(menu.length).fill(0), plan = [];
+    for (const n of levelsFor(kids)) {
+      const sets = byLevel[n] || (byLevel[n] = free(n));
+      const guests = ART.CUSTOMERS.map((_, g) => g).filter(g => !busy.has(g) && sets[g].length);
+      if (!guests.length) return null;
+      const g = least(guests, x => -sets[x].length, rnd);   // the guest with the most new orders left: nobody runs out early
+      const set = least(sets[g], s => s.reduce((a, i) => a + onTray[i], 0), rnd);
+      busy.add(g); set.forEach(i => onTray[i]++);
+      plan.push({ guest: g, table: ART.CUSTOMERS[g].table, items: set.map(i => menu[i]), kid: kids === 2 ? plan.length % 2 : 0 });
+    }
+    return plan;
   }
+  function markOrder(used, venueId, guest, items) {
+    const l = used.order[venueId] || (used.order[venueId] = []), c = orderCode(venueId, guest, items);
+    if (!l.includes(c)) l.push(c);
+  }
+
+  /* A new challenge (and remembers it). Neighbours never share a place, a way or an extra while there is a choice, and
+     pairs that fight each other ("quiet as a mouse" + "hum a song") wait until the end. null = all 2160 are used. */
+  const LOUD = [0, 1, 2, 6, 10];
+  function newChallenge(used, rnd) {
+    rnd = rnd || Math.random;
+    const seen = new Set(used.ch), last = used.ch.slice(-6), all = [], quiet = ART.WAYS.indexOf("quiet as a mouse");
+    ART.PLACES.forEach((_, p) => ART.WAYS.forEach((_, w) => ART.EXTRAS.forEach((_, x) => { const c = D36(p) + D36(w) + D36(x); if (!seen.has(c)) all.push({ c, fight: w === quiet && LOUD.includes(x) }); })));
+    if (!all.length) return null;
+    const near = c => last.reduce((n, l, i) => n + (i + 1) * ((l[0] === c[0]) + (l[1] === c[1]) + (l[2] === c[2])), 0);
+    const pick = least(all, o => near(o.c) + (o.fight ? 100 : 0), rnd).c;
+    used.ch.push(pick); return pick;
+  }
+  function challengeText(code) {
+    const [p, w, x] = [...code].map(c => parseInt(c, 36));
+    return `Walk ${ART.PLACES[p]} ${ART.WAYS[w]} and ${ART.EXTRAS[x]}.`.replace("!”.", "!”");
+  }
+
   function ordersInShift(kids) { return kids === 2 ? LEVELS_TWO.length * 2 : SHIFT_ORDERS; }
   function itemsForOrder(i, kids) { return kids === 2 ? LEVELS_TWO[Math.floor(i / 2)] : LEVELS_ONE[i]; }
 
@@ -58,13 +105,14 @@
     T: { liquid: 1.0, stack: 1.05, tower: 1.0, sleep: 1.15 },
     SLIDE_MU: 0.105,   // tilt + jerk needed before a pizza starts to slide
     SLIDE_G: 1100,     // svg units per s² per unit of drive
-    SLIDE_LIM: 24,    // how far it can slide before it is off the plate
+    SLIDE_LIM: 23,    // how far it can slide before it is off the plate
     ROLL_G: 950, ROLL_BOWL: 2.6, ROLL_DAMP: 1.6, ROLL_MU: 0.035,
     JERK: 6.4,        // m/s², wakes the hamster
     COOL: 1.2,        // seconds after an oops before the same item can count again
     BASE_TAU: 2.5, BASE_MAX: 0.14       // how a steady hand angle is forgiven (up to ~8 degrees)
   };
 
+  const melts = c => c.d.type === "stack" || !!c.d.cold;      // ice cream, lollies, ice-cream sandwiches
   function newTray(itemKeys, sens) {
     const pos = TRAY_SLOTS[Math.min(3, itemKeys.length)] || TRAY_SLOTS[3];
     const items = itemKeys.map((k, i) => ART.mkItem(k, pos[i][0], pos[i][1]));
@@ -120,10 +168,10 @@
       if (ty_ === "stack" && !c.d.glass) c.melt = tray.melt;
     }
     // ice cream melts: one drip every MELT_EVERY seconds while you carry it
-    if (tray.items.some(c => c.d.type === "stack")) {
+    if (tray.items.some(melts)) {
       const every = MELT_EVERY[tray.sens] || 22;
       const drips = Math.floor(tray.t / every);
-      if (drips > tray.melt) { tray.melt = drips; out.push({ kind: "melt", item: tray.items.find(c => c.d.type === "stack").k }); tray.oops++; }
+      if (drips > tray.melt) { tray.melt = drips; out.push({ kind: "melt", item: tray.items.find(melts).k }); tray.oops++; }
     }
     return out;
     function hit(c, arr, kind) { c.cool = P.COOL; tray.oops++; arr.push({ kind, item: c.k }); }
@@ -172,7 +220,7 @@
   }
   function detectFlip(zAvg) { return zAvg < -4 ? -1 : 1; }
 
-  const api = { SHIFT_ORDERS, DIPLOMA_SHIFTS, STAMPS_PER_CAFE, SENS, MELT_EVERY, P, rngFrom, shuffle, planShift, ordersInShift, itemsForOrder, signChoices, starsFor, newTray, step, motionInput, toScreen, detectFlip, TRAY_SLOTS };
+  const api = { SHIFT_ORDERS, DIPLOMA_SHIFTS, STAMPS_PER_CAFE, SENS, MELT_EVERY, P, rngFrom, shuffle, freshUsed, orderCode, planShift, markOrder, newChallenge, challengeText, ordersInShift, itemsForOrder, signChoices, starsFor, newTray, step, motionInput, toScreen, detectFlip, TRAY_SLOTS };
   root.WWEngine = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

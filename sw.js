@@ -16,5 +16,6 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); } return r; })
-    .catch(() => caches.match(req, { ignoreSearch: true })));
+    /* the exact ?v= first: with ignoreSearch alone an older saved version of a file would win */
+    .catch(() => caches.match(req).then(m => m || caches.match(req, { ignoreSearch: true }))));
 });

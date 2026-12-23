@@ -13,7 +13,6 @@
 @media (min-width:700px) and (min-height:700px){:root{--b:5px;--u:clamp(20px, min(2.6vh, 3.6vw), 32px)}
   .sgLogo{font-size:20px;padding:4px 16px 4px 5px}.sgLogo b{width:38px;height:38px;font-size:18px}.menuBtn{font-size:26px;min-height:54px;padding:0 22px}.top{min-height:64px}}
 @media (min-width:700px) and (min-height:700px) and (orientation:landscape){:root{--u:clamp(20px, min(3.3vh, 2.5vw), 32px)}}
-@media (max-width:359px){.sgLogo{letter-spacing:.04em;padding-right:8px;gap:6px}.menuBtn{padding:0 12px}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 html,body{height:100%;color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:700;font-size:var(--u);line-height:1.35;
@@ -32,7 +31,7 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .top{grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px var(--pad) 0;min-height:52px}
 .sgLogo{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;letter-spacing:.12em;white-space:nowrap;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 12px 3px 4px;box-shadow:3px 3px 0 var(--ink)}
 .sgLogo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;letter-spacing:0}
-.menuBtn{min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:3px solid var(--ink);background:#fff;font-family:Chewy;font-size:20px;box-shadow:3px 3px 0 var(--ink)}
+.menuBtn{flex:0 0 auto;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:3px solid var(--ink);background:#fff;font-family:Chewy;font-size:20px;box-shadow:3px 3px 0 var(--ink)}
 .menuBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 
 #hd{grid-row:2;padding:6px var(--pad) 0}
@@ -60,9 +59,9 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(var(--u)*.8) calc(var(--u)*.9) calc(var(--u)*.4);display:flex;flex-direction:column;gap:calc(var(--u)*.55);min-height:0;flex:0 1 auto}
 .app[data-noscene] .body{flex:1 1 auto}
 .body:empty{display:none}
-.act{padding:calc(var(--u)*.45) calc(var(--u)*.9) calc(var(--u)*.8);display:flex;flex-direction:column;gap:calc(var(--u)*.45);flex:0 0 auto}
+.act{padding:max(8px,calc(var(--u)*.45)) calc(var(--u)*.9) calc(var(--u)*.8);display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.45));flex:0 0 auto}
 .act:empty{display:none}
-.act .row{display:flex;gap:calc(var(--u)*.45)}
+.act .row{display:flex;gap:max(8px,calc(var(--u)*.45))}
 .act .row>*{flex:1 1 0;min-width:0}
 .act .row>.narrow{flex:0 1 32%}
 
@@ -117,17 +116,17 @@ h2{font-size:1.35em}
 /* ---------- forms ---------- */
 .lbl{font-weight:900;font-size:max(16px,.9em)}
 .inp{width:100%;min-height:max(48px,2.4em);border:3px solid var(--ink);border-radius:14px;padding:.25em .6em;font-weight:800;background:var(--cream);font-size:max(16px,1em)}
-.seg{display:flex;gap:.4em}
+.seg{display:flex;gap:max(8px,.4em)}
 .seg button{flex:1 1 0;min-height:max(48px,2.4em);border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;padding:.15em .3em;line-height:1.15;min-width:0}
 .seg button small{display:block;font-weight:700;font-size:max(16px,.75em);color:#555}
 .seg button.on{background:#ffe08a;box-shadow:inset 0 0 0 3px #fff}
-.names{display:flex;gap:.5em}.names .inp{flex:1 1 0;min-width:0}
-.fld{display:flex;flex-direction:column;gap:.3em}
+.names{display:flex;gap:max(8px,.5em)}.names .inp{flex:1 1 0;min-width:0}
+.fld{display:flex;flex-direction:column;gap:max(8px,.3em)}
 .form2{display:flex;flex-direction:column;gap:calc(var(--u)*.55)}
-@media (orientation:landscape) and (min-aspect-ratio:5/4){.form2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.5) calc(var(--u)*.9);align-items:end}.form2 .wide{grid-column:1/3}}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){.form2{display:grid;grid-template-columns:1fr 1fr;gap:max(8px,calc(var(--u)*.5)) calc(var(--u)*.9);align-items:end}.form2 .wide{grid-column:1/3}}
 
 /* ---------- cafés ---------- */
-.cafes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*.5)}
+.cafes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:max(8px,calc(var(--u)*.5))}
 @media (orientation:landscape) and (min-aspect-ratio:5/4){.cafes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (orientation:landscape) and (max-height:520px){.cafes{grid-template-columns:repeat(6,minmax(0,1fr))}.cafe{min-height:calc(var(--vh) - 200px)}}
 .cafe{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:.35em .2em;min-height:44px;box-shadow:0 4px 0 var(--ink)}
@@ -141,10 +140,14 @@ h2{font-size:1.35em}
 .item{display:flex;flex-direction:column;align-items:center;gap:.1em;background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:.2em .45em;min-width:5em}
 .item svg{width:2.9em;height:2.9em}
 .item span{font-weight:900;font-size:max(16px,.85em);line-height:1.1}
+/* long names: one thing per line, picture first */
+.items.long{flex-direction:column;flex-wrap:nowrap;gap:.25em;align-self:center;max-width:100%}
+.items.long .item{flex-direction:row;gap:.5em;padding:.1em .6em .1em .3em;border-radius:14px}
+.items.long .item svg{width:2em;height:2em;flex:0 0 2em}
 .who{display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap}
 .tableNo{font-family:Chewy;font-size:1.25em;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:.05em .5em;white-space:nowrap}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));gap:.4em}
-.pick button{display:flex;flex-direction:column;align-items:center;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:.15em;min-height:44px;font-weight:900;font-size:max(16px,.85em);line-height:1.1}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));gap:max(8px,.4em)}
+.pick button{display:flex;flex-direction:column;align-items:center;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:.15em;min-height:44px;font-weight:900;font-size:max(16px,.85em);line-height:1.1;letter-spacing:-.03em}
 .pick button svg{width:2.2em;height:2.2em}
 .pick button.on{background:#ffe08a;box-shadow:inset 0 0 0 3px #fff}
 .pick button b{display:block;font-size:16px;color:var(--green2)}
@@ -162,7 +165,7 @@ h2{font-size:1.35em}
 .fingerNote{background:#fff3c4;border:3px dashed var(--ink);border-radius:14px;padding:.35em .6em;font-size:max(16px,.85em)}
 
 /* ---------- secret signs ---------- */
-.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*.5)}
+.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:max(8px,calc(var(--u)*.5))}
 .sign{aspect-ratio:1.35;max-height:22vh;border:var(--b) solid var(--ink);border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:0 5px 0 var(--ink);min-height:64px}
 .sign svg{width:72%;height:72%}
 .sign:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
@@ -196,11 +199,11 @@ dialog{border:var(--b) solid var(--ink);border-radius:24px;padding:0;max-width:m
 dialog::backdrop{background:rgba(34,34,34,.55)}
 .dIn{display:flex;flex-direction:column;max-height:calc(var(--vh) - 32px)}
 .dBody{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(var(--u)*.9) calc(var(--u)*.9) .4em;display:flex;flex-direction:column;gap:.6em;min-height:0}
-.dAct{padding:.5em calc(var(--u)*.9) calc(var(--u)*.8);display:flex;flex-direction:column;gap:.45em;flex:0 0 auto}
+.dAct{padding:.5em calc(var(--u)*.9) calc(var(--u)*.8);display:flex;flex-direction:column;gap:max(8px,.45em);flex:0 0 auto}
 .setRow{display:flex;flex-direction:column;gap:.2em}
-.setGrid{display:grid;grid-template-columns:1fr 1fr;gap:.5em .7em}.setGrid .wide{grid-column:1/3}
+.setGrid{display:grid;grid-template-columns:1fr 1fr;gap:max(8px,.5em) max(8px,.7em)}.setGrid .wide{grid-column:1/3}
 .setGrid .btn{font-size:1em;min-height:48px}
-.menuGrid{display:grid;grid-template-columns:1fr;gap:.45em}
+.menuGrid{display:grid;grid-template-columns:1fr;gap:max(8px,.45em)}
 @media (orientation:landscape) and (min-aspect-ratio:5/4){dialog{max-width:min(760px,calc(100vw - 24px))}.menuGrid{grid-template-columns:1fr 1fr}
   .setGrid{grid-template-columns:repeat(3,1fr)}.setGrid .wide{grid-column:1/3}}
 .twoCol{display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
@@ -220,7 +223,8 @@ video{width:100%;max-height:calc(var(--vh) - 200px);border-radius:14px;border:3p
 .confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--x),calc(var(--vh) + 40px)) rotate(var(--r))}}
 
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.5em 1em;border-radius:999px;font-weight:800;z-index:40;max-width:92vw;text-align:center;font-size:16px}
+/* a message covers the whole top bar for a moment, so it never sits on the game or its buttons */
+.toast{position:fixed;left:0;right:0;top:0;padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;font-weight:800;z-index:40;text-align:center;font-size:max(16px,.95em)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.oops{opacity:1}}
 [hidden]{display:none!important}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -229,7 +233,7 @@ video{width:100%;max-height:calc(var(--vh) - 200px);border-radius:14px;border:3p
   .top{min-height:44px;padding-top:2px}
   #hd{padding-top:2px}.strip{min-height:44px;padding:.15em .6em;border-width:3px}
   .panel{margin-top:4px}
-  .body{padding:.45em .7em .2em;gap:.35em}.act{padding:.3em .7em .5em}
+  .body{padding:.45em .7em .2em;gap:.35em}.act{padding:8px .7em .5em}
   .signs{grid-template-columns:repeat(4,minmax(0,1fr))}.sign{height:auto;aspect-ratio:1;min-height:56px}
   .item svg{width:2.2em;height:2.2em}
   h1{font-size:1.4em}h2{font-size:1.15em}
@@ -251,3 +255,29 @@ video{width:100%;max-height:calc(var(--vh) - 200px);border-radius:14px;border:3p
 @media (orientation:landscape) and (max-height:520px){.stampRow svg.v{width:1.8em;height:1.8em;flex-basis:1.8em}.stampRow .ss i{width:1.3em;height:1.3em}}
 @media (max-width:359px){.cafe .st{display:none}}
 @media (max-height:620px) and (orientation:portrait){.note{display:none}.stampRow{min-height:40px}}
+@media (max-width:359px){.sgLogo{letter-spacing:0;padding-right:8px;gap:6px}.menuBtn{padding:0 12px}}
+/* sideways phones: order dots, stars and prize move up between the logo and the menu, so the game gets that room */
+@media (orientation:landscape) and (max-height:430px){
+  #hd,.app[data-noscene] #hd{grid-column:1/3;grid-row:1;width:auto;justify-self:stretch;align-self:start;margin:0 calc(var(--pad) + 92px) 0 calc(var(--pad) + 232px);padding:4px 0 0}
+  #hd .strip{min-height:42px;padding:.1em .7em;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+  .app[data-noscene] .panel{grid-row:2/4}
+}
+/* lowest ones (browser bars showing): the main button stands beside the text, not under it */
+@media (orientation:landscape) and (max-height:340px){
+  .app{grid-template-columns:minmax(0,.5fr) minmax(0,1.5fr)}
+  #hd,.app[data-noscene] #hd{padding-top:2px}
+  .panel{flex-direction:row}
+  .panel .body{flex:1 1 auto;min-width:0;padding:.45em .3em .45em .7em}
+  .act{flex:0 0 136px;justify-content:center;padding:.4em .7em}
+  .act .row{flex-direction:column}.act .row>*,.act .row>.narrow{flex:0 0 auto}
+  .act .btn{font-size:1.1em;padding:.2em .5em}
+  .app[data-view=carry]{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+  .app[data-view=home] .act{flex-basis:230px}.app[data-view=home] .act .row{flex-direction:row}.app[data-view=home] .act .row>*{flex:1 1 0;padding:.2em}
+  .cafe .st{display:none}
+  .stampGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tag{padding:0 .6em;border-width:2px}
+  .items.n3,.items.long{flex-direction:column;flex-wrap:nowrap;gap:3px;align-self:center;max-width:100%}
+  .items.n3 .item,.items.long .item{flex-direction:row;gap:.5em;padding:0 .6em 0 .3em;border-width:2px;border-radius:12px}
+  .items.n3 .item svg,.items.long .item svg{width:1.6em;height:1.6em;flex:0 0 1.6em}
+}
+@media (orientation:landscape) and (max-height:260px){.sign{aspect-ratio:auto;height:64px}video{max-height:calc(var(--vh) - 120px)}}
