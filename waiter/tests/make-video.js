@@ -51,11 +51,12 @@ const W = 720, H = 1280;
   await p.type("#prz", "A pillow fort", { delay: 120 }); await wait(2200);
   await tap("#whoNext");
   await cap("Pick a café"); await wait(3000); await tap('.cafe[data-v="tea"]');
-  await cap("Tap Open the café", "On iPhone and iPad, tap Allow."); await wait(3500); await tap("#openBtn"); await wait(1500);
+  await cap("Tap Open the café", "On iPhone and iPad, tap Allow."); await wait(3500); await p.evaluate(() => { WW.state.shift.plan[0].items = ["tea"]; });   // a drink, so the spill shows
+  await tap("#openBtn"); await wait(1500);
   // the order
   await cap("Read the order", "Who, which table, what to carry"); await wait(5500);
   await tap("#pickBtn");
-  await cap("Draw a challenge card", "Do what it says on the way"); await wait(4500); await tap("#chOk");
+  await cap("A new challenge every time", "Do what it says on the way"); await wait(4500); await tap("#chOk");
   await cap("Hold the phone with two hands", "Walk, don't run!"); await wait(4500); await tap("#safeOk");
   // carrying: gentle walk, then a wobble
   await cap("Walk to the table", "Keep the tray flat. Slowly!");

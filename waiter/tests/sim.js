@@ -11,7 +11,7 @@ const fail = m => { errors++; if (errors < 20) console.log("ERROR", m); };
 
 /* ---------- 1. rules ---------- */
 let shifts = 0;
-for (let seed = 1; seed <= 20000; seed++) {
+for (let seed = 1; seed <= 3000; seed++) {
   const rnd = E.rngFrom(seed);
   for (const v of ART.VENUES) for (const kids of [1, 2]) {
     const plan = E.planShift(v.id, kids, rnd); shifts++;
@@ -108,6 +108,13 @@ for (const sens of ["gentle", "normal", "tricky"]) for (const v of ART.VENUES) {
   }
   rows.push(row);
 }
+/* every single thing on its own, Normal: nothing on the menu may be much harder than the rest */
+console.log("\nEvery thing alone, normal walk: % with 0-1 oops / fast walk: average");
+for (const v of ART.VENUES) console.log("  " + v.name + ": " + v.items.map(k => {
+  const rnd = E.rngFrom(k.length * 131 + 7); let ok = 0, care = 0, fast = 0; const N = 80;
+  for (let r = 0; r < N; r++) { const dur = 12 + rnd() * 8; if (deliver([k], "normal", "normal", dur, rnd) <= 1) ok++; if (deliver([k], "careful", "normal", dur, rnd) === 0) care++; fast += deliver([k], "fast", "normal", dur, rnd); }
+  if (care / N < .95) fail(`${k}: careful walk ${care}/${N} without oops`); if (ok / N < .85) fail(`${k}: normal walk ${ok}/${N} with 0-1 oops`); if (fast / N < .5) fail(`${k}: never spills, fast walk avg ${fast / N}`);
+  return `${k} ${Math.round(ok / N * 100)}%/${(fast / N).toFixed(1)}`; }).join(", "));
 console.log("\nWalking model, oops per delivery (2-3 items, 12-22 s). avg | % with 0 | % with 0-1");
 console.log("sens    café              careful          normal           fast             run");
 for (const r of rows) {

@@ -26,7 +26,7 @@ async function playOne(p, label) {
     await p.goto("http://localhost:8765/waiter/");
     await p.evaluate(async () => { await navigator.serviceWorker.register("../sw.js"); await navigator.serviceWorker.ready; });
     await p.reload();
-    await p.evaluate(async () => { const v = "?v=12150935"; await Promise.all(["./", "waiter.css" + v, "art.js" + v, "ww-engine.js" + v, "game.js" + v, "../core/app.js" + v, "fonts/chewy-latin-400-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/nunito-latin-900-normal.woff2", "fonts/nunito-latin-600-normal.woff2"].map(f => fetch(f))); await new Promise(r => setTimeout(r, 800)); });
+    await p.evaluate(async () => { const v = "?v=12231130"; await Promise.all(["./", "waiter.css" + v, "art.js" + v, "ww-engine.js" + v, "game.js" + v, "../core/app.js" + v, "fonts/chewy-latin-400-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/nunito-latin-900-normal.woff2", "fonts/nunito-latin-600-normal.woff2"].map(f => fetch(f))); await new Promise(r => setTimeout(r, 800)); });
     await ctx.setOffline(true); await p.reload();
     await playOne(p, "Website with no network");
     if (errs.length) { bad++; console.log("JS errors", errs); }

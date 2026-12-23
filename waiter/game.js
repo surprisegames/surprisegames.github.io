@@ -12,7 +12,7 @@
   $("defs").innerHTML = ART.DEFS;
 
   /* ---------------- saved state ---------------- */
-  const fresh = () => ({ game: "waiter", v: 1, seen: 0, safety: 0, set: { sens: "normal", snd: 1, vib: 1, ch: 1 }, prog: { shifts: 0, stamps: {}, stars: 0 }, shift: null, lastEnd: null });
+  const fresh = () => ({ game: "waiter", v: 1, seen: 0, safety: 0, set: { sens: "normal", snd: 1, vib: 1, ch: 1 }, prog: { shifts: 0, stamps: {}, stars: 0 }, shift: null, lastEnd: null, used: E.freshUsed() });
   let S = fresh();
   function load() {
     const s = store.get(KEY);
@@ -20,12 +20,13 @@
       S = Object.assign(fresh(), s);
       S.set = Object.assign(fresh().set, s.set);
       S.prog = Object.assign(fresh().prog, s.prog);
+      if (!S.used || !S.used.order || !Array.isArray(S.used.ch)) S.used = E.freshUsed();
       if (S.shift && !validShift(S.shift)) S.shift = null;
     }
   }
   function validShift(sh) {
     return sh && ART.VENUES.some(v => v.id === sh.venue) && Array.isArray(sh.kids) && sh.kids.length >= 1 && sh.kids.length <= 2 &&
-      typeof sh.i === "number" && sh.i >= 0 && sh.i <= sh.total && Array.isArray(sh.stars) && (sh.mode === "real" || (Array.isArray(sh.plan) && sh.plan.length === sh.total));
+      typeof sh.i === "number" && sh.i >= 0 && sh.i <= sh.total && Array.isArray(sh.stars) && (sh.mode === "real" || (Array.isArray(sh.plan) && sh.plan.length === sh.total && sh.plan.every(o => o.items.every(k => ART.ITEMS[k]))));
   }
   const save = () => store.set(KEY, S);
 
@@ -37,7 +38,7 @@
   const itemIcon = k => svg("-60 -60 120 120", ART.drawItem(ART.mkItem(k, 0, 0), true));
   const guestFace = (g, mood) => svg("-70 -84 140 150", ART.face(ART.CUSTOMERS[g], mood || "happy"), "stk");
   let toastT;
-  function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
+  function toast(m) { const t = $("toast"); t.textContent = m; t.style.height = document.querySelector(".top").getBoundingClientRect().bottom + "px"; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
   function kidName(sh, k) { const n = (sh.kids[k] || "").trim(); return n || (sh.kids.length === 2 ? "Waiter " + (k + 1) : "Waiter"); }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
@@ -167,7 +168,7 @@
   const btn = (id, t, cls) => `<button class="btn ${cls || ""}" id="${id}">${t}</button>`;
 
   function render() {
-    ({ how: vHow, home: vHome, who: vWho, cafe: vCafe, open: vOpen, order: vOrder, challenge: vChallenge, safety: vSafety, carry: vCarry, sign: vSign, served: vServed, end: vEnd, stamps: vStamps, motion: vMotion }[view] || vHome)();
+    ({ how: vHow, home: vHome, who: vWho, cafe: vCafe, soldout: vSoldOut, open: vOpen, order: vOrder, challenge: vChallenge, safety: vSafety, carry: vCarry, sign: vSign, served: vServed, end: vEnd, stamps: vStamps, motion: vMotion }[view] || vHome)();
   }
   function go(v) { view = v; render(); }
 
@@ -242,10 +243,24 @@
     const kids = draft.n === 2 ? 2 : 1;
     const names = draft.names.slice(0, kids).map(s => s.trim().slice(0, 14));
     S.lastSetup = { n: kids, names: draft.names.slice(0, 2), mode: draft.mode };
-    const total = E.ordersInShift(kids);
+    const total = E.ordersInShift(kids), plan = draft.mode === "plush" ? E.planShift(vid, kids, null, S.used) : null;
+    if (draft.mode === "plush" && !plan) { soldOut = vid; return go("soldout"); }
     S.shift = { mode: draft.mode, venue: vid, prize: (draft.prize || "").trim().slice(0, 40) || "A big high five", kids: names, total, i: 0, stars: kids === 2 ? [[], []] : [[]],
-      plan: draft.mode === "plush" ? E.planShift(vid, kids) : null, cur: null, phase: "order" };
+      plan, cur: null, phase: "order" };
     save(); go("open");
+  }
+
+  /* --- every order of this café has been served (after about 70 shifts in one café) --- */
+  let soldOut = null;
+  function vSoldOut() {
+    const v = venue(soldOut); if (!v) return go("cafe");
+    set("soldout", {
+      scene: svg("-80 -80 160 160", ART.venueBadge(v), "stk"),
+      body: `<h1 class="center">You've served every order here!</h1><p class="lead center">${v.name} has no new orders left. Wow! Try another café, or take orders from real guests.</p>`,
+      act: btn("otherBtn", "Try another café") + `<div class="row">${btn("realBtn", "Play with real guests", "sec")}</div>`
+    });
+    on("otherBtn", () => go("cafe"));
+    on("realBtn", () => { draft.mode = "real"; startShift(v.id); });
   }
 
   /* --- open the café (asks for motion on iPhone / iPad) --- */
@@ -292,6 +307,7 @@
     } else {
       const o = sh.plan[sh.i];
       sh.cur = { i: sh.i, kid, guest: o.guest, table: o.table, items: o.items.slice(), oops: 0, wrong: 0, choices: E.signChoices(o.guest) };
+      E.markOrder(S.used, sh.venue, o.guest, o.items);   // seen now, so it never comes back
     }
     save(); return sh.cur;
   }
@@ -305,11 +321,12 @@
       hd: strip(sh),
       scene: svg("-150 -95 300 190", `<g class="stk"><g transform="translate(-40 6)">${ART.face(g, "happy")}</g><g transform="translate(78 -10)"><rect x="-44" y="-46" width="88" height="92" rx="16" fill="#d23a3a" stroke="#222" stroke-width="5"/><text y="24" font-family="Chewy" font-size="64" text-anchor="middle" fill="#fff">${g.table}</text><text y="-26" font-family="Nunito" font-weight="900" font-size="15" text-anchor="middle" fill="#fff">TABLE</text></g></g>`),
       body: `${two ? `<p class="center"><span class="tag">${esc(who)}'s turn</span></p>` : ""}<h2 class="center">${g.name} at table ${g.table} wants:</h2>
-        <div class="items">${o.items.map(k => `<div class="item">${itemIcon(k)}<span>${ART.ITEMS[k].label}</span></div>`).join("")}</div>`,
+        <div class="items n${o.items.length} ${longNames(o.items) ? "long" : ""}">${o.items.map(k => `<div class="item">${itemIcon(k)}<span>${ART.ITEMS[k].label}</span></div>`).join("")}</div>`,
       act: btn("pickBtn", "Pick up the tray")
     });
     on("pickBtn", toCarry);
   }
+  const longNames = items => items.length > 1 && items.reduce((n, k) => n + ART.ITEMS[k].label.length, 0) > (items.length === 3 ? 24 : 30);
   function vRealOrder(sh, o, two, who) {
     const v = venue(sh.venue);
     set("order", {
@@ -331,22 +348,24 @@
     on("pickBtn", toCarry);
   }
   function toCarry() {
-    if (S.set.ch) return go("challenge");
-    if (!S.safety) return go("safety");
-    go("carry");
+    const o = curOrder(S.shift);
+    if (S.set.ch && !o.ch) { o.ch = E.newChallenge(S.used); save(); }     // each one comes once, ever
+    if (S.set.ch && o.ch) { o.noCh = 0; return go("challenge"); }
+    go(S.safety ? "carry" : "safety");
   }
 
-  /* --- challenge card --- */
+  /* --- the challenge for this order --- */
   function vChallenge() {
     const sh = S.shift; if (!sh) return go("home");
+    const o = curOrder(sh); if (!o.ch) return go("carry");
     set("challenge", {
       hd: strip(sh),
-      scene: svg("-120 -90 240 180", `<g class="stk">${[-14, -4, 8].map((r, i) => `<g transform="rotate(${r}) translate(${i * 6 - 6} ${-i * 4})"><rect x="-62" y="-80" width="124" height="160" rx="16" fill="#fff" stroke="#222" stroke-width="5"/><rect x="-50" y="-68" width="100" height="136" rx="10" fill="none" stroke="#d23a3a" stroke-width="4" stroke-dasharray="10 7"/></g>`).join("")}<text x="10" y="26" font-family="Chewy" font-size="80" text-anchor="middle" fill="#d23a3a">?</text></g>`),
-      body: `<h1 class="center">Draw a challenge card!</h1><p class="lead center">Take one card from the pile. Do what it says on the way to the table.</p>`,
-      act: btn("chOk", "Got it!") + `<button class="link" id="chSkip">No card this time</button>`
+      scene: svg("-120 -90 240 180", `<g class="stk">${[-14, -4, 8].map((r, i) => `<g transform="rotate(${r}) translate(${i * 6 - 6} ${-i * 4})"><rect x="-62" y="-80" width="124" height="160" rx="16" fill="#fff" stroke="#222" stroke-width="5"/><rect x="-50" y="-68" width="100" height="136" rx="10" fill="none" stroke="#d23a3a" stroke-width="4" stroke-dasharray="10 7"/></g>`).join("")}<g transform="translate(8 -6) rotate(8)"><use href="#star" fill="#ffc94d" stroke="#222"/></g></g>`),
+      body: `<h1 class="center">Your challenge</h1><p class="lead center" id="chText">${esc(E.challengeText(o.ch))}</p>`,
+      act: btn("chOk", "Got it!") + `<button class="link" id="chSkip">No challenge this time</button>`
     });
-    const next = () => S.safety ? go("carry") : go("safety");
-    on("chOk", next); on("chSkip", next);
+    const next = skip => { o.noCh = skip; save(); go(S.safety ? "carry" : "safety"); };
+    on("chOk", () => next(0)); on("chSkip", () => next(1));
   }
 
   /* --- safety (first carry) --- */
@@ -370,7 +389,7 @@
     set("carry", {
       hd: `<div class="strip"><span class="o">Table ${o.table}</span>${g ? `<span class="small">${g.name}</span>` : ""}<span class="sp"></span><span class="wob" id="wob" aria-label="Stars for this order">${STAR(1)}${STAR(1)}${STAR(1)}</span></div>`,
       scene: svg("-240 -175 480 350", `<g id="tray"><ellipse cx="0" cy="12" rx="226" ry="160" fill="#222"/><ellipse rx="226" ry="160" fill="#fff"/><ellipse rx="214" ry="148" fill="#222"/><ellipse rx="208" ry="142" fill="url(#wood)"/><ellipse rx="186" ry="122" fill="none" stroke="#c98a3c" stroke-width="4" opacity=".6"/><g id="trayItems"></g></g>`),
-      body: `<p class="lead center">${finger ? "Drag the tray gently to table " + o.table + "." : "Walk to table " + o.table + ". Slowly!"}</p>`,
+      body: `<p class="lead center">${finger ? "Drag the tray gently to table " + o.table + "." : "Walk to table " + o.table + ". Slowly!"}</p>${S.set.ch && o.ch && !o.noCh ? `<p class="small center" id="chNow">${esc(E.challengeText(o.ch))}</p>` : ""}`,
       act: btn("atTable", real ? "Delivered!" : "I'm at the table!")
     });
     awake(true);
@@ -388,7 +407,7 @@
       if (!c0.live) return;
       const tick = (t) => {
         if (!c0.live) return;
-        const dt = c0.last ? Math.min(.05, (t - c0.last) / 1000) : 1 / 60; c0.last = t;
+        const dt = c0.last ? Math.max(.002, Math.min(.05, (t - c0.last) / 1000)) : 1 / 60; c0.last = t;
         const inp = window.WW.feed ? window.WW.feed(t) : M.mode === "motion" ? M.input() : F.input(dt);
         const ev = E.step(tray, inp, dt);
         if (ev.length) oops(ev[0], v, tray.oops, wob);
@@ -513,14 +532,14 @@
         <div class="mc" id="mcOut"></div>`,
       act: `<div class="row">${btn("mcStart", M.mode ? "Reset count" : "Start sensor")}${btn("mcBack", "Back", "sec")}</div>`
     });
-    let tray = E.newTray(["tea", "pizza", "eggs"], S.set.sens), peakA = 0, peakT = 0, t0 = performance.now();
+    let tray = E.newTray(["tea", "pepperoni", "eggs"], S.set.sens), peakA = 0, peakT = 0, t0 = performance.now();
     tray.items.forEach(c => { c.x *= 1.3; c.y *= 1.3; });
-    on("mcStart", async () => { if (!M.mode) { await M.enable(); await M.learnFlip(); } tray = E.newTray(["tea", "pizza", "eggs"], S.set.sens); tray.items.forEach(c => { c.x *= 1.3; c.y *= 1.3; }); peakA = peakT = 0; t0 = performance.now(); render(); });
+    on("mcStart", async () => { if (!M.mode) { await M.enable(); await M.learnFlip(); } tray = E.newTray(["tea", "pepperoni", "eggs"], S.set.sens); tray.items.forEach(c => { c.x *= 1.3; c.y *= 1.3; }); peakA = peakT = 0; t0 = performance.now(); render(); });
     on("mcBack", () => { cancelAnimationFrame(mcLoop); go("home"); });
     let last = 0;
     const tick = (t) => {
       if (view !== "motion") return;
-      const dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t;
+      const dt = last ? Math.max(.002, Math.min(.05, (t - last) / 1000)) : 1 / 60; last = t;
       const inp = M.mode === "motion" ? M.input() : { tx: 0, ty: 0, ax: 0, ay: 0, jz: 0 };
       const ev = E.step(tray, inp, dt); if (ev.length) { SND.splash(); buzz(100); }
       peakA = Math.max(peakA, Math.hypot(inp.ax, inp.ay)); peakT = Math.max(peakT, Math.hypot(inp.tx, inp.ty));
@@ -563,12 +582,12 @@
       <div class="setGrid"><div class="setRow wide"><div class="lbl">How wobbly?</div>${seg("sSens", [["gentle", "Gentle"], ["normal", "Normal"], ["tricky", "Tricky"]], s.sens)}</div>
       <div class="setRow"><div class="lbl">Sounds</div>${seg("sSnd", [[1, "On"], [0, "Off"]], s.snd)}</div>
       <div class="setRow"><div class="lbl">Vibration</div>${seg("sVib", [[1, "On"], [0, "Off"]], s.vib)}</div>
-      <div class="setRow"><div class="lbl">Challenge cards</div>${seg("sCh", [[1, "On"], [0, "Off"]], s.ch)}</div>
+      <div class="setRow"><div class="lbl">Challenges</div>${seg("sCh", [[1, "On"], [0, "Off"]], s.ch)}</div>
       <div class="setRow"><button class="btn sec" id="sMotion">Motion check</button></div><div class="setRow"><button class="btn sec" id="sReset">Reset progress</button></div></div>`, [{ t: "Close" }]);
     const bind = (id, key, num) => $(id).querySelectorAll("button").forEach(b => b.onclick = () => { s[key] = num ? +b.dataset.v : b.dataset.v; save(); $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
     bind("sSens", "sens"); bind("sSnd", "snd", 1); bind("sVib", "vib", 1); bind("sCh", "ch", 1);
     $("sMotion").onclick = () => { dlgEl.close(); go("motion"); };
-    $("sReset").onclick = () => confirmDlg("Reset all progress?", "All stars, stamps and the diploma count go back to zero. This can't be undone.", "Yes, reset everything", () => { const keep = S.set; S = fresh(); S.set = keep; S.seen = 1; save(); toast("Progress reset."); go("home"); });
+    $("sReset").onclick = () => confirmDlg("Reset all progress?", "All stars, stamps and the diploma count go back to zero. New orders stay new. This can't be undone.", "Yes, reset everything", () => { const { set: keep, used } = S; S = fresh(); S.set = keep; S.used = used; S.seen = 1; save(); toast("Progress reset."); go("home"); });
   }
   function video() {
     if (FILE) return dlg(`<h2 id="dlgTitle">How to play video</h2><p>Open file 5 from your download: <b>5-Watch-How-To-Play.mp4</b>. Or watch it in the game on your phone.</p>`, [{ t: "OK" }]);
@@ -588,7 +607,7 @@
   if (A) {
     A.registerSW("../sw.js");
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.ready.then(() => {
-      const v = "?v=12150935";
+      const v = "?v=12231130";
       ["./", "waiter.css" + v, "art.js" + v, "ww-engine.js" + v, "game.js" + v, "../core/app.js" + v, "manifest.webmanifest", "icon.svg", "icon-192.png", "how-to-play.jpg", "how-to-play.mp4",
         ...["chewy-latin-400-normal", "nunito-latin-600-normal", "nunito-latin-700-normal", "nunito-latin-800-normal", "nunito-latin-900-normal"].map(f => "fonts/" + f + ".woff2")]
         .forEach(u => fetch(u).catch(() => {}));

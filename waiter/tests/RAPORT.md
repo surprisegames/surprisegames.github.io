@@ -1,3 +1,25 @@
+# Wobbly Waiter: raport „bez powtórek”, 23.12.2026
+
+## Co się zmieniło
+- Każdy lokal ma 12 rzeczy (było 3–7), każda z własnym rysunkiem i ruchem na tacy.
+- Zamówienie (lokal + gość + zestaw rzeczy) pojawia się tylko raz. Gra pamięta to w `sg-waiter-v1`, także po zamknięciu, offline i po „Reset progress”.
+- Wyzwania pokazuje telefon: 15 miejsc × 12 sposobów × 12 dodatków = 2160, każde raz. Tekst widać też w czasie niesienia.
+- Gdy lokal się skończy: „You've served every order here!” z wyborem innego lokalu albo „Real guests”. Gdy skończą się wyzwania, gra idzie dalej bez nich.
+- W trybie „Real guests” zamówienia wybierają ludzie, więc gra ich nie pilnuje.
+- Wydruk: strony 12–13 to „Invent your own challenge” i „Map of my café”. Film w grze nagrany od nowa.
+- Telefon w poziomie: pasek z nagrodą jest teraz między logo a Menu, a przy niskim ekranie główny przycisk stoi obok tekstu. Odstępy między przyciskami min. 8 px.
+- Naprawione: taca mogła się zaciąć przy graniu palcem; po aktualizacji gra offline mogła otworzyć stary kod (`sw.js`, wspólny dla wszystkich gier).
+
+## Testy
+- `node waiter/tests/no-repeats.js`: 60 zmian × 6 lokali × 6 rodzin = 10 800 zamówień i 10 800 wyzwań, 0 powtórek. Do wyczerpania: 72 zmiany w każdym lokalu (432 łącznie), dla 1 i 2 kelnerów.
+- `node waiter/tests/sim.js`: 36 000 zmian, 0 błędów; każda z rzeczy sprawdzona osobno w modelu chodu (szacunek, nie pomiar).
+- `node waiter/tests/e2e.js`: 12 rozmiarów ekranu ze strażnikiem układu (`guard.js`), 0 błędów. Osobno 72 zmiany w jednym lokalu w przeglądarce do ekranu końca, 0 powtórek; zmiana zapisana w starej wersji gra dalej.
+- W niskim poziomie część ekranów przewija się palcem, główny przycisk zawsze widać. Lista 12 rzeczy w „Real guests” przewija się na 320×568, 844×390 i 1180×820.
+- `node waiter/tests/offline.js`: strona i kopia offline działają bez sieci.
+- Nie sprawdzone: prawdziwe telefony (tabelka niżej nadal czeka).
+
+---
+
 # Wobbly Waiter: raport, 15.12.2026
 
 Link: surprisegames.github.io/waiter/ (po wypchnięciu na main; teraz kod jest na gałęzi roboczej)
