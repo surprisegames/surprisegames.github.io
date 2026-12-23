@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Secret Steps: Pirate Crew · Printables · SurpriseGames</title>
+<style>
+@font-face{font-family:Fell;src:url(fonts/im-fell-english-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Fell;font-style:italic;src:url(fonts/im-fell-english-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:Fell;src:url(fonts/eb-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0030-0039,U+002B}
+@font-face{font-family:Fell;font-style:italic;src:url(fonts/eb-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0030-0039,U+002B}
+:root{--w:794px;--h:1123px}:root.letter{--w:816px;--h:1056px}
+@page{margin:0;size:A4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Fell,serif;color:#1d140b;background:#999}
+@media print{body{background:#fff}}
+.page{width:var(--w);height:var(--h);background:#fff;position:relative;margin:0 auto;overflow:hidden;break-after:page;padding:46px 48px 58px;display:flex;flex-direction:column;align-items:center}
+.page:last-child{break-after:auto}
+@media screen{.page{margin-bottom:24px}}
+.ft{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:14px;color:#444}
+.ft b{font-weight:400;display:inline-block;background:#1d140b;color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;font-size:10px;vertical-align:1px;margin-right:5px}
+h1{font-weight:400;font-size:46px;line-height:1.05;text-align:center}
+.sub{font-style:italic;font-size:20px;text-align:center;margin:6px 0 14px;color:#333}
+svg.art{display:block}
+.mat{flex:1;width:100%;min-height:0}
+.slips{flex:1;width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);border:1.500px dashed #777;min-height:0}
+.slip{border:1px dashed #777;padding:14px 18px;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:stretch}
+.v{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2.500px solid #1d140b;border-radius:12px 9px 14px 8px;font-size:82px;line-height:.8;padding-top:6px}
+.v small{font-size:17px;line-height:1.1;margin-top:14px}
+.v.v3{border-width:6px}.v.v1{border-style:dashed}
+.ln{display:flex;flex-direction:column;justify-content:space-between;font-size:18px}
+.ln i{display:block;border-bottom:1.500px solid #444;height:30px;font-style:italic;color:#444}
+.coins{flex:1;width:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);place-items:center;min-height:0}
+.coins svg{width:205px;height:205px}
+.tbl{width:100%;border-collapse:collapse;font-size:19px;flex:1}
+.tbl th,.tbl td{border:1.500px solid #1d140b;text-align:center;font-weight:400;padding:2px 4px}
+.tbl th:first-child,.tbl td:first-child{width:96px;background:#eee8dc}
+.prize{width:100%;display:flex;gap:12px;align-items:flex-end;font-size:24px;margin:4px 0 18px}.prize i{flex:1;border-bottom:2px solid #1d140b}
+.tip{font-size:18px;line-height:1.35;text-align:center;margin-top:14px;max-width:640px}
+.band{width:100%;border:1.500px dashed #777;position:relative;display:flex;align-items:center;justify-content:center}
+.band .tab{position:absolute;top:0;bottom:0;width:40px;display:grid;place-items:center;border:0 solid #777;color:#555;font-size:15px}
+.band .tab span{writing-mode:vertical-rl}
+.lab{flex:1;width:100%;border:7px double #1d140b;border-radius:22px 16px 26px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:0}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg><div id="pages"></div>
+<script src="art.js"></script><script>
+if (/letter/i.test(location.search)) { document.documentElement.classList.add("letter"); document.styleSheets[0].insertRule("@page{margin:0;size:letter}", document.styleSheets[0].cssRules.length); }
+const T = StepsArt, P = []; document.getElementById("defs").innerHTML = T.DEFS;
+const ft = `<div class="ft"><b>SG</b>SurpriseGames · Secret Steps: Pirate Crew · surprisegames.github.io/steps</div>`;
+const page = h => P.push(`<div class="page">${h}${ft}</div>`);
+// 1 START mat
+page(`<svg class="mat" viewBox="0 0 700 990" preserveAspectRatio="xMidYMid meet"><g filter="url(#ink)"><path d="M350 14L520 214H424V300H276V214H180Z" fill="#fff" stroke="#1d140b" stroke-width="9" stroke-linejoin="round"/><path d="M276 214h148v86H276z" fill="url(#hatch)"/></g>
+<text x="350" y="372" text-anchor="middle" font-family="Fell" font-style="italic" font-size="34" fill="#1d140b">First steps go this way</text>
+<g filter="url(#ink)"><ellipse cx="350" cy="640" rx="318" ry="230" fill="none" stroke="#1d140b" stroke-width="7"/><ellipse cx="350" cy="640" rx="292" ry="206" fill="none" stroke="#1d140b" stroke-width="2.500" stroke-dasharray="6 9"/></g>
+<use href="#foot" x="190" y="448" width="150" height="262" transform="rotate(-5 265 580)"/><use href="#foot" x="360" y="448" width="150" height="262" transform="translate(870 0) scale(-1 1) rotate(-5 435 580)"/>
+<text x="350" y="795" text-anchor="middle" font-family="Fell" font-size="92" letter-spacing="14" fill="#1d140b">START</text>
+<text x="350" y="940" text-anchor="middle" font-family="Fell" font-size="30" fill="#1d140b">Captain: turn this mat so the arrow points</text><text x="350" y="976" text-anchor="middle" font-family="Fell" font-size="30" fill="#1d140b">the way you will walk first.</text></svg>`);
+// 2-4 guess slips
+for (const [v, when] of [[3, "before you walk"], [2, "after a clue"], [1, "before the last clue"]]) page(`<h1>Guess slips: ${v}</h1><div class="sub">For a guess ${when}. Cut along the dashed lines.</div><div class="slips">${Array(10).fill(`<div class="slip"><div class="v v${v}">${v}<small>${v > 1 ? "coins" : "coin"}</small></div><div class="ln"><span>The coin is…</span><i></i><i></i><i style="height:34px;line-height:46px">pirate:</i></div></div>`).join("")}</div>`);
+// 5 doubloons
+page(`<h1>12 doubloons</h1><div class="sub">Cut them out. Hide one each round. Use the rest as your coins.</div><div class="coins">${Array.from({ length: 12 }, (_, i) => `<svg viewBox="-50 -50 100 100"><circle r="48.500" fill="none" stroke="#777" stroke-width=".8" stroke-dasharray="2 2"/><g filter="url(#ink)"><circle r="44" fill="#fff" stroke="#1d140b" stroke-width="2.600"/><circle r="36" fill="none" stroke="#1d140b" stroke-width="1" stroke-dasharray="1.500 2.500"/></g>${[
+ T.compass(0, 0, 25), `<g transform="translate(-27 -15) scale(.27)">${T.hat}</g>`, `<g transform="translate(-27 -24) scale(.27)">${T.chest}</g>`, T.ship(0, 3, .5), T.palm(2, 24, .58) + `<path d="M-20 25q20-7 42 0" stroke="#1d140b" stroke-width="2" fill="none"/>`, T.feet([[-10, 6, -8, 1, .75], [11, -5, 8, 1, .75]])][i % 6]}</svg>`).join("")}</div>`);
+// 6 captain's headband
+page(`<h1>The Captain's headband</h1><div class="sub">Colour it in. Cut out the 3 parts, tape them in a line and close it around your head.</div>
+<div class="band" style="height:330px;border-radius:360px 360px 0 0/250px 250px 0 0"><svg viewBox="0 0 200 104" style="width:78%"><g filter="url(#ink)" fill="none" stroke="#1d140b"><path d="M8 78c34-6 54-62 92-62s58 56 92 62c-30 24-154 24-184 0z" fill="#fff" stroke-width="3"/><path d="M20 80c44 13 116 13 160 0" stroke-width="2"/><path d="M26 74c44 13 104 13 148 0" stroke-width="1.200" stroke-dasharray="3 3"/><circle cx="100" cy="48" r="17" stroke-width="2"/><path d="M100 35l4 9.500 10 .5-8 6.500 3 10-9-5.500-9 5.500 3-10-8-6.500 10-.5z" fill="#1d140b"/><path d="M150 58c10-22 28-40 42-44-2 20-14 40-34 52" fill="#fff" stroke-width="2"/><path d="M154 62c10-18 22-32 34-42" stroke-width="1.200"/></g></svg></div>
+<div class="sub" style="margin:10px 0 18px">Front</div>${["Left side", "Right side"].map((t, i) => `<div class="band" style="height:${i ? 118 : 118}px;margin-bottom:16px"><div class="tab" style="${i ? "left" : "right"}:0"><span>tape here</span></div><svg viewBox="0 0 640 100" style="width:82%"><path d="M0 14H640M0 86H640" stroke="#1d140b" stroke-width="3"/><path d="M0 24H640M0 76H640" stroke="#1d140b" stroke-width="1" stroke-dasharray="5 5"/>${[60, 190, 320, 450, 580].map((x, k) => k % 2 ? `<g transform="translate(${x} 50) scale(.45)">${T.compass(0, 0, 44)}</g>` : `<path d="M${x - 16} 34l32 32M${x + 16} 34l-32 32" stroke="#1d140b" stroke-width="7" stroke-linecap="round"/>`).join("")}</svg></div>`).join("")}<p class="tip">Whoever wears it is the Captain. Pass it on after every round.</p>`);
+// 7 score table
+page(`<h1>Coins of the crew</h1><div class="sub">The phone counts for you. Use this table when you play without the phone's score.</div><div class="prize">We play for:<i></i></div>
+<table class="tbl"><tr><th>Pirate</th>${Array(6).fill("<td></td>").join("")}</tr>${Array.from({ length: 12 }, (_, i) => `<tr><td>Round ${i + 1}</td>${Array(6).fill("<td></td>").join("")}</tr>`).join("")}<tr><td>Coins</td>${Array(6).fill("<td></td>").join("")}</tr><tr><td>Right</td>${Array(6).fill("<td></td>").join("")}</tr></table>
+<p class="tip">Right guess: the number on the slip. Captain: 2 if nobody was right with a 3 or a 2, or else 1. Same coins at the end? More right guesses wins.</p>`);
+// 8 chest label
+page(`<h1>A label for your chest</h1><div class="sub">Tape it on any box or bowl. Guess slips go in here.</div><div class="lab"><svg viewBox="10 16 180 142" style="width:64%">${T.chest}</svg><div style="font-size:76px;line-height:1">Guess Chest</div><div style="font-size:30px;font-style:italic">Slips go in. No peeking!</div></div>`);
+document.getElementById("pages").innerHTML = P.join("");
+</script></body></html>

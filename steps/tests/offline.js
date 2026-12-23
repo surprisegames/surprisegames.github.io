@@ -1,0 +1,13 @@
+/* Secret Steps: works with no network. 1) the site after the first visit, 2) the buyer's one-file copy from disk. node steps/tests/offline.js <copy.html> */
+const { chromium } = require("playwright"), path = require("path"); let bad = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) bad++; };
+async function play(p, n) {
+  const c = x => p.click(`[data-a="${x}"]`); await c("new"); while (await p.$('[data-a="next"]')) await c("next"); await c("toCrew"); await c("start"); await c("ready"); await c("rec"); await p.waitForTimeout(100); if (await p.$('[data-a="permYes"]')) await c("permYes"); for (let i = 0; i < 7; i++) await c("plus"); await c("here"); await c("hidden"); await c("crew"); await c("clue"); await c("walked"); await c("found"); await c("count"); ok(await p.isVisible('[data-a="nextRound"]'), n + ": a whole round");
+  await p.click("#menuBtn"); await c("film"); await p.waitForFunction(() => { const v = document.querySelector("video"); return v && v.readyState >= 2 && v.duration > 60; }, null, { timeout: 8000 }).then(() => ok(true, n + ": film plays"), () => ok(false, n + ": film")); ok(await p.evaluate(() => [...document.fonts].filter(f => f.status === "loaded" && /Fell/.test(f.family)).length >= 2), n + ": fonts");
+}
+(async () => {
+  const b = await chromium.launch({ channel: undefined });
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(); p.on("pageerror", e => ok(false, e.message)); await p.goto("http://localhost:8765/steps/"); await p.evaluate(async () => { await navigator.serviceWorker.register("../sw.js"); await navigator.serviceWorker.ready; }); await p.reload();
+    await p.evaluate(async () => { const s = await (await fetch("game.js")).text(); const f = performance.getEntriesByType("resource").map(r => r.name).concat(JSON.parse("[" + s.match(/f\.concat\(\[([^\]]*)\]/)[1] + "]")); await Promise.all(f.map(u => fetch(u))); await new Promise(r => setTimeout(r, 1200)); }); await ctx.setOffline(true); await p.reload(); await play(p, "site offline"); }
+  { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await ctx.newPage(), asked = []; p.on("pageerror", e => ok(false, e.message)); await ctx.route(/^(https?|wss?):/, r => { asked.push(r.request().url()); r.abort(); }); await ctx.setOffline(true); await p.goto("file://" + path.resolve(process.argv[2])); await play(p, "offline copy"); ok(!asked.length, "offline copy asks the network for nothing " + asked); }
+  await b.close(); console.log(bad ? "OFFLINE FAILED" : "OFFLINE OK"); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log("CRASH", e.message.slice(0, 500)); process.exit(2); });

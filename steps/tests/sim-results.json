@@ -1,0 +1,73 @@
+{
+ "noRepeats_60games_x_12rounds": [
+  {
+   "family": "40% little captains",
+   "rounds": 720,
+   "orders": 720,
+   "ordersRepeated": 0,
+   "greetingsRepeated": 0,
+   "joinedOrders": 0,
+   "samePlaceWithin3": 0
+  },
+  {
+   "family": "only little captains",
+   "rounds": 720,
+   "orders": 720,
+   "ordersRepeated": 0,
+   "greetingsRepeated": 0,
+   "joinedOrders": 132,
+   "samePlaceWithin3": 2
+  },
+  {
+   "family": "40% little, 1 in 3 orders swapped",
+   "rounds": 720,
+   "orders": 1036,
+   "ordersRepeated": 0,
+   "greetingsRepeated": 0,
+   "joinedOrders": 196,
+   "samePlaceWithin3": 0
+  },
+  {
+   "family": "only little, 1 in 3 swapped",
+   "rounds": 720,
+   "orders": 1036,
+   "ordersRepeated": 0,
+   "greetingsRepeated": 0,
+   "joinedOrders": 448,
+   "samePlaceWithin3": 0
+  }
+ ],
+ "games": {
+  "games": 100000,
+  "rounds": 600425,
+  "sharedWins": "14.3%",
+  "coins": "1 to 29"
+ },
+ "sensorModel": [
+  {
+   "walk": "tiptoe",
+   "turnsRight": "100%",
+   "stepsWithin1": "100%",
+   "meanStepError": "0.00"
+  },
+  {
+   "walk": "slow, careful",
+   "turnsRight": "100%",
+   "stepsWithin1": "100%",
+   "meanStepError": "0.00"
+  },
+  {
+   "walk": "normal walk",
+   "turnsRight": "100%",
+   "stepsWithin1": "100%",
+   "meanStepError": "0.00"
+  },
+  {
+   "walk": "quick walk",
+   "turnsRight": "100%",
+   "stepsWithin1": "100%",
+   "meanStepError": "0.00"
+  }
+ ],
+ "falseStepsWhenOnlyTapped": "0 of 200"
+}
